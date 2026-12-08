@@ -1,9 +1,9 @@
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
+import type { InPageEdit } from '@inpageedit/core'
 
-export default defineIPEPlugin({
+export default {
   name: 'edit-any-page',
-  inject: ['toolbox', 'quickEdit', 'modal'],
-  apply(ctx) {
+  inject: ['toolbox', 'quickEditUI'],
+  apply(ctx: InPageEdit) {
     const PencilBolt = () => {
       const i = document.createElement('i')
       i.classList.add('x-icon')
@@ -19,15 +19,13 @@ export default defineIPEPlugin({
         const input = document.createElement('input')
         input.type = 'text'
         input.placeholder = 'Enter page name'
-        input.value = mw.config.get('wgPageName')
+        input.value = ctx.currentPage.wikiTitle?.getPrefixedText() ?? ''
         input.style.width = '100%'
         form.appendChild(input)
         const submit = () => {
           const pageName = input.value.trim()
           if (!pageName) return false
-          ctx.quickEdit({
-            title: pageName,
-          })
+          void ctx.quickEditUI.open({ title: pageName })
           return true
         }
         const modal = ctx.modal.confirm(
@@ -38,16 +36,13 @@ export default defineIPEPlugin({
             className: 'in-page-edit',
           },
           (result) => {
-            if (!result) return true
-            return submit()
+            if (result) submit()
           }
         )
         // Press Enter to confirm
         form.addEventListener('submit', (e) => {
           e.preventDefault()
-          if (submit()) {
-            modal.close()
-          }
+          if (submit()) modal.close()
         })
         // Auto focus and select all once the modal is mounted
         requestAnimationFrame(() => {
@@ -56,9 +51,5 @@ export default defineIPEPlugin({
         })
       },
     })
-
-    ctx.on('dispose', () => {
-      ctx.toolbox.removeButton('edit-any-page')
-    })
   },
-})
+}
