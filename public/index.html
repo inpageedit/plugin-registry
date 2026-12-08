@@ -202,13 +202,13 @@
 
     <script>
       function getRegistryURL() {
-        return new URL('registry.v1.json', window.location.href).href
+        return new URL('registry.v2.json', window.location.href).href
       }
 
       function renderRegistry(registry) {
         const app = document.getElementById('app')
 
-        const lastUpdated = formatDate(registry.last_modified)
+        const lastUpdated = formatDate(registry.generated_at)
 
         const registryInfoHTML = `
         <div class="registry-info">
@@ -245,7 +245,7 @@
       }
 
       function renderPackage(pkg) {
-        const loader = pkg.loader || {}
+        const loader = pkg.source?.loader || {}
         const stylesHTML =
           loader.styles?.length > 0
             ? `
@@ -312,9 +312,9 @@
           }
 
           const registry = await response.json()
-          // 规范使用 last_modified 字段；若缺失则从响应头推断
-          registry.last_modified =
-            registry.last_modified ||
+          // 规范使用 generated_at 字段；若缺失则从响应头推断
+          registry.generated_at =
+            registry.generated_at ||
             response.headers.get('Last-Modified') ||
             response.headers.get('Date') ||
             new Date().toISOString()

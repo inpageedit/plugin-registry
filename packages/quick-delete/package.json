@@ -14,11 +14,12 @@
     }
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite build --watch",
     "build": "vite build"
   },
   "dependencies": {
-    "jsx-dom": "^8.1.6"
+    "jsx-dom": "^8.1.6",
+    "zod": "^4.6.7"
   },
   "$ipe": {
     "name": "Quick Delete",
@@ -38,5 +39,8 @@
         "src/style.scss"
       ]
     }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
   }
 }
