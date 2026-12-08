@@ -8,34 +8,30 @@ InPageEdit 官方插件注册表
 
 这个项目是 InPageEdit 的官方插件注册中心，用于托管和分发各种 InPageEdit 插件。项目会自动构建插件并生成插件注册表，供 InPageEdit 主程序使用。
 
-## 🌿 两条发布线
+## 🌿 v1 与 v2
 
-InPageEdit 0.19 和 1.0 的插件 API 不兼容，所以注册表分两条线维护，发布在同一个站点上：
-
-| 分支     | 面向            | 注册表               | 插件文件        | 状态                 |
-| -------- | --------------- | -------------------- | --------------- | -------------------- |
-| `v1`     | InPageEdit 0.19 | `registry.v1.json`   | `/<id>/...`     | 冻结，只接受 bug 修复 |
-| `master` | InPageEdit 1.0  | `registry.v2.json`   | `/v2/<id>/...`  | 日常开发             |
+本仓库只维护 InPageEdit 1.0 的插件（registry v2）。InPageEdit 0.19 的插件（registry v1）已归档：构建产物原样冻结在 `public/` 中，不再更新，也不修 bug。
 
 部署后的 `dist` 分支（即 <https://registry.ipe.wiki/>）结构：
 
 ```
 /
-├── registry.v1.json          # v1 分支构建（0.19 读取）
+├── registry.v1.json          # 冻结（0.19 读取），base_url 为 ./legacy-v1/
 ├── registry.v1.schema.json
-├── index.html                # v1 插件浏览器
-├── i18n/                     # 0.19 的界面语言包
-├── <id>/...                  # v1 插件文件
-├── registry.v2.json          # master 分支构建（1.0 读取），base_url 为 ./v2/
-└── v2/
-    └── <id>/...              # v2 插件文件
+├── legacy-v1/<id>/...        # 冻结的 v1 插件文件
+├── i18n/                     # 冻结的 0.19 界面语言包（0.19 固定读取 /i18n/index.json）
+├── index.html
+├── registry.v2.json          # 由 packages/ 构建（1.0 读取），base_url 为 ./v2/
+└── v2/<id>/...               # v2 插件文件
 ```
 
-镜像：`https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v2.json`（v1 同理）。
+`public/` 中的文件原样复制到 `dist`，其余由 `pnpm build` 生成。v2 插件文件必须放在 `v2/` 下：0.19 会把 `registry.v1.json` 缓存一天，旧缓存仍按根目录解析插件路径，根目录如果出现 1.0 插件会被 0.19 载入。
 
-部署由 `.github/workflows/deploy-dist.yml` 完成：每次部署都分别构建 `v1` 和 `master` 两个分支的最新提交，把 v1 的产物放在根目录、master 的产物（只有 `registry.v2.json` 和 `v2/`）叠加上去，再推送到 `dist` 分支和 GitHub Pages。推送 `master` 或 `v1` 都会触发部署（`v1` 通过它自己的工作流调用 master 上的这个工作流）。
+镜像：`https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v2.json`。
 
-修 0.19 插件的 bug：在 `v1` 分支上提交。下文描述的是 `master`（1.0）。
+部署由 `.github/workflows/deploy-dist.yml` 完成：推送 `master` 时构建并推送到 `dist` 分支。
+
+每个插件在注册表中只有当前版本：IPE 的版本不满足插件的 `peerDependencies` 时，插件商店停用它，不回退到旧版本。
 
 ## 🗂️ 项目结构
 
