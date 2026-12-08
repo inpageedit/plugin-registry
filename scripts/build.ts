@@ -1,13 +1,17 @@
 #!/usr/bin/env tsx
 
 /**
- * Build every plugin in packages/ and emit the v2 registry (InPageEdit 1.0):
+ * Build the dist branch:
  *
- *   dist/registry.v2.json
+ *   public/ copied as is, including the frozen InPageEdit 0.19 files:
+ *     registry.v1.json      `base_url: "./legacy-v1/"`
+ *     legacy-v1/<id>/...    v1 plugin builds, never rebuilt
+ *     i18n/                 0.19 UI strings; 0.19 reads /i18n/index.json at a fixed URL
+ *   dist/registry.v2.json   built from packages/ for InPageEdit 1.0
  *   dist/v2/<id>/...        plugin files, `base_url: "./v2/"`
  *
- * The v1 registry (0.19) is built from the `v1` branch; CI puts both into the `dist` branch.
- * Nothing here may write outside dist/v2/ except registry.v2.json, or it would overwrite v1 files.
+ * Keep v2 files under v2/: 0.19 caches registry.v1.json for a day, and an old copy still resolves
+ * plugin files at the root. Serving 1.0 plugins there would load them into 0.19.
  */
 import { resolve, join } from 'node:path'
 import { readdir, mkdir, copyFile, readFile, cp, stat, writeFile } from 'node:fs/promises'
@@ -134,6 +138,8 @@ async function main() {
   consola.info(`Found ${ids.length} packages: ${ids.join(', ')}`)
 
   await run('pnpm', [...[...packages.values()].flatMap((pkg) => ['--filter', pkg.name]), 'build'])
+
+  await cp(resolve(ROOT_DIR, 'public'), DIST_DIR, { recursive: true })
 
   for (const [id, pkg] of packages) {
     await validateLoaderFiles(id, pkg)
