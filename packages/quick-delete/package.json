@@ -18,8 +18,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "jsx-dom": "^8.1.6",
-    "zod": "^4.6.7"
+    "jsx-dom": "^8.1.6"
   },
   "$ipe": {
     "name": "Quick Delete",

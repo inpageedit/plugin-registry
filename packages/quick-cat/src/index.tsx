@@ -1,8 +1,6 @@
 import './style.scss'
 
 import type { CustomIPEModal, InPageEdit } from '@inpageedit/core'
-import type * as zod from 'zod'
-import * as z from 'zod/mini'
 
 import {
   buildWikitext,
@@ -28,17 +26,13 @@ import type { QuickCatContext } from './types.js'
 
 const DEFAULT_SUMMARY = '[IPE-NEXT] Quick Cat'
 
-// zod/mini keeps the bundle ~70 KB smaller than zod; the store only reads `shape`, `safeParse` and
-// `def`, which mini schemas have. `preferences.define` is typed for classic zod, hence the cast.
-const Preferences = z.object({
-  defaultSummary: z._default(z.string(), DEFAULT_SUMMARY),
-  defaultMinor: z._default(z.boolean(), false),
-  outSideClose: z._default(z.boolean(), false),
-}) as unknown as zod.ZodObject<{
-  defaultSummary: zod.ZodDefault<zod.ZodString>
-  defaultMinor: zod.ZodDefault<zod.ZodBoolean>
-  outSideClose: zod.ZodDefault<zod.ZodBoolean>
-}>
+/** Built from `ctx.z`, the zod IPE ships, so the plugin does not bundle its own */
+const createPreferences = (z: InPageEdit['z']) =>
+  z.object({
+    defaultSummary: z.string().default(DEFAULT_SUMMARY),
+    defaultMinor: z.boolean().default(false),
+    outSideClose: z.boolean().default(false),
+  })
 
 interface QuickCatPrefs {
   defaultSummary: string
@@ -651,7 +645,7 @@ export default {
     const qc = createQuickCatContext(ctx)
 
     const prefs = ctx.preferences.define(NAMESPACE, {
-      schema: Preferences,
+      schema: createPreferences(ctx.z),
       form: {
         category: 'editor',
         title: '.prefs.title',

@@ -1,7 +1,5 @@
 import type { CustomIPEModal, InPageEdit, IWikiPage } from '@inpageedit/core'
 import { useText } from 'jsx-dom'
-import type * as zod from 'zod'
-import * as z from 'zod/mini'
 
 declare module '@inpageedit/core' {
   interface InPageEdit {
@@ -56,11 +54,9 @@ const sleepWithAbort = (ms: number, signal?: AbortSignal) => {
   })
 }
 
-// zod/mini keeps the bundle ~70 KB smaller than zod; the store only reads `shape`, `safeParse` and
-// `def`, which mini schemas have. `preferences.define` is typed for classic zod, hence the cast.
-const Preferences = z.object({
-  reason: z._default(z.string(), '[IPE-NEXT] Quick delete'),
-}) as unknown as zod.ZodObject<{ reason: zod.ZodDefault<zod.ZodString> }>
+/** Built from `ctx.z`, the zod IPE ships, so the plugin does not bundle its own */
+const createPreferences = (z: InPageEdit['z']) =>
+  z.object({ reason: z.string().default('[IPE-NEXT] Quick delete') })
 
 export class PluginQuickDelete {
   static inject = ['modal', 'currentPage']
@@ -71,7 +67,7 @@ export class PluginQuickDelete {
     ctx.set('quickDelete', this)
     // 0.19 stored it as `quickDelete.reason`: the namespace and key are kept for the migration
     this.prefs = ctx.preferences.define('quickDelete', {
-      schema: Preferences,
+      schema: createPreferences(ctx.z),
       form: {
         category: 'editor',
         title: 'Quick delete options',
