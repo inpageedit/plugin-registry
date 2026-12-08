@@ -1,6 +1,11 @@
 name: Push dist files to dist branch
 
-# Controls when the workflow will run
+# The published site holds two registries built from two branches:
+#   /                      the `v1` branch build (registry.v1.json, /<id>/..., i18n/) for InPageEdit 0.19
+#   /registry.v2.json, /v2  the `master` build for InPageEdit 1.0
+# Every deployment builds both branch heads, so neither line overwrites the other.
+# A push to `v1` runs this workflow through `workflow_dispatch` (see v1's redeploy workflow):
+# a push only runs the workflow files of the pushed branch.
 on:
   push:
     branches:
@@ -23,25 +28,54 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout v1
         uses: actions/checkout@v6
+        with:
+          ref: v1
+          path: v1
+      - name: Checkout master
+        uses: actions/checkout@v6
+        with:
+          ref: master
+          path: master
       - name: Install pnpm
         uses: pnpm/action-setup@v6
         with:
           version: 11
-          cache: true
       - name: Install Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
+          cache-dependency-path: |
+            v1/pnpm-lock.yaml
+            master/pnpm-lock.yaml
           registry-url: https://registry.npmjs.org/
-      - name: Resolve Dependencies
+      - name: Build v1 (InPageEdit 0.19)
+        working-directory: v1
         run: |
           pnpm i
-      - name: Build Packages
-        run: |
           pnpm build
+      - name: Build v2 (InPageEdit 1.0)
+        working-directory: master
+        run: |
+          pnpm i
+          pnpm build
+      - name: Assemble dist
+        run: |
+          # master must only add the v2 registry and its folder: anything else would replace v1 files
+          unexpected=$(ls -A master/dist | grep -vxE 'registry\.v2\.json|v2' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::master build wrote files outside v2/: $unexpected"
+            exit 1
+          fi
+          if [ -e v1/dist/v2 ] || [ -e v1/dist/registry.v2.json ]; then
+            echo "::error::v1 build output collides with the v2 paths"
+            exit 1
+          fi
+          mkdir dist
+          cp -R v1/dist/. dist/
+          cp -R master/dist/. dist/
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:
