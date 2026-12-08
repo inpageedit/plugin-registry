@@ -1,24 +1,16 @@
-import type { InPageEdit, IPEModal, IWikiPage } from '@inpageedit/core'
-import { BasePlugin } from '~~/defineIPEPlugin.js'
+import type { CustomIPEModal, InPageEdit, IWikiPage } from '@inpageedit/core'
 import { useText } from 'jsx-dom'
+import type * as zod from 'zod'
+import * as z from 'zod/mini'
 
 declare module '@inpageedit/core' {
   interface InPageEdit {
     quickDelete: PluginQuickDelete
   }
   interface Events {
-    'quick-delete/init-options'(
-      payload: Omit<QuickDeleteInitPayload, 'modal' | 'wikiPage'>
-    ): void
-    'quick-delete/show-modal'(
-      payload: Omit<QuickDeleteInitPayload, 'wikiPage'>
-    ): void
-    'quick-delete/delete-one'(
-      payload: QuickDeleteSubmitPayload & { ctx: InPageEdit }
-    ): void
-  }
-  interface PreferencesMap {
-    'quickDelete.reason': string
+    'quick-delete/init-options'(payload: Pick<QuickDeleteInitPayload, 'options'>): void
+    'quick-delete/show-modal'(payload: Pick<QuickDeleteInitPayload, 'options' | 'modal'>): void
+    'quick-delete/delete-one'(payload: QuickDeleteSubmitPayload): void
   }
 }
 
@@ -28,10 +20,8 @@ export interface QuickDeleteOptions {
 }
 
 export interface QuickDeleteInitPayload {
-  ctx: InPageEdit
   options: QuickDeleteOptions
-  modal: IPEModal
-  wikiPage: IWikiPage
+  modal: CustomIPEModal
 }
 
 export interface QuickDeleteSubmitPayload {
@@ -66,73 +56,49 @@ const sleepWithAbort = (ms: number, signal?: AbortSignal) => {
   })
 }
 
-export class PluginQuickDelete extends BasePlugin {
-  static using = [
-    'api',
-    'currentPage',
-    'wiki',
-    'wikiPage',
-    'modal',
-    'preferences',
-  ]
+// zod/mini keeps the bundle ~70 KB smaller than zod; the store only reads `shape`, `safeParse` and
+// `def`, which mini schemas have. `preferences.define` is typed for classic zod, hence the cast.
+const Preferences = z.object({
+  reason: z._default(z.string(), '[IPE-NEXT] Quick delete'),
+}) as unknown as zod.ZodObject<{ reason: zod.ZodDefault<zod.ZodString> }>
+
+export class PluginQuickDelete {
+  static inject = ['modal', 'currentPage']
+
+  readonly prefs
 
   constructor(public ctx: InPageEdit) {
-    super(ctx, {}, 'quick-delete')
     ctx.set('quickDelete', this)
-  }
-
-  protected start(): Promise<void> | void {
-    this.ctx.inject(['toolbox'], (ctx) => {
-      this.injectToolbox(ctx)
-      ctx.on('dispose', () => {
-        this.removeToolbox(ctx)
-      })
+    // 0.19 stored it as `quickDelete.reason`: the namespace and key are kept for the migration
+    this.prefs = ctx.preferences.define('quickDelete', {
+      schema: Preferences,
+      form: {
+        category: 'editor',
+        title: 'Quick delete options',
+        fields: [
+          { key: 'reason', type: 'text', label: 'Default delete reason for quick delete' },
+        ],
+      },
     })
-    this.ctx.inject(['analytics'], (ctx) => {
+    ctx.inject(['toolbox'], (ctx) => this.injectToolbox(ctx))
+    ctx.inject(['analytics'], (ctx) => {
       ctx.on('quick-delete/delete-one', (payload) => {
-        ctx.analytics.addEvent(
-          'quick-delete',
-          'delete-one',
-          payload.wikiPage.title
-        )
+        ctx.analytics.addEvent('quick-delete', 'delete-one', payload.wikiPage.title)
       })
     })
-
-    const Schema = this.ctx.schema
-    this.ctx.preferences.registerCustomConfig(
-      'quick-delete',
-      Schema.object({
-        'quickDelete.reason': Schema.string()
-          .description('Default delete reason for quick delete')
-          .default('[IPE-NEXT] Quick delete'),
-      })
-        .description('Quick delete options')
-        // @ts-ignore
-        .extra('category', 'editor'),
-      'editor'
-    )
   }
 
-  protected stop(): Promise<void> | void {
-    if (this._modal) {
-      this._modal.close()
-    }
-  }
-
-  private _modal: IPEModal | null = null
-  async showModal(payload?: Partial<QuickDeleteOptions>) {
+  private _modal: CustomIPEModal | null = null
+  showModal(payload?: Partial<QuickDeleteOptions>) {
     if (this._modal) {
       this._modal.close()
     }
     payload = {
       titles: [],
-      deleteReason:
-        (await this.ctx.preferences.get('quickDelete.reason')) || '',
-      reloadAfterDelete: true,
+      deleteReason: this.prefs.get('reason') || '',
       ...payload,
     } as QuickDeleteOptions
     this.ctx.emit('quick-delete/init-options', {
-      ctx: this.ctx,
       options: payload as QuickDeleteOptions,
     })
 
@@ -176,7 +142,6 @@ export class PluginQuickDelete extends BasePlugin {
         <div className="ipe-input-box">
           <label className="ipe-checkbox">
             <input type="checkbox" id="deletetalk" name="deletetalk" />
-            <span className="ipe-checkbox-box"></span>
             <span>Delete talk pages, if exists</span>
           </label>
         </div>
@@ -194,7 +159,7 @@ export class PluginQuickDelete extends BasePlugin {
       },
       {
         label: 'Delete',
-        className: 'is-danger',
+        className: 'ipe-is-danger',
         method: async () => {
           const formData = new FormData(form)
           const titlesInput = formData.get('titles') as string
@@ -232,7 +197,7 @@ export class PluginQuickDelete extends BasePlugin {
               {
                 id: 'abort-delete-button',
                 label: 'Cancel',
-                className: 'is-danger is-text',
+                className: 'ipe-is-danger ipe-is-text',
                 method: () => {
                   abortRequested = true
                   abortController.abort()
@@ -259,10 +224,10 @@ export class PluginQuickDelete extends BasePlugin {
           ) => {
             const color =
               kind === 'success'
-                ? 'var(--ipe-modal-success)'
+                ? 'var(--ipe-color-success)'
                 : kind === 'fail'
-                ? 'var(--ipe-modal-danger)'
-                : 'var(--ipe-modal-text-secondary)'
+                ? 'var(--ipe-color-danger)'
+                : 'var(--ipe-color-muted)'
             const li = (
               <li>
                 <span style={{ color }}>
@@ -277,7 +242,7 @@ export class PluginQuickDelete extends BasePlugin {
 
           overlay.setContent(
             <div
-              className="theme-ipe-prose"
+              className="ipe-prose"
               style={{ display: 'grid', gap: '0.75rem' }}
             >
               <div>
@@ -288,26 +253,26 @@ export class PluginQuickDelete extends BasePlugin {
                 <div style="margin-top: 0.25rem;">
                   Current: <code>{currentTitleText}</code>
                 </div>
-                <div style="margin-top: 0.25rem; color: var(--ipe-modal-text-secondary);">
+                <div style="margin-top: 0.25rem; color: var(--ipe-color-muted);">
                   {hintText}
                 </div>
               </div>
               <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
                 <div>
                    Success:{' '}
-                  <strong style="color: var(--ipe-modal-success);">
+                  <strong style="color: var(--ipe-color-success);">
                     {successText}
                   </strong>
                 </div>
                 <div>
                    Failed:{' '}
-                  <strong style="color: var(--ipe-modal-danger);">
+                  <strong style="color: var(--ipe-color-danger);">
                     {failedText}
                   </strong>
                 </div>
               </div>
               <div>
-                <div style="color: var(--ipe-modal-text-secondary);">
+                <div style="color: var(--ipe-color-muted);">
                    Log (appended in time order):
                 </div>
                 {logsUl}
@@ -373,44 +338,44 @@ export class PluginQuickDelete extends BasePlugin {
 
           overlay.setContent(
             <div
-              className="theme-ipe-prose"
+              className="ipe-prose"
               style={{ display: 'grid', gap: '0.75rem' }}
             >
               <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
                 <div>
                    Deleted:{' '}
-                  <strong style="color: var(--ipe-modal-success);">
+                  <strong style="color: var(--ipe-color-success);">
                     {succeeded.length}
                   </strong>
                 </div>
                 <div>
                    Failed:{' '}
-                  <strong style="color: var(--ipe-modal-danger);">
+                  <strong style="color: var(--ipe-color-danger);">
                     {failed.length}
                   </strong>
                 </div>
                 <div>
                    Unprocessed:{' '}
-                  <strong style="color: var(--ipe-modal-warning);">
+                  <strong style="color: var(--ipe-color-warning);">
                     {unprocessed.length}
                   </strong>
                 </div>
               </div>
 
               {(failed.length || unprocessed.length) && (
-                <div style="color: var(--ipe-modal-text-secondary);">
+                <div style="color: var(--ipe-color-muted);">
                    Titles for <strong>failed + unprocessed</strong> items have been refilled into the input. Click Delete to retry.
                 </div>
               )}
 
               {failed.length ? (
                 <div>
-                  <div style="color: var(--ipe-modal-danger);">Failure details:</div>
+                  <div style="color: var(--ipe-color-danger);">Failure details:</div>
                   <ul style={{ margin: '0.25rem 0 0 1.25rem' }}>
                     {failed.map(({ title, error }) => (
                       <li key={title}>
                         <strong>{title}</strong>
-                        <div style="color: var(--ipe-modal-text-secondary);">
+                        <div style="color: var(--ipe-color-muted);">
                           {(error as any)?.message || String(error)}
                         </div>
                       </li>
@@ -421,7 +386,7 @@ export class PluginQuickDelete extends BasePlugin {
 
               {unprocessed.length ? (
                 <div>
-                  <div style="color: var(--ipe-modal-warning);">
+                  <div style="color: var(--ipe-color-warning);">
                     Unprocessed (usually due to cancellation):
                   </div>
                   <ul style={{ margin: '0.25rem 0 0 1.25rem' }}>
@@ -439,7 +404,7 @@ export class PluginQuickDelete extends BasePlugin {
           overlay.setButtons([
             {
               label: 'OK',
-              className: 'is-primary',
+              className: 'ipe-is-primary',
               method: () => {
                 overlay.close()
               },
@@ -449,7 +414,6 @@ export class PluginQuickDelete extends BasePlugin {
       },
     ])
     this.ctx.emit('quick-delete/show-modal', {
-      ctx: this.ctx,
       modal,
       options: payload as QuickDeleteOptions,
     })
@@ -469,7 +433,6 @@ export class PluginQuickDelete extends BasePlugin {
     const page = this.ctx.wikiPage.newBlankPage({ title })
     const result = await page.delete(reason, { deletetalk })
     this.ctx.emit('quick-delete/delete-one', {
-      ctx: this.ctx,
       wikiPage: page,
       reason,
       deletetalk,
@@ -477,7 +440,7 @@ export class PluginQuickDelete extends BasePlugin {
     return result
   }
 
-  private async injectToolbox(ctx: InPageEdit) {
+  private injectToolbox(ctx: InPageEdit) {
     const title = this.ctx.currentPage.wikiTitle
     const userHasRight = this.ctx.wiki.hasRight('delete')
     const pageCanDelete = title && title.getNamespaceId() >= 0
@@ -495,7 +458,7 @@ export class PluginQuickDelete extends BasePlugin {
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
-          class="icon icon-tabler icons-tabler-outline icon-tabler-trash"
+          class="ipe-icon ipe-icon--trash"
         >
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M4 7l16 0" />
@@ -505,9 +468,7 @@ export class PluginQuickDelete extends BasePlugin {
           <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
         </svg>
       ) as HTMLElement,
-      buttonProps: {
-        disabled: !userHasRight,
-      },
+      disabled: !userHasRight,
       tooltip: userHasRight ? 'Batch Delete' : 'No permission',
       onClick: () => {
         this.showModal({
@@ -516,27 +477,4 @@ export class PluginQuickDelete extends BasePlugin {
       },
     })
   }
-
-  protected removeToolbox(ctx: InPageEdit) {
-    ctx.toolbox.removeButton('quick-delete')
-  }
-}
-
-const _devMode = async (plugin: typeof PluginQuickDelete) => {
-  if ((window as any).__ipe_plugin_quickdelete) {
-    await (window as any).__ipe_plugin_quickdelete.dispose()
-  }
-  if (window.ipe) {
-    ;(window as any).__ipe_plugin_quickdelete = ipe.plugin(plugin)
-  }
-}
-
-if (import.meta.env.DEV) {
-  _devMode(PluginQuickDelete)
-}
-
-if (import.meta.hot) {
-  import.meta.hot.accept((module) => {
-    _devMode(module?.PluginQuickDelete as typeof PluginQuickDelete)
-  })
 }
