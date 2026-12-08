@@ -1,4 +1,5 @@
-import { stripCategoryPrefix } from './parse.js'
+import type { CustomIPEModal } from '@inpageedit/core'
+import { CATEGORY_NS, stripCategoryPrefix } from './parse.js'
 import type { QuickCatContext } from './types.js'
 
 export interface CategorySuggestion {
@@ -35,7 +36,7 @@ export async function searchCategories(
   const hit = cache.get(q)
   if (hit && Date.now() - hit.ts < SEARCH_CACHE_TTL) return hit.items
 
-  const nsId = Number((mw.config.get('wgNamespaceIds') as Record<string, number>)?.category) || 14
+  const nsId = CATEGORY_NS
   try {
     // opensearch: relevance-ranked suggestions (HotCat's primary engine);
     // allpages: prefix list as a fallback for the exact prefix
@@ -134,7 +135,7 @@ export async function searchCategories(
 // Autocomplete dropdown: debounced input, guarded by a request sequence
 export function attachAutocomplete(
   qc: QuickCatContext,
-  m: any,
+  m: CustomIPEModal,
   input: HTMLInputElement,
   suggest: HTMLElement,
   handlers: AutocompleteHandlers = {}
@@ -304,8 +305,11 @@ export function attachAutocomplete(
     if (!suggest.contains(e.target as Node) && !input.contains(e.target as Node)) hideSuggest()
   }
   document.addEventListener('click', onDocClick)
-  m.on(m.Event.Close, () => {
+  // Destroy without Close happens when the plugin is disposed with the modal open
+  const cleanup = () => {
     hideSuggest()
     document.removeEventListener('click', onDocClick)
-  })
+  }
+  m.on(m.Event.Close, cleanup)
+  m.on(m.Event.Destroy, cleanup)
 }

@@ -1,0 +1,8 @@
+{
+  "reloadAfterSave": "儲存後重新載入",
+  "noChange": "無變更",
+  "notEditable": "不可編輯",
+  "saved": "您的變更已儲存。",
+  "submissionError": "提交錯誤",
+  "retry": "您可以嘗試再次提交以忽略警告。"
+}

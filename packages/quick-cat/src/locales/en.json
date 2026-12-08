@@ -1,0 +1,29 @@
+{
+  "tooltip": "Quick Cat",
+  "modalTitle": "Quick Cat",
+  "namePh": "Category name",
+  "sortKeyPh": "Sort key",
+  "drag": "Drag to reorder",
+  "selectAll": "Select all",
+  "selectedCount": "{count} selected",
+  "deleteSelected": "Delete selected",
+  "defaultSort": "Default sort key",
+  "noCategories": "This page has no directly written categories.",
+  "loadFailed": "Failed to load categories",
+  "invalidTitle": "Invalid category name",
+  "invalidTitleDesc": "Category names cannot be empty or contain [ ] | # < > { }.",
+  "duplicate": "Category already exists",
+  "savedDesc": "Page categories have been updated.",
+  "reloadAfterSave": "Reload after save",
+  "noChange": "No changes",
+  "notEditable": "Not editable",
+  "saved": "Your changes have been saved.",
+  "submissionError": "Submission Error",
+  "retry": "You can try to submit again to dismiss the warnings.",
+  "prefs": {
+    "title": "Quick Cat options",
+    "defaultSummary": "Default summary of the quick cat",
+    "defaultMinor": "Default to checking \"minor edit\" option",
+    "outSideClose": "Close editor modal by clicking outside"
+  }
+}
