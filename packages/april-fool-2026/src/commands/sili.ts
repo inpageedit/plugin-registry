@@ -103,7 +103,7 @@ export function createSILICommand(terminal: Terminal): Command {
         // wiki = fetch
         const [_1, _2, ...pageParts] = argv._
         const pageName =
-          pageParts.join(' ') || ctx.currentPage.wikiTitle!.toText()
+          pageParts.join(' ') || ctx.currentPage.wikiTitle?.toText() || ''
         terminal.execute(`fetch ${pageName}`)
       } else if (bakaRegExp.test(subcommand || '')) {
         // sili 是笨蛋

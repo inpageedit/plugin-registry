@@ -1,11 +1,11 @@
 import './style.scss'
 
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
+import type { InPageEdit } from '@inpageedit/core'
 import { Terminal } from './terminal/Terminal.js'
 import { runBootSequence, showTipForHelp } from './terminal/boot.js'
 import { registerAllCommands } from './commands/index.js'
-import type { InPageEdit } from '@inpageedit/core'
 import { CommandRegistry } from './terminal/Registry'
+import { OPTIONAL_SERVICES } from './utils/service.js'
 
 export interface IPETuiPluginContext {
   terminal: Terminal
@@ -17,51 +17,38 @@ export interface IPETuiPluginContext {
 }
 
 declare module '@inpageedit/core' {
-  export interface IPEPluginContext {
+  interface InPageEdit {
     tui: IPETuiPluginContext
   }
-  export interface Events {
-    'tui/open'(payload: { ctx: InPageEdit }): void
-    'tui/close'(payload: { ctx: InPageEdit }): void
-    'tui/before-execute'(payload: {
-      ctx: InPageEdit
-      input: string
-      command: string
-    }): string | void
-    'tui/after-execute'(payload: {
-      ctx: InPageEdit
-      input: string
-      command: string
-    }): void
-    'tui/command-not-found'(payload: {
-      ctx: InPageEdit
-      input: string
-      command: string
-    }): boolean | void
-    'tui/error'(payload: {
-      ctx: InPageEdit
-      message: string
-      cause: unknown
-      command: string
-    }): void
-    'tui/boot'(payload: { ctx: InPageEdit }): void
+  interface Events {
+    'tui/open'(): void
+    'tui/close'(): void
+    'tui/before-execute'(payload: { input: string; command: string }): string | void
+    'tui/after-execute'(payload: { input: string; command: string }): void
+    'tui/command-not-found'(payload: { input: string; command: string }): boolean | void
+    'tui/error'(payload: { message: string; cause: unknown; command: string }): void
+    'tui/boot'(): void
   }
 }
 
 const STORAGE_KEY_BOOTED = 'ipe-cli-booted'
 
-export default defineIPEPlugin({
+export default {
   name: 'april-fool-2026',
-  inject: ['toolbox'],
-  apply(ctx) {
-    const terminal = new Terminal(ctx)
+  inject: {
+    required: ['toolbox'],
+    optional: [...OPTIONAL_SERVICES],
+  },
+  apply(ctx: InPageEdit) {
+    // The terminal owns its DOM; dispose() removes it with the plugin
+    const terminal = ctx.effect(() => new Terminal(ctx))
     registerAllCommands(terminal)
     terminal.print(
       `
 ┳┏┓┏┓  ┏┓┓ ┳
 ┃┃┃┣   ┃ ┃ ┃
 ┻┣┛┗┛  ┗┛┗┛┻
-v${ctx.root.version}`.trim()
+v${ctx.version}`.trim()
     )
 
     // Expose ctx.tui API for third-party plugins
@@ -95,21 +82,15 @@ v${ctx.root.version}`.trim()
       terminal.open()
       ctx.emit('analytics/event', { feature: 'ipe-cli', subtype: 'first-boot' })
       runBootSequence(terminal).then(() => {
-        ctx.emit('tui/boot', { ctx })
+        if (ctx.scope.isActive) ctx.emit('tui/boot')
       })
     } else {
       // 不是第一次，只打印 help 提示
       showTipForHelp(terminal)
     }
 
-    // Cleanup on dispose
-    ctx.on('dispose', () => {
-      ctx.toolbox.removeButton('ipe-cli-toggle')
-      terminal.dispose()
-    })
-
     if (import.meta.env.DEV) {
       terminal.open()
     }
   },
-})
+}

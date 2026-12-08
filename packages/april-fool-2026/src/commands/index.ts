@@ -1,5 +1,6 @@
 import { TerminalStyle, type Terminal } from '../terminal/Terminal.js'
 import { runBootSequence } from '../terminal/boot.js'
+import { useService } from '../utils/service.js'
 
 import { createHelpCommand } from './help.js'
 import { createClearCommand } from './clear.js'
@@ -91,11 +92,16 @@ export function registerAllCommands(terminal: Terminal): void {
         localStorage.removeItem('ipe-cli-history')
         localStorage.removeItem('ipe-cli-height')
         localStorage.removeItem('ipe-cli-warning-dismissed')
-        // Find all registries that have this plugin installed and uninstall from each
-        const plugins = await ctx.preferences.get('pluginStore.plugins', [])
-        const matches = (plugins || []).filter((p: any) => p.id === 'april-fool-2026')
+        // Find all registries that have this plugin installed and uninstall from each.
+        // Uninstalling disposes this plugin, terminal included.
+        const pluginStore = useService(ctx, terminal, 'pluginStore')
+        if (!pluginStore) {
+          terminal.setInputEnabled(true)
+          return
+        }
+        const matches = pluginStore.installed.filter((p) => p.id === 'april-fool-2026')
         for (const match of matches) {
-          await ctx.store.uninstallAndRemovePreference(match.registry, match.id)
+          await pluginStore.uninstall(match.registry, match.id)
         }
         return
       }

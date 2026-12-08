@@ -1,6 +1,7 @@
 import type { Command } from '../terminal/Registry.js'
 import { TerminalStyle } from '../terminal/Terminal.js'
 import type { Terminal } from '../terminal/Terminal.js'
+import { useService } from '../utils/service.js'
 
 export function createMoveCommand(terminal: Terminal): Command {
   return {
@@ -19,7 +20,9 @@ export function createMoveCommand(terminal: Terminal): Command {
       const to = argv._[2] || argv.to
 
       if (argv.ui) {
-        ctx.quickMove.showModal({ from, to })
+        const quickMoveUI = useService(ctx, terminal, 'quickMoveUI')
+        if (!quickMoveUI) return
+        quickMoveUI.open({ from, to })
         terminal.print('已打开移动界面', TerminalStyle.Muted)
         return
       }
@@ -29,9 +32,15 @@ export function createMoveCommand(terminal: Terminal): Command {
         return
       }
 
+      const quickMove = useService(ctx, terminal, 'quickMove')
+      if (!quickMove) return
       terminal.print(`正在移动 ${from} → ${to} ...`, TerminalStyle.Muted)
-      const page = await ctx.wikiPage.newFromTitle(from)
-      await page.moveTo(to, argv.reason, {
+      await quickMove.move({
+        from,
+        to,
+        reason: argv.reason,
+        movetalk: true,
+        movesubpages: true,
         noredirect: argv['no-redirect'] === true,
       })
       terminal.print(`Move successful: ${from} → ${to}`, TerminalStyle.Success)
