@@ -54,9 +54,9 @@ const sleepWithAbort = (ms: number, signal?: AbortSignal) => {
   })
 }
 
-/** Built from `ctx.z`, the zod IPE ships, so the plugin does not bundle its own */
-const createPreferences = (z: InPageEdit['z']) =>
-  z.object({ reason: z.string().default('[IPE-NEXT] Quick delete') })
+/** Built from `ctx.Schema`, the Schemastery IPE ships, so the plugin does not bundle its own */
+const createPreferences = (Schema: InPageEdit['Schema']) =>
+  Schema.object({ reason: Schema.string().default('[IPE-NEXT] Quick delete') })
 
 export class PluginQuickDelete {
   static inject = ['modal', 'currentPage']
@@ -67,7 +67,7 @@ export class PluginQuickDelete {
     ctx.set('quickDelete', this)
     // 0.19 stored it as `quickDelete.reason`: the namespace and key are kept for the migration
     this.prefs = ctx.preferences.define('quickDelete', {
-      schema: createPreferences(ctx.z),
+      schema: createPreferences(ctx.Schema),
       form: {
         category: 'editor',
         title: 'Quick delete options',

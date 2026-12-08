@@ -26,12 +26,12 @@ import type { QuickCatContext } from './types.js'
 
 const DEFAULT_SUMMARY = '[IPE-NEXT] Quick Cat'
 
-/** Built from `ctx.z`, the zod IPE ships, so the plugin does not bundle its own */
-const createPreferences = (z: InPageEdit['z']) =>
-  z.object({
-    defaultSummary: z.string().default(DEFAULT_SUMMARY),
-    defaultMinor: z.boolean().default(false),
-    outSideClose: z.boolean().default(false),
+/** Built from `ctx.Schema`, the Schemastery IPE ships, so the plugin does not bundle its own */
+const createPreferences = (Schema: InPageEdit['Schema']) =>
+  Schema.object({
+    defaultSummary: Schema.string().default(DEFAULT_SUMMARY),
+    defaultMinor: Schema.boolean().default(false),
+    outSideClose: Schema.boolean().default(false),
   })
 
 interface QuickCatPrefs {
@@ -645,7 +645,7 @@ export default {
     const qc = createQuickCatContext(ctx)
 
     const prefs = ctx.preferences.define(NAMESPACE, {
-      schema: createPreferences(ctx.z),
+      schema: createPreferences(ctx.Schema),
       form: {
         category: 'editor',
         title: '.prefs.title',
