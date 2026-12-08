@@ -107,6 +107,10 @@
           "name": {
             "type": "string"
           },
+          "package_name": {
+            "type": "string",
+            "description": "npm package name (package.json name), referenced by other packages' peer_dependencies"
+          },
           "version": {
             "type": "string",
             "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+].*)?$",
@@ -183,6 +187,13 @@
                 "description": "Name of the exported symbol for module/UMD loaders or null"
               }
             }
+          },
+          "peer_dependencies": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "package.json peerDependencies: npm package name -> semver range"
           }
         }
       }

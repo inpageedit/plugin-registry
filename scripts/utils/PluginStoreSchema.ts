@@ -22,12 +22,16 @@ export interface PluginStoreRegistryRepository {
 export interface PluginStorePackage {
   id: string
   name: string
+  /** npm package name, referenced by other packages' peer_dependencies */
+  package_name?: string
   version: string
   description?: string
   author?: string
   license?: string
   categories?: string[]
   loader: PluginStorePackageLoader
+  /** package.json peerDependencies, omitted when absent */
+  peer_dependencies?: Record<string, string>
 }
 
 export interface PluginStorePackageLoader {

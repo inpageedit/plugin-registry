@@ -195,6 +195,7 @@ async function extractPackageInfo(
     return {
       id: pkgName,
       name: ipeConfig.name || pkgJson.name || pkgName,
+      package_name: pkgJson.name,
       version: pkgJson.version || '0.0.0',
       description: ipeConfig.description || pkgJson.description || null,
       author:
@@ -213,6 +214,9 @@ async function extractPackageInfo(
         ),
         main_export: loaderInfo.main_export || null,
       },
+      ...(pkgJson.peerDependencies
+        ? { peer_dependencies: pkgJson.peerDependencies }
+        : {}),
     }
   } catch (err) {
     consola.warn(
