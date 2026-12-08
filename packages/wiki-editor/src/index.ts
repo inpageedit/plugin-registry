@@ -1,5 +1,4 @@
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
-import type { ForkScope } from '@cordisjs/core'
+import type { ForkScope, InPageEdit } from '@inpageedit/core'
 
 declare global {
   interface Window {
@@ -15,9 +14,10 @@ declare module '@inpageedit/core' {
   }
 }
 
-export default defineIPEPlugin({
+export default {
   name: 'wiki-editor',
-  apply(ctx) {
+  inject: ['quickEditUI'],
+  apply(ctx: InPageEdit) {
     ctx.set('plugin:wiki-editor', ctx.scope)
 
     let pluginCodeMirror: ForkScope | undefined
@@ -25,13 +25,10 @@ export default defineIPEPlugin({
       pluginCodeMirror = ctx.get('plugin:code-mirror-v6')
     })
 
-    ctx.on('quick-edit/wiki-page', async (payload) => {
+    ctx.on('quick-edit-ui/opened', async ({ textarea }) => {
       if (pluginCodeMirror?.isActive) {
         return
       }
-      const textarea = payload.modal
-        .get$content()
-        .querySelector<HTMLTextAreaElement>('textarea[name="text"]')!
       const registered = !!mw.loader.getState('ext.wikiEditor')
       if (!textarea || !registered) {
         return
@@ -42,4 +39,4 @@ export default defineIPEPlugin({
       }
     })
   },
-})
+}
