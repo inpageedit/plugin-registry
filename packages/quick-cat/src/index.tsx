@@ -665,7 +665,6 @@ export default {
 
     const canEdit = () =>
       ctx.currentPage.isEditable &&
-      !!ctx.currentPage.pageContext.wgIsProbablyEditable &&
       ctx.currentPage.action === 'view'
 
     ctx.toolbox.addButton({
