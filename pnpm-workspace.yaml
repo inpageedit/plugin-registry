@@ -6,3 +6,8 @@ allowBuilds:
   '@parcel/watcher': true
   esbuild: true
   rollup: true
+minimumReleaseAgeExclude:
+  - '@inpageedit/core@1.0.0-alpha.0'
+  - '@inpageedit/engine@1.0.0-alpha.0'
+  - '@inpageedit/logger@0.2.0'
+  - '@inpageedit/modal@2.0.0-alpha.0'

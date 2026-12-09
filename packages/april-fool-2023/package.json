@@ -35,5 +35,8 @@
       "entry": "src/index.ts",
       "styles": []
     }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
   }
 }

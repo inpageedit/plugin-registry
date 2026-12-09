@@ -1,6 +1,7 @@
 import type { Command } from '../terminal/Registry.js'
 import { TerminalStyle } from '../terminal/Terminal.js'
 import type { Terminal } from '../terminal/Terminal.js'
+import { currentTitle, useService } from '../utils/service.js'
 
 export function createPreviewCommand(terminal: Terminal): Command {
   return {
@@ -12,23 +13,27 @@ export function createPreviewCommand(terminal: Terminal): Command {
       { name: 'ui', type: 'boolean' as const, description: '打开预览界面' },
     ],
     async action(ctx, argv) {
-      const title = argv._[1] || argv.title || ctx.currentPage.wikiTitle.toText()
+      const title = argv._[1] || argv.title || currentTitle(ctx)
+      if (!title) {
+        terminal.print('用法: preview <pagename>', TerminalStyle.Error)
+        return
+      }
 
       if (argv.ui) {
+        const quickPreviewUI = useService(ctx, terminal, 'quickPreviewUI')
+        if (!quickPreviewUI) return
         const page = await ctx.wikiPage.newFromTitle(title)
-        const rev = page.revisions?.[0]
-        const content = rev?.content ?? rev?.['*'] ?? ''
-        ctx.quickPreview(content, undefined, page)
+        const content = page.revisions?.[0]?.content ?? ''
+        quickPreviewUI.previewWikitext(content, { title: page.title })
         terminal.print('已打开预览界面', TerminalStyle.Muted)
         return
       }
 
       terminal.print(`正在预览 ${title} ...`, TerminalStyle.Muted)
       const page = await ctx.wikiPage.newFromTitle(title)
-      const rev = page.revisions?.[0]
-      const content = rev?.content ?? rev?.['*'] ?? ''
+      const content = page.revisions?.[0]?.content ?? ''
       const result = await page.preview(content)
-      const html = result.data?.parse?.text?.['*'] || result.data?.parse?.text
+      const html = result.data?.parse?.text
       if (html) {
         const iframe = document.createElement('iframe')
         iframe.sandbox.add('allow-same-origin')

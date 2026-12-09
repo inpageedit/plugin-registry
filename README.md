@@ -8,6 +8,31 @@ InPageEdit 官方插件注册表
 
 这个项目是 InPageEdit 的官方插件注册中心，用于托管和分发各种 InPageEdit 插件。项目会自动构建插件并生成插件注册表，供 InPageEdit 主程序使用。
 
+## 🌿 v1 与 v2
+
+本仓库只维护 InPageEdit 1.0 的插件（registry v2）。InPageEdit 0.19 的插件（registry v1）已归档：构建产物原样冻结在 `public/` 中，不再更新，也不修 bug。
+
+部署后的 `dist` 分支（即 <https://registry.ipe.wiki/>）结构：
+
+```
+/
+├── registry.v1.json          # 冻结（0.19 读取），base_url 为 ./legacy-v1/
+├── registry.v1.schema.json
+├── legacy-v1/<id>/...        # 冻结的 v1 插件文件
+├── i18n/                     # 冻结的 0.19 界面语言包（0.19 固定读取 /i18n/index.json）
+├── index.html
+├── registry.v2.json          # 由 packages/ 构建（1.0 读取），base_url 为 ./v2/
+└── v2/<id>/...               # v2 插件文件
+```
+
+`public/` 中的文件原样复制到 `dist`，其余由 `pnpm build` 生成。v2 插件文件必须放在 `v2/` 下：0.19 会把 `registry.v1.json` 缓存一天，旧缓存仍按根目录解析插件路径，根目录如果出现 1.0 插件会被 0.19 载入。
+
+镜像：`https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v2.json`。
+
+部署由 `.github/workflows/deploy-dist.yml` 完成：推送 `master` 时构建并推送到 `dist` 分支。
+
+每个插件在注册表中只有当前版本：IPE 的版本不满足插件的 `peerDependencies` 时，插件市场停用它，不回退到旧版本。
+
 ## 🗂️ 项目结构
 
 ```
@@ -16,12 +41,12 @@ InPageEdit 官方插件注册表
 │   ├── _boilerplate/  # 插件模板（用于创建新插件）
 │   └── */             # 插件源代码目录
 ├── scripts/           # 构建脚本
-│   ├── build.ts       # 主构建脚本
+│   ├── build.ts       # 主构建脚本，输出 dist/registry.v2.json 与 dist/v2/
+│   ├── validate.ts    # 校验构建产物
 │   └── new.ts         # 创建新插件脚本
-├── public/            # 静态资源
-│   └── index.html     # 插件中心页面
+├── public/            # 开发服务器的插件浏览器页面
 ├── dist/              # 构建输出目录
-└── registry-templates/ # 注册表模板
+└── registry-templates/ # 注册表模板与 $ipe 字段的 JSON Schema
 ```
 
 ## 🚀 快速开始
@@ -32,13 +57,15 @@ InPageEdit 官方插件注册表
 pnpm install
 ```
 
+插件依赖 `@inpageedit/core@^1.0.0-alpha.0`（只用于类型）。
+
 ### 创建新插件
 
 ```bash
 pnpm run new
 ```
 
-根据提示输入插件信息即可创建一个新的插件。
+根据提示输入插件信息即可创建一个新的插件。插件按 InPageEdit 1.0 的 API 编写，见[迁移到 InPageEdit 1.0](https://www.ipe.wiki/development/migration-1.0) 和[插件开发文档](https://www.ipe.wiki/development/)。
 
 ### 全局开发服务器
 
@@ -52,11 +79,11 @@ pnpm dev
 
 1. **访问 <http://localhost:1029/> 查看插件浏览器**  
    实时查看所有插件的信息，包括名称、版本、描述、入口文件等
-2. **将本地注册表添加到 InPageEdit**  
-   在 InPageEdit 的插件设置中，添加以下注册表地址：
+2. **将本地注册表添加到 InPageEdit 1.0**  
+   在插件市场的「插件源（高级）」中添加以下注册表地址：
 
    ```
-   http://localhost:1029/registry.v1.json
+   http://localhost:1029/registry.v2.json
    ```
 
    这样你就可以直接在 InPageEdit 中加载和测试本地开发的插件，获得更好的开发体验。
@@ -80,8 +107,10 @@ pnpm run build
 此命令会：
 
 1. 构建所有插件
-2. 生成插件注册表 (`dist/registry.v1.json`)
-3. 复制静态资源到 `dist` 目录
+2. 把每个插件的 `package.json` 和 `files` 复制到 `dist/v2/<id>/`
+3. 生成插件注册表 `dist/registry.v2.json`，并按 1.0 插件市场的 schema 校验
+
+`pnpm run validate` 再检查一遍 `dist/registry.v2.json` 的格式和它引用的每个文件是否存在。
 
 ### 清理构建产物
 
@@ -98,16 +127,13 @@ pnpm run clean
 3. 在 `packages/[plugin-name]/package.json` 中配置插件信息
 4. 运行 `pnpm run build` 构建插件
 
+插件的入口 `export default` 一个 Cordis 插件（函数、`{ name, inject, apply }` 对象或类）。从 `@inpageedit/core` 只做 `import type`：插件构建时会打包所有导入的模块，值导入会把整个 core 打进插件。界面文字放在插件自己的 `src/locales/*.json` 中，用 `ctx.i18n.define()` 注册。
+
 #### 路径别名
 
 在插件开发中，尽量**不要使用路径别名**，否则全局开发服务器可能会无法正确解析插件路径。
 
-目前模板项目和开发服务器都预设了以下别名：
-
-- `~~`: `common/` 目录
-- `@`: `packages/[plugin-name]/src/` 目录
-
-如果你想使用其他别名，可能需要自行配置打包器选项，**这些别名在全局开发服务器不可用**。
+开发服务器预设了别名 `@`：`packages/[plugin-name]/src/` 目录。如果你想使用其他别名，可能需要自行配置打包器选项，**这些别名在全局开发服务器不可用**。
 
 ### 插件配置
 
@@ -115,15 +141,18 @@ pnpm run clean
 
 ```json
 {
-  "name": "@inpageedit/plugin-name",
+  "name": "inpageedit-plugin-name",
   "version": "1.0.0",
   "description": "插件描述",
   "author": "作者名称",
   "license": "MIT",
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  },
   "$ipe": {
     "name": "插件显示名称",
     "description": "插件详细描述",
-    "categories": ["category1", "category2"],
+    "categories": ["category1"],
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",
@@ -138,9 +167,11 @@ pnpm run clean
 }
 ```
 
-> **提示**：项目已在 `.vscode/settings.json` 中配置了 JSON Schema，在 VS Code 中编辑 `packages/*/package.json` 时会自动启用 `$ipe` 字段的智能提示和验证功能。Schema 定义位于 `registry-templates/v1/ipe-package.schema.v1.json`。
+> **提示**：项目已在 `.vscode/settings.json` 中配置了 JSON Schema，在 VS Code 中编辑 `packages/*/package.json` 时会自动启用 `$ipe` 字段的智能提示和验证功能。Schema 定义位于 `registry-templates/ipe-package.schema.json`。
 
 #### 配置字段说明
+
+- **`peerDependencies`**（必需）：插件兼容的 InPageEdit 版本。只用 engine 能力的插件可以写 `@inpageedit/engine`。插件市场按 npm 规则比较版本，`^1.0.0` 不匹配 `1.0.0-alpha.0` 这样的预发布版本，所以写 `^1.0.0-alpha.0`（匹配 1.0 的预发布版和之后所有 1.x）。缺少它时构建失败。
 
 - **`loader`**：生产环境的加载器配置（必需）
 
@@ -148,6 +179,8 @@ pnpm run clean
   - `entry`: 入口文件路径（相对于插件根目录）
   - `styles`: 样式文件路径数组（可选）
   - `main_export`: 主导出名称（可选，默认 `'default'`）
+
+- **`categories`**：分类。v2 注册表只有一个 `category`，取第一项。
 
 - **`dev_loader`**：开发环境的加载器配置（可选）
   - `entry`: 开发环境的入口文件路径（通常是 `src/index.ts`）
@@ -160,17 +193,14 @@ pnpm run clean
 
 ### 注册表字段说明
 
-生成的 `registry.v1.json` 关键字段：
+生成的 `registry.v2.json` 格式由 InPageEdit 1.0 插件市场定义（`scripts/utils/MarketSchema.ts` 是它的副本），字段说明见 [registry v2 字段参考](https://www.ipe.wiki/development/migration-1.0#registry-v2-fields)。关键字段：
 
-| 字段               | 说明                                            |
-| ------------------ | ----------------------------------------------- |
-| `manifest_version` | 模板/协议版本，目前为 1                         |
-| `name`             | 注册表名称                                      |
-| `base_url`         | 资源基础路径（相对或绝对）                      |
-| `last_modified`    | 最后构建时间（ISO 8601），替代旧的 `updated_at` |
-| `packages`         | 插件数组                                        |
-
-`last_modified` 在构建时由脚本自动写入，无需手动维护。旧字段 `updated_at` 已弃用。
+| 字段               | 说明                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `manifest_version` | 固定为 2                                                              |
+| `base_url`         | 插件文件的基础路径，`./v2/`                                            |
+| `generated_at`     | 构建时间（ISO 8601），构建时自动写入                                  |
+| `packages`         | 插件数组；每项的 `source` 为 `{ "type": "files", "loader": {...} }`，并带 `package_name`、`peer_dependencies` |
 
 ## 📄 许可证
 

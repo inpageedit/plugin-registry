@@ -1,8 +1,7 @@
 import './style.scss'
 
-import type { InPageEdit } from '@inpageedit/core'
+import type { CustomIPEModal, InPageEdit } from '@inpageedit/core'
 
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
 import {
   buildWikitext,
   isUnchanged,
@@ -10,7 +9,7 @@ import {
   stripCategoryPrefix,
   type CategoryRow,
 } from './parse.js'
-import { PLUGIN_NAME, createQuickCatContext } from './context.js'
+import { NAMESPACE, PLUGIN_NAME, createQuickCatContext } from './context.js'
 import { createInfoIcon, createPlusIcon, createTagIcon } from './dom.js'
 import { attachAutocomplete } from './autocomplete.js'
 import {
@@ -23,11 +22,23 @@ import {
   toggleSelection,
   type CategoryState,
 } from './categoryState.js'
-import type { Ctx, QuickCatContext } from './types.js'
-
-const APPLIED_FLAG = Symbol.for('ipe-quick-cat.applied')
+import type { QuickCatContext } from './types.js'
 
 const DEFAULT_SUMMARY = '[IPE-NEXT] Quick Cat'
+
+/** Built from `ctx.Schema`, the Schemastery IPE ships, so the plugin does not bundle its own */
+const createPreferences = (Schema: InPageEdit['Schema']) =>
+  Schema.object({
+    defaultSummary: Schema.string().default(DEFAULT_SUMMARY),
+    defaultMinor: Schema.boolean().default(false),
+    outSideClose: Schema.boolean().default(false),
+  })
+
+interface QuickCatPrefs {
+  defaultSummary: string
+  defaultMinor: boolean
+  outSideClose: boolean
+}
 
 const _defaultSortHelpCache = new Map<string, string>()
 
@@ -35,15 +46,8 @@ const _defaultSortHelpCache = new Map<string, string>()
 async function getDefaultSortHelp(qc: QuickCatContext): Promise<string> {
   const { ctx, logger } = qc
   const key = 'visualeditor-dialog-meta-categories-defaultsort-help'
-  let lang: string = 'zh'
-  try {
-    lang =
-      (mw.config.get('wgContentLanguage') as string) ||
-      (mw.config.get('wgUserLanguage') as string) ||
-      lang
-  } catch {
-    /* ignore */
-  }
+  const { wgContentLanguage, wgUserLanguage } = ctx.currentPage.pageContext
+  const lang: string = wgContentLanguage || wgUserLanguage || 'zh'
   if (_defaultSortHelpCache.has(lang)) return _defaultSortHelpCache.get(lang)!
 
   try {
@@ -54,7 +58,7 @@ async function getDefaultSortHelp(qc: QuickCatContext): Promise<string> {
       amlang: lang,
       amincludelocal: 1,
     })
-    const m = data?.query?.allmessages?.[0]
+    const m = (data as any)?.query?.allmessages?.[0]
     // formatversion=2 exposes 'content'; legacy uses '*'
     const text: string | undefined = m && (m['*'] || m.content)
     if (m && !m.missing && text && text !== key) {
@@ -90,7 +94,7 @@ async function getDefaultSortHelp(qc: QuickCatContext): Promise<string> {
 
 function createCategoryRow(
   qc: QuickCatContext,
-  m: any,
+  m: CustomIPEModal,
   state: CategoryState,
   row: CategoryRow,
   refreshList: () => void,
@@ -198,7 +202,7 @@ function createToolbar(
     <input className="ipe-quick-cat__checkall" type="checkbox" />
   ) as HTMLInputElement
   const countEl = (
-    <span className="ipe-quick-cat__selected-count">{t('selectedCount', 0)}</span>
+    <span className="ipe-quick-cat__selected-count">{t('selectedCount', { count: 0 })}</span>
   ) as HTMLSpanElement
   const addBtn = (
     <button className="ipe-quick-cat__add-row" type="button">
@@ -218,7 +222,7 @@ function createToolbar(
     const sel = state.selected.size
     checkAll.checked = n > 0 && sel === n
     checkAll.indeterminate = sel > 0 && sel < n
-    countEl.textContent = t('selectedCount', sel)
+    countEl.textContent = t('selectedCount', { count: sel })
     deleteBtn.disabled = sel === 0
   }
 
@@ -297,7 +301,7 @@ function attachDragHandlers(
 
 function createDefaultSortSection(
   qc: QuickCatContext,
-  m: any,
+  m: CustomIPEModal,
   state: CategoryState,
   list: HTMLDivElement
 ): HTMLLabelElement {
@@ -422,7 +426,7 @@ function notifyConflictError(qc: QuickCatContext, err: unknown): void {
   })
 }
 
-function renderDialog(qc: QuickCatContext, m: any, state: CategoryState): void {
+function renderDialog(qc: QuickCatContext, m: CustomIPEModal, state: CategoryState): void {
   const { t } = qc
   const root = <div className="ipe-quick-cat" /> as HTMLDivElement
   const list = <div className="ipe-quick-cat__list" /> as HTMLDivElement
@@ -459,7 +463,11 @@ function renderDialog(qc: QuickCatContext, m: any, state: CategoryState): void {
   m.setContent(root)
 }
 
-async function saveCategories(qc: QuickCatContext, m: any, state: CategoryState | null): Promise<void> {
+async function saveCategories(
+  qc: QuickCatContext,
+  m: CustomIPEModal,
+  state: CategoryState | null
+): Promise<void> {
   if (!state) return
   const { modal } = qc.ctx
   const { t, logger, nsInfo } = qc
@@ -530,25 +538,19 @@ async function saveCategories(qc: QuickCatContext, m: any, state: CategoryState 
   }
 }
 
-async function showModal(qc: QuickCatContext): Promise<any> {
+async function openDialog(
+  qc: QuickCatContext,
+  prefs: QuickCatPrefs
+): Promise<CustomIPEModal | undefined> {
   const { ctx, logger, t, nsInfo } = qc
   const modal = ctx.modal
-  const title =
-    ctx.currentPage?.wikiTitle?.getPrefixedText?.() ||
-    ((mw.config.get('wgPageName') as string) || '').replace(/_/g, ' ')
+  const title = ctx.currentPage.wikiTitle?.getPrefixedText() || ''
   if (!title) {
     modal.notify('warning', { title: t('modalTitle'), content: t('notEditable') })
     return
   }
 
-  const [summaryVal, minorVal, closeVal] = await Promise.all([
-    ctx.preferences.get('quickCat.defaultSummary'),
-    ctx.preferences.get('quickCat.defaultMinor'),
-    ctx.preferences.get('quickCat.outSideClose'),
-  ])
-  const defaultSummary = String(summaryVal ?? '')
-  const defaultMinor = !!minorVal
-  const outSideClose = !!closeVal
+  const { defaultSummary, defaultMinor, outSideClose } = prefs
 
   const m = modal
     .createObject({
@@ -558,7 +560,7 @@ async function showModal(qc: QuickCatContext): Promise<any> {
       ),
       // className lands on the modal window: keep only compact-buttons there;
       // plugin styles live on the content root (.ipe-quick-cat)
-      className: 'compact-buttons',
+      className: 'ipe-modal-compact-buttons',
       sizeClass: 'smallToMedium',
       center: true,
       outSideClose,
@@ -577,14 +579,14 @@ async function showModal(qc: QuickCatContext): Promise<any> {
   m.addButton({
     side: 'right',
     type: 'button',
-    className: 'is-danger is-ghost',
+    className: 'ipe-is-danger ipe-is-ghost',
     label: t('cancel'),
     method: () => m.close(),
   })
   m.addButton({
     side: 'right',
     type: 'button',
-    className: 'is-primary is-ghost',
+    className: 'ipe-is-primary ipe-is-ghost',
     label: t('save'),
     method: () => saveCategories(qc, m, state),
   })
@@ -598,10 +600,8 @@ async function showModal(qc: QuickCatContext): Promise<any> {
     const parsed = parseCategories(content, nsInfo)
     state = {
       title,
-      defaultSortKey: (mw.config.get('wgTitle') as string) || '',
-      pageName:
-        ctx.currentPage?.wikiTitle?.getPrefixedText?.() ||
-        ((mw.config.get('wgPageName') as string) || title).replace(/_/g, ' '),
+      defaultSortKey: ctx.currentPage.wikiTitle?.getMainText() || '',
+      pageName: title,
       page,
       content,
       categories: parsed.categories,
@@ -638,63 +638,46 @@ async function showModal(qc: QuickCatContext): Promise<any> {
   return m
 }
 
-export default defineIPEPlugin({
+export default {
   name: PLUGIN_NAME,
-  inject: ['toolbox', 'modal', 'wikiPage', 'api', 'i18n'],
+  inject: ['toolbox', 'modal', 'wikiPage', 'api', 'i18n', 'wiki', 'currentPage', 'preferences'],
   apply(ctx: InPageEdit): void {
-    const c = ctx as Ctx
-    const Schema = c.schema
-    // Prevent duplicate registration (plugin store + userscript both load)
-    if ((c as any)[APPLIED_FLAG]) return
-    ;(c as any)[APPLIED_FLAG] = true
-    const qc = createQuickCatContext(c)
+    const qc = createQuickCatContext(ctx)
 
-    // Preferences via the config registry (reliable when store-installed)
-    c.preferences?.registerCustomConfig?.(
-      PLUGIN_NAME,
-      Schema.object({
-        'quickCat.defaultSummary': Schema.string()
-          .description('Default summary of the quick cat')
-          .default(DEFAULT_SUMMARY),
-        'quickCat.defaultMinor': Schema.boolean()
-          .description('Default to checking "minor edit" option')
-          .default(false),
-        'quickCat.outSideClose': Schema.boolean()
-          .description('Close editor modal by clicking outside')
-          .default(false),
-      }).description('Quick Cat options'),
-      'editor'
-    )
+    const prefs = ctx.preferences.define(NAMESPACE, {
+      schema: createPreferences(ctx.Schema),
+      form: {
+        category: 'editor',
+        title: '.prefs.title',
+        fields: [
+          { key: 'defaultSummary', type: 'text', label: '.prefs.defaultSummary' },
+          { key: 'defaultMinor', type: 'boolean', label: '.prefs.defaultMinor' },
+          { key: 'outSideClose', type: 'boolean', label: '.prefs.outSideClose' },
+        ],
+      },
+    })
 
-    let action = 'view'
-    try {
-      const pageAction = c.currentPage?.wikiAction
-      action =
-        (typeof pageAction === 'string' && pageAction) || (mw.config.get('wgAction') as string) || 'view'
-    } catch {
-      /* ignore */
-    }
-    const editable = !!mw.config.get('wgIsProbablyEditable')
-    const canEdit = editable && action === 'view'
+    const canEdit = () =>
+      ctx.currentPage.isEditable &&
+      ctx.currentPage.action === 'view'
 
-    c.toolbox.addButton({
+    ctx.toolbox.addButton({
       id: PLUGIN_NAME,
       group: 'group2',
       index: 0,
       icon: createTagIcon(),
-      tooltip: () => (canEdit ? qc.t('tooltip') : qc.t('tooltipNotEditable')),
-      // Disabled: grey out instead of hiding
-      buttonProps: canEdit
-        ? undefined
-        : { style: { cursor: 'not-allowed', filter: 'grayscale(50%) opacity(.75)' } },
-      onClick: (e: Event) => {
+      tooltip: () => (canEdit() ? qc.t('tooltip') : qc.t('notEditable')),
+      // Disabled: greyed out by the toolbox instead of hidden
+      disabled: () => !canEdit(),
+      onClick: (e: MouseEvent) => {
         e.preventDefault()
-        if (!canEdit) return
-        void showModal(qc)
+        if (!canEdit()) return
+        void openDialog(qc, {
+          defaultSummary: prefs.get('defaultSummary'),
+          defaultMinor: prefs.get('defaultMinor'),
+          outSideClose: prefs.get('outSideClose'),
+        })
       },
     })
-    c.on('dispose', () => {
-      c.toolbox.removeButton(PLUGIN_NAME)
-    })
   },
-})
+}

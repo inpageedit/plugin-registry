@@ -1,3 +1,5 @@
+import type { InPageEdit } from '@inpageedit/core'
+
 export interface CategoryRef {
   _id: number
   ns: string
@@ -87,32 +89,26 @@ function maskIgnoredRegions(text: string): string {
   return chars.join('')
 }
 
-function readNamespaceInfo(): CategoryNsInfo {
-  let nsIds: Record<string, number> = {}
-  let formatted: Record<string, string> = {}
-  try {
-    nsIds = (mw.config.get('wgNamespaceIds') as Record<string, number>) || {}
-    formatted = (mw.config.get('wgFormattedNamespaces') as Record<string, string>) || {}
-  } catch {
-    /* ignore */
-  }
-  const canonicalId = Number(nsIds['category']) || 14
-  const prefixes = new Set(['Category'])
-  for (const [name, id] of Object.entries(nsIds)) {
-    if (Number(id) === canonicalId && name) prefixes.add(name)
-  }
+// MediaWiki's category namespace id is fixed
+export const CATEGORY_NS = 14
+
+// Localized category namespace name + aliases from siteinfo; callers create once
+// and pass it in (no hidden global state)
+export function initCategoryNsInfo(ctx: InPageEdit): CategoryNsInfo {
+  const ns = ctx.wiki.namespaces?.[String(CATEGORY_NS)]
+  const names = [
+    'Category',
+    ns?.name,
+    ns?.canonical,
+    ...(ctx.wiki.namespaceAliases ?? []).filter((a) => a.id === CATEGORY_NS).map((a) => a.alias),
+  ].filter((n): n is string => !!n)
+  // siteinfo uses spaces; wikitext may write them as underscores
+  const prefixes = new Set(names.flatMap((n) => [n, n.replace(/ /g, '_')]))
   const alt = [...prefixes]
     .sort((a, b) => b.length - a.length)
     .map(escapeRegExp)
     .join('|')
-  const name = String(formatted[String(canonicalId)]) || 'Category'
-  return { alt, name }
-}
-
-// Localized category namespace aliases + canonical name; callers create once
-// and pass it in (no hidden global state)
-export function initCategoryNsInfo(): CategoryNsInfo {
-  return readNamespaceInfo()
+  return { alt, name: ns?.name || 'Category' }
 }
 
 export function stripCategoryPrefix(name: string, nsInfo: CategoryNsInfo): string {

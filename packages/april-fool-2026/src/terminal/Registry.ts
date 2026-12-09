@@ -1,4 +1,4 @@
-import { type InPageEdit } from '@inpageedit/core'
+import type { InPageEdit } from '@inpageedit/core'
 import { type ParsedArgs } from 'minimist'
 
 export interface OptionDef {

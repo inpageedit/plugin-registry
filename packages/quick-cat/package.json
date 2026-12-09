@@ -40,5 +40,8 @@
   },
   "dependencies": {
     "jsx-dom": "^8.1.6"
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
   }
 }

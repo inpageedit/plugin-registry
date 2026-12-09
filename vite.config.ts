@@ -1,35 +1,36 @@
 import { resolve } from 'node:path'
 import { defineConfig, Plugin } from 'vite'
 import type {
-  PluginStoreRegistry,
-  PluginStorePackage,
-} from './scripts/utils/PluginStoreSchema'
+  MarketRegistry,
+  MarketPackage,
+  MarketPackageLoader,
+} from './scripts/utils/MarketSchema'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const REGISTRY_TEMPLATE_FILE = resolve(
   import.meta.dirname,
   'registry-templates',
-  'v1',
-  'registry.v1.json'
+  'v2',
+  'registry.v2.json'
 )
 
 /**
- * 读取 packages 目录下的所有插件，并生成虚拟的 registry.v1.json
- * 在请求 /registry.v1.json 时，返回虚拟的 registry.v1.json
+ * 读取 packages 目录下的所有插件，并生成虚拟的 registry.v2.json
+ * 在请求 /registry.v2.json 时，返回虚拟的 registry.v2.json
  *
  * 猜测可能的入口文件，生成类似 "packages/april-fool-2023/src/index.ts?_=<timestamp>" 的 entry
  * 猜测可能的 css 入口，生成类似 ["packages/april-fool-2023/src/style.scss?_=<timestamp>"] 的 styles
  */
 function pluginIPEPluginRegistry(options: {
-  template: PluginStoreRegistry
+  template: MarketRegistry
   rootDir: string
   packagesDir: string
   sourceDir: string
   entriesPattern: (string | RegExp)[]
   styleEntriesPattern: (string | RegExp)[]
 }): Plugin {
-  const VIRTUAL_MODULE_ID = '/registry.v1.json'
+  const VIRTUAL_MODULE_ID = '/registry.v2.json'
   const INDEX_HTML_PATH = resolve(options.rootDir, 'public', 'index.html')
 
   return {
@@ -112,11 +113,13 @@ function pluginIPEPluginRegistry(options: {
   /**
    * 生成注册表
    */
-  async function generateRegistry(): Promise<PluginStoreRegistry> {
+  async function generateRegistry(): Promise<MarketRegistry> {
     const packages = await scanPackages()
     return {
       ...options.template,
-      last_modified: new Date().toISOString(),
+      // Dev entries point at the sources, relative to the dev server root
+      base_url: './',
+      generated_at: new Date().toISOString(),
       packages,
     }
   }
@@ -124,8 +127,8 @@ function pluginIPEPluginRegistry(options: {
   /**
    * 扫描 packages 目录下的所有插件
    */
-  async function scanPackages(): Promise<PluginStorePackage[]> {
-    const packages: PluginStorePackage[] = []
+  async function scanPackages(): Promise<MarketPackage[]> {
+    const packages: MarketPackage[] = []
     const entries = await readdir(options.packagesDir, { withFileTypes: true })
 
     for (const entry of entries) {
@@ -151,9 +154,16 @@ function pluginIPEPluginRegistry(options: {
           continue
         }
 
-        const packageInfo: PluginStorePackage = {
+        const loader: MarketPackageLoader = {
+          kind: loaderInfo.kind,
+          entry: undefined,
+          styles: [],
+          main_export: loaderInfo.main_export || undefined,
+        }
+        const packageInfo: MarketPackage = {
           id: entry.name,
           name: ipeConfig.name || packageJson.name || entry.name,
+          package_name: packageJson.name,
           version: packageJson.version || '0.0.0',
           description:
             ipeConfig.description || packageJson.description || undefined,
@@ -163,16 +173,9 @@ function pluginIPEPluginRegistry(options: {
               ? packageJson.author
               : packageJson.author?.name || undefined,
           license: packageJson.license || undefined,
-          // 确保 categories 是数组
-          categories: Array.isArray(ipeConfig.categories)
-            ? ipeConfig.categories
-            : [],
-          loader: {
-            kind: loaderInfo.kind,
-            entry: undefined,
-            styles: [],
-            main_export: loaderInfo.main_export || undefined,
-          },
+          category: ipeConfig.categories?.[0],
+          peer_dependencies: packageJson.peerDependencies,
+          source: { type: 'files', loader },
         }
 
         const timestamp = Date.now()
@@ -185,7 +188,7 @@ function pluginIPEPluginRegistry(options: {
           const relativePath = entryPath
             .replace(options.rootDir, '')
             .replace(/\\/g, '/')
-          packageInfo.loader.entry = `${
+          loader.entry = `${
             relativePath.startsWith('/')
               ? relativePath.slice(1)
               : relativePath
@@ -201,7 +204,7 @@ function pluginIPEPluginRegistry(options: {
             const relativePath = devEntry
               .replace(options.rootDir, '')
               .replace(/\\/g, '/')
-            packageInfo.loader.entry = `${
+            loader.entry = `${
               relativePath.startsWith('/')
                 ? relativePath.slice(1)
                 : relativePath
@@ -214,7 +217,7 @@ function pluginIPEPluginRegistry(options: {
             const relativePath = detectedEntry
               .replace(options.rootDir, '')
               .replace(/\\/g, '/')
-            packageInfo.loader.entry = `${
+            loader.entry = `${
               relativePath.startsWith('/')
                 ? relativePath.slice(1)
                 : relativePath
@@ -230,7 +233,7 @@ function pluginIPEPluginRegistry(options: {
           devLoaderInfo.styles.length > 0
         ) {
           // 如果配置了 dev_loader.styles，直接使用
-          packageInfo.loader.styles = devLoaderInfo.styles.map(
+          loader.styles = devLoaderInfo.styles.map(
             (style: string) => {
               const stylePath = join(packageDir, style)
               const relativePath = stylePath
@@ -269,14 +272,14 @@ function pluginIPEPluginRegistry(options: {
               return null
             })
           )
-          packageInfo.loader.styles = devStyles.filter(
+          loader.styles = devStyles.filter(
             (s): s is string => s !== null
           )
         } else {
           // 自动检测样式文件
           const detectedStyles = await detectStyles(packageDir)
           if (detectedStyles.length > 0) {
-            packageInfo.loader.styles = detectedStyles.map((stylePath) => {
+            loader.styles = detectedStyles.map((stylePath) => {
               const relativePath = stylePath
                 .replace(options.rootDir, '')
                 .replace(/\\/g, '/')
@@ -424,7 +427,7 @@ function pluginIPEPluginRegistry(options: {
 export default defineConfig(async () => {
   const template = JSON.parse(
     await readFile(REGISTRY_TEMPLATE_FILE, 'utf-8')
-  ) as PluginStoreRegistry
+  ) as MarketRegistry
   return {
     plugins: [
       pluginIPEPluginRegistry({
@@ -436,11 +439,6 @@ export default defineConfig(async () => {
         styleEntriesPattern: [/(index|styles?)\.(css|scss|less|styl|sass)$/],
       }),
     ],
-    resolve: {
-      alias: {
-        '~~': resolve(import.meta.dirname, 'common'),
-      },
-    },
     server: {
       port: 1029,
       cors: true,

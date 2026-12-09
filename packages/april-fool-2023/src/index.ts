@@ -35,7 +35,7 @@
  * @license MIT
  */
 
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
+import type { InPageEdit } from '@inpageedit/core'
 import css from './style.scss?inline'
 
 // 随机对话内容
@@ -766,9 +766,9 @@ class LittlePet {
   }
 }
 
-export default defineIPEPlugin({
+export default {
   name: 'april-fool-2023',
-  apply: (ctx) => {
+  apply: (ctx: InPageEdit) => {
     const chan = new LittlePet({
       name: 'Little IPE',
       chatInterval: [15 * 1000, 30 * 1000],
@@ -800,7 +800,7 @@ export default defineIPEPlugin({
     chan.addDialog({
       type: 'event',
       target:
-        '#ipe-toolbox__quick-edit, a[href*="action=edit"], a.ipe-quick-edit',
+        '#ipe-toolbox__quick-edit, a[href*="action=edit"], a.ipe-quick-edit-link',
       event: 'mouseenter',
       content: [
         '检测到编辑意图！正在启动辅助模式……启动完毕！其实什么也没启动，但你是不是更有信心了？<b style="display:inline;font-weight:700;font-size:1.2em">加油~</b>',
@@ -849,8 +849,6 @@ export default defineIPEPlugin({
     })
 
     // 插件卸载时清理
-    ctx.on('dispose', () => {
-      chan.dispose()
-    })
+    ctx.effect(() => () => void chan.dispose())
   },
-})
+}

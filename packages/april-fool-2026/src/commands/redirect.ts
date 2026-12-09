@@ -1,6 +1,7 @@
 import type { Command } from '../terminal/Registry.js'
 import { TerminalStyle } from '../terminal/Terminal.js'
 import type { Terminal } from '../terminal/Terminal.js'
+import { useService } from '../utils/service.js'
 
 export function createRedirectCommand(terminal: Terminal): Command {
   return {
@@ -17,7 +18,9 @@ export function createRedirectCommand(terminal: Terminal): Command {
       const to = argv._[2] || argv.to
 
       if (argv.ui) {
-        ctx.quickRedirect.showModal({ from, to })
+        const quickRedirectUI = useService(ctx, terminal, 'quickRedirectUI')
+        if (!quickRedirectUI) return
+        quickRedirectUI.open({ from, to })
         terminal.print('已打开重定向界面', TerminalStyle.Muted)
         return
       }
@@ -27,8 +30,10 @@ export function createRedirectCommand(terminal: Terminal): Command {
         return
       }
 
+      const quickRedirect = useService(ctx, terminal, 'quickRedirect')
+      if (!quickRedirect) return
       terminal.print(`正在创建重定向 ${from} → ${to} ...`, TerminalStyle.Muted)
-      await ctx.quickRedirect.redirectPage({ from, to })
+      await quickRedirect.create({ from, to })
       terminal.print(`Redirect successful: ${from} → ${to}`, TerminalStyle.Success)
     },
   }

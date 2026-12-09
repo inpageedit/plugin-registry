@@ -1,7 +1,11 @@
 import './style.scss'
 
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
-import type { ForkScope } from '@cordisjs/core'
+import type { ForkScope, InPageEdit } from '@inpageedit/core'
+
+declare global {
+  /** Set when the wiki already loads CodeMirror (e.g. the CodeMirror6 gadget) */
+  const CodeMirror6: any
+}
 
 declare module '@inpageedit/core' {
   export interface InPageEdit {
@@ -9,9 +13,10 @@ declare module '@inpageedit/core' {
   }
 }
 
-export default defineIPEPlugin({
+export default {
   name: 'code-mirror-v6',
-  apply: (ctx) => {
+  inject: ['quickEditUI'],
+  apply: (ctx: InPageEdit) => {
     ctx.set('plugin:code-mirror-v6', ctx.scope)
 
     let pluginWikiEditor: ForkScope | undefined
@@ -31,21 +36,15 @@ export default defineIPEPlugin({
         })()
 
     ctx.on(
-      'quick-edit/wiki-page',
-      async ({ modal, wikiPage: { contentmodel, ns, title } }) => {
+      'quick-edit-ui/opened',
+      async ({ textarea, session: { wikiPage: { contentmodel, ns, title } } }) => {
         const CodeMirror = await CodeMirrorPromise
-        CodeMirror.fromTextArea(
-          modal
-            .get$content()
-            .querySelector<HTMLTextAreaElement>('textarea[name="text"]')!,
-          contentmodel.toLowerCase(),
-          {
-            ns,
-            page: title,
-            extensions: pluginWikiEditor?.isActive ? ['wikiEditor'] : []
-          }
-        )
+        CodeMirror.fromTextArea(textarea, contentmodel.toLowerCase(), {
+          ns,
+          page: title,
+          extensions: pluginWikiEditor?.isActive ? ['wikiEditor'] : [],
+        })
       }
     )
   },
-})
+}

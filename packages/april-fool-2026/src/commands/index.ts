@@ -1,5 +1,6 @@
 import { TerminalStyle, type Terminal } from '../terminal/Terminal.js'
 import { runBootSequence } from '../terminal/boot.js'
+import { useMarket } from '../utils/service.js'
 
 import { createHelpCommand } from './help.js'
 import { createClearCommand } from './clear.js'
@@ -91,16 +92,21 @@ export function registerAllCommands(terminal: Terminal): void {
         localStorage.removeItem('ipe-cli-history')
         localStorage.removeItem('ipe-cli-height')
         localStorage.removeItem('ipe-cli-warning-dismissed')
-        // Find all registries that have this plugin installed and uninstall from each
-        const plugins = await ctx.preferences.get('pluginStore.plugins', [])
-        const matches = (plugins || []).filter((p: any) => p.id === 'april-fool-2026')
+        // Find all registries that have this plugin installed and uninstall from each.
+        // Uninstalling disposes this plugin, terminal included.
+        const market = useMarket(ctx, terminal)
+        if (!market) {
+          terminal.setInputEnabled(true)
+          return
+        }
+        const matches = market.installed.filter((p) => p.id === 'april-fool-2026')
         for (const match of matches) {
-          await ctx.store.uninstallAndRemovePreference(match.registry, match.id)
+          await market.uninstall(match.registry, match.id)
         }
         return
       }
-      terminal.print('如需卸载 ipe-cli，请前往 InPageEdit Preferences → Plugin Store，找到此插件并卸载。')
-      terminal.print('To uninstall ipe-cli, go to InPageEdit Preferences → Plugin Store, find this plugin and uninstall it.')
+      terminal.print('如需卸载 ipe-cli，请前往 InPageEdit 首选项 → 插件市场，找到此插件并卸载。')
+      terminal.print('To uninstall ipe-cli, go to InPageEdit Preferences → Plugin Market, find this plugin and uninstall it.')
       terminal.print('')
       terminal.print('或执行 / Or run: .uninstall --hey-stupid-dev-you-are-not-funny-remove-this-green-junk-from-my-browser-right-now', TerminalStyle.Muted)
     },

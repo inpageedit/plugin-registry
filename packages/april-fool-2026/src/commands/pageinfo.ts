@@ -1,6 +1,7 @@
 import type { Command } from '../terminal/Registry.js'
 import { TerminalStyle } from '../terminal/Terminal.js'
 import type { Terminal } from '../terminal/Terminal.js'
+import { currentTitle } from '../utils/service.js'
 
 export function createPageinfoCommand(terminal: Terminal): Command {
   return {
@@ -11,7 +12,11 @@ export function createPageinfoCommand(terminal: Terminal): Command {
       { name: 'title', alias: 't', type: 'string' as const, description: '页面标题' },
     ],
     async action(ctx, argv) {
-      const title = argv._[1] || argv.title || ctx.currentPage.wikiTitle.toText()
+      const title = argv._[1] || argv.title || currentTitle(ctx)
+      if (!title) {
+        terminal.print('用法: pageinfo <pagename>', TerminalStyle.Error)
+        return
+      }
       const page = await ctx.wikiPage.newFromTitle(title)
       const info = page.pageInfo
 

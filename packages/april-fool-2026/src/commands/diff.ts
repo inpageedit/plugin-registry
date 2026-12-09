@@ -1,6 +1,7 @@
 import type { Command } from '../terminal/Registry.js'
 import { TerminalStyle } from '../terminal/Terminal.js'
 import type { Terminal } from '../terminal/Terminal.js'
+import { useService } from '../utils/service.js'
 
 export function createDiffCommand(terminal: Terminal): Command {
   return {
@@ -16,7 +17,9 @@ export function createDiffCommand(terminal: Terminal): Command {
         return
       }
 
-      ctx.quickDiff.comparePages({ fromrev, torev })
+      const quickDiffUI = useService(ctx, terminal, 'quickDiffUI')
+      if (!quickDiffUI) return
+      quickDiffUI.open({ fromrev, torev })
       terminal.print('已打开差异界面', TerminalStyle.Muted)
     },
   }

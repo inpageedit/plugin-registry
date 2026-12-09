@@ -1,4 +1,4 @@
-import { type InPageEdit } from '@inpageedit/core'
+import type { InPageEdit } from '@inpageedit/core'
 import { CommandRegistry } from './Registry.js'
 import { parseArgv } from './parser.js'
 
@@ -32,6 +32,8 @@ export class Terminal {
   private heredocPrefix = ''
 
   private isVisible = false
+  /** Set while the drawer is being resized: removes the document listeners */
+  private endDrag?: () => void
 
   constructor(private ctx: InPageEdit) {
     this.loadHistory()
@@ -42,13 +44,13 @@ export class Terminal {
     this.isVisible = true
     this.drawer.classList.remove('ipe-cli-hidden')
     this.inputEl.focus()
-    this.ctx.emit('tui/open', { ctx: this.ctx })
+    this.ctx.emit('tui/open')
   }
 
   close(): void {
     this.isVisible = false
     this.drawer.classList.add('ipe-cli-hidden')
-    this.ctx.emit('tui/close', { ctx: this.ctx })
+    this.ctx.emit('tui/close')
   }
 
   toggle(): void {
@@ -90,6 +92,7 @@ export class Terminal {
   }
 
   dispose(): void {
+    this.endDrag?.()
     this.drawer.remove()
   }
 
@@ -274,7 +277,6 @@ export class Terminal {
     const cmd = this.registry.get(cmdName)
     if (!cmd) {
       const handled = this.ctx.bail('tui/command-not-found', {
-        ctx: this.ctx,
         input: trimmed,
         command: cmdName,
       })
@@ -289,7 +291,6 @@ export class Terminal {
 
     // bail: listeners can return a truthy value to intercept execution
     const intercepted = this.ctx.bail('tui/before-execute', {
-      ctx: this.ctx,
       input: trimmed,
       command: cmdName,
     })
@@ -304,7 +305,6 @@ export class Terminal {
       const message = `Error: ${err?.message || err}`
       this.print(message, TerminalStyle.Error)
       this.ctx.emit('tui/error', {
-        ctx: this.ctx,
         message,
         cause: err,
         command: cmdName,
@@ -315,7 +315,6 @@ export class Terminal {
     }
 
     this.ctx.emit('tui/after-execute', {
-      ctx: this.ctx,
       input: trimmed,
       command: cmdName,
     })
@@ -397,6 +396,7 @@ export class Terminal {
       document.removeEventListener('touchmove', onTouchMove)
       document.removeEventListener('touchend', onEnd)
       document.body.style.userSelect = ''
+      this.endDrag = undefined
       localStorage.setItem(STORAGE_KEY_HEIGHT, this.drawer.style.height)
     }
 
@@ -408,6 +408,7 @@ export class Terminal {
       document.addEventListener('mouseup', onEnd)
       document.addEventListener('touchmove', onTouchMove, { passive: false })
       document.addEventListener('touchend', onEnd)
+      this.endDrag = onEnd
     }
 
     handle.addEventListener('mousedown', (e: MouseEvent) => {

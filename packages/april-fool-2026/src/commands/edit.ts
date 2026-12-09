@@ -1,6 +1,7 @@
 import type { Command } from '../terminal/Registry.js'
 import { TerminalStyle } from '../terminal/Terminal.js'
 import type { Terminal } from '../terminal/Terminal.js'
+import { currentTitle, useService } from '../utils/service.js'
 
 export function createEditCommand(terminal: Terminal): Command {
   return {
@@ -16,10 +17,16 @@ export function createEditCommand(terminal: Terminal): Command {
       { name: 'minor', alias: 'm', type: 'boolean' as const, description: '标记为小编辑' },
     ],
     async action(ctx, argv) {
-      const title = argv._[1] || argv.title || ctx.currentPage.wikiTitle.toText()
+      const title = argv._[1] || argv.title || currentTitle(ctx)
+      if (!title) {
+        terminal.print('用法: edit <pagename>', TerminalStyle.Error)
+        return
+      }
 
       if (argv.ui) {
-        ctx.quickEdit({ title, section: argv.section })
+        const quickEditUI = useService(ctx, terminal, 'quickEditUI')
+        if (!quickEditUI) return
+        void quickEditUI.open({ title, section: argv.section })
         terminal.print('已打开编辑界面', TerminalStyle.Muted)
         return
       }
@@ -41,7 +48,8 @@ export function createEditCommand(terminal: Terminal): Command {
         section: argv.section,
       })
 
-      const data = result.data?.edit
+      // MediaWiki returns newrevid on a successful edit; WikiPageActionEditResult does not type it
+      const data = result.data?.edit as { title: string; newrevid?: number } | undefined
       if (data) {
         const safeTitle = String(data.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         const url = page.pageInfo?.fullurl || page.pageInfo?.canonicalurl || ''

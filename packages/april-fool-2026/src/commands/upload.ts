@@ -1,6 +1,7 @@
 import type { Command } from '../terminal/Registry.js'
 import { TerminalStyle } from '../terminal/Terminal.js'
 import type { Terminal } from '../terminal/Terminal.js'
+import { useService } from '../utils/service.js'
 
 export function createUploadCommand(terminal: Terminal): Command {
   return {
@@ -15,7 +16,9 @@ export function createUploadCommand(terminal: Terminal): Command {
         terminal.print('终端无法选择本地文件，请使用 upload --ui', TerminalStyle.Error)
         return
       }
-      await ctx.quickUpload.showModal()
+      const quickUploadUI = useService(ctx, terminal, 'quickUploadUI')
+      if (!quickUploadUI) return
+      await quickUploadUI.open()
       terminal.print('已打开上传界面', TerminalStyle.Muted)
     },
   }
