@@ -17,6 +17,7 @@ import { resolve, join } from 'node:path'
 import { readdir, mkdir, copyFile, readFile, cp, stat, writeFile } from 'node:fs/promises'
 import { DIST_DIR, run, ROOT_DIR } from './utils/index.js'
 import { MarketRegistrySchema, type MarketPackage } from './utils/MarketSchema.js'
+import { sortPackageIds } from './utils/order.js'
 
 const PKGS_DIR = resolve(ROOT_DIR, 'packages')
 const REGISTRY_TEMPLATE = resolve(ROOT_DIR, 'registry-templates/v2/registry.v2.json')
@@ -62,7 +63,7 @@ async function getPackageIds() {
     )
     if (exists) ids.push(entry.name)
   }
-  return ids.sort()
+  return sortPackageIds(ids)
 }
 
 function loaderFiles(pkg: PackageJson) {

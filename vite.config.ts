@@ -5,6 +5,7 @@ import type {
   MarketPackage,
   MarketPackageLoader,
 } from './scripts/utils/MarketSchema'
+import { sortPackageIds } from './scripts/utils/order'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -114,7 +115,9 @@ function pluginIPEPluginRegistry(options: {
    * 生成注册表
    */
   async function generateRegistry(): Promise<MarketRegistry> {
-    const packages = await scanPackages()
+    const scanned = await scanPackages()
+    const order = await sortPackageIds(scanned.map((pkg) => pkg.id))
+    const packages = order.map((id) => scanned.find((pkg) => pkg.id === id)!)
     return {
       ...options.template,
       // Dev entries point at the sources, relative to the dev server root
