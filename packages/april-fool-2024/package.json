@@ -1,0 +1,34 @@
+{
+  "name": "inpageedit-plugin-april-fool-2024",
+  "description": "InPlusEdit",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "dragon-fish <dragon-fish@qq.com>",
+  "files": [
+    "style.css"
+  ],
+  "$ipe": {
+    "name": "InPlusEdit",
+    "description": "A classic Wikiplus look for InPageEdit: mint windows, square corners, flat buttons (April Fool's Day 2024)",
+    "categories": [
+      "fun",
+      "april-fool",
+      "skin"
+    ],
+    "loader": {
+      "kind": "styles",
+      "styles": [
+        "style.css"
+      ]
+    },
+    "dev_loader": {
+      "styles": [
+        "style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  }
+}

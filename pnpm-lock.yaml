@@ -77,6 +77,12 @@ importers:
         specifier: ^1.0.0-alpha.0
         version: 1.0.0-alpha.0
 
+  packages/april-fool-2024:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
+
   packages/april-fool-2026:
     dependencies:
       '@inpageedit/core':
