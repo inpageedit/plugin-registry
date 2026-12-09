@@ -15,12 +15,9 @@ importers:
         specifier: ^8.1.3
         version: 8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(tsx@4.23.0)(yaml@2.9.0)
     devDependencies:
-      '@cordisjs/core':
-        specifier: ^3.18.1
-        version: 3.18.1
       '@inpageedit/core':
-        specifier: ^0.18.0
-        version: 0.18.0(typescript@6.0.3)
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
       '@types/node':
         specifier: ^24.13.2
         version: 24.13.2
@@ -30,21 +27,21 @@ importers:
       rimraf:
         specifier: ^6.1.3
         version: 6.1.3
-      schemastery:
-        specifier: ^3.17.2
-        version: 3.18.0
       tsx:
         specifier: ^4.23.0
         version: 4.23.0
       types-mediawiki:
         specifier: ^2.1.0
-        version: 2.1.0(vue@3.5.39(typescript@6.0.3))
+        version: 2.1.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
       unbuild:
         specifier: ^3.6.1
-        version: 3.6.1(sass@1.100.0)(typescript@6.0.3)(vue@3.5.39(typescript@6.0.3))
+        version: 3.6.1(sass@1.100.0)(typescript@6.0.3)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   i18n:
     dependencies:
@@ -60,7 +57,7 @@ importers:
         version: 17.4.2
       openai:
         specifier: ^6.8.1
-        version: 6.45.0
+        version: 6.45.0(zod@4.6.7)
       tsx:
         specifier: ^4.20.6
         version: 4.23.0
@@ -68,12 +65,23 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/_boilerplate: {}
+  packages/_boilerplate:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
 
-  packages/april-fool-2023: {}
+  packages/april-fool-2023:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
 
   packages/april-fool-2026:
     dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
       minimist:
         specifier: ^1.2.8
         version: 1.2.8
@@ -82,29 +90,50 @@ importers:
         specifier: ^1.2.5
         version: 1.2.5
 
-  packages/code-mirror: {}
+  packages/code-mirror:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
 
-  packages/edit-any-page: {}
+  packages/edit-any-page:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
 
   packages/in-cat-edit:
     dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
 
   packages/quick-cat:
     dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
 
   packages/quick-delete:
     dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
 
-  packages/wiki-editor: {}
+  packages/wiki-editor:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
 
 packages:
 
@@ -112,21 +141,8 @@ packages:
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/helper-string-parser@7.29.7':
-    resolution: {integrity: sha512-Pb5ijPrZ89GDH8223L4UP8i6QApWxs04RbPQJTeWDV0/keR2E36MeKnyr6LYmUUvqRRI+Iv87SuF1W6ErINzYw==}
-    engines: {node: '>=6.9.0'}
-
   '@babel/helper-validator-identifier@7.29.7':
     resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/parser@7.29.7':
-    resolution: {integrity: sha512-hnORnjP/1P/zFEndoeX+n+t1RwWRJiJpM/jO7FW32Kn9r5+sJB2JWOdYo4L6k78j15eCwY3Gm/7364B1EMwtNg==}
-    engines: {node: '>=6.0.0'}
-    hasBin: true
-
-  '@babel/types@7.29.7':
-    resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
     engines: {node: '>=6.9.0'}
 
   '@bufbuild/protobuf@2.12.1':
@@ -459,14 +475,17 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@inpageedit/core@0.18.0':
-    resolution: {integrity: sha512-g9qFJHLk/f3352T3ulvP+87BB59bB8YUC0WUU0DJo27e5A1rB/ZqW+aE6be90wx9INDRNPcI/pE4bYf8Dd6iPQ==}
+  '@inpageedit/core@1.0.0-alpha.0':
+    resolution: {integrity: sha512-aXxFySAkAtfusscaIoQyWWd4G3GkBa+dpFtPciAsfwlHaTAuRHo+zKR8Tqswpcos9mbHRsu3lBWmufCYfIdAzA==}
 
-  '@inpageedit/logger@0.1.0':
-    resolution: {integrity: sha512-6QwdbtkH/Bwg/P/+s0uVPzxbMpk8GSPzJmafyJKCEtUdgbNXSm22mqltCbN8k2EuSV45Dn+nwouHKTSqFY1A1A==}
+  '@inpageedit/engine@1.0.0-alpha.0':
+    resolution: {integrity: sha512-rlEW5vP/Z5UmaYrnkplsQlebwAPHTBmaQkZhgCsKZi9D+x40h3RIFT1QjtSNBvC5+Lu9svE+bew8G1Tdb7TjUw==}
 
-  '@inpageedit/modal@1.0.1':
-    resolution: {integrity: sha512-+aQ1Enja+TELDf3alTFqyfW8vcpo2O2x3/xV6lK215hodEVh/BYFAnxl47AuGBEgXEUtqXNH/P1QwbXt6U1Esw==}
+  '@inpageedit/logger@0.2.0':
+    resolution: {integrity: sha512-3eGnDt97nXDvMrrE3LnyWEwawvnWpHGR0F22yLF+bl4lTzFeTlDl0FjjoGkXsnvFONAgFaXQU708xNm9rCkqZg==}
+
+  '@inpageedit/modal@2.0.0-alpha.0':
+    resolution: {integrity: sha512-AsGg6QL0zXVICcyUf7HWICuiHfQ4YXPTQ4+5Ic56GYDEURixHk8byxFtqubR2pzMiiZdL86qAzDhJkrwzIoTdg==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -871,6 +890,16 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@solidjs/signals@2.0.5':
+    resolution: {integrity: sha512-oiqlo1pQYs6YjXqmdHv7Iw8K8LPUeez0JHrLCViZg7JfPGyF+0yTjPLoI9tsW6GIla6dPwFuVX+1ChSWpuGugQ==}
+    engines: {node: '>=22.12.0'}
+
+  '@solidjs/web@2.0.5':
+    resolution: {integrity: sha512-Ko6SGud0TeytNFpho1jw4O86cUjZkSUdOqY8OR150LSzqTu8e5CsA1fWZdcSwrH9hmqM3Ky9wRr/E+yG+LiDrg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      solid-js: ^2.0.5
+
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
@@ -900,35 +929,6 @@ packages:
 
   '@types/sizzle@2.3.10':
     resolution: {integrity: sha512-TC0dmN0K8YcWEAEfiPi5gJP14eJe30TTGjkvek3iM/1NdHHsdCA/Td6GvNndMOo/iSnIsZ4HuuhrYPDAmbxzww==}
-
-  '@vue/compiler-core@3.5.39':
-    resolution: {integrity: sha512-16KBTEXAJCpDr0mwlw+AZyhu8iyC7R3S2vBwsI7QnWJU6X3WKc9VKeNEZpiMdZ569qWhz9574L3vV55qRL0Vtw==}
-
-  '@vue/compiler-dom@3.5.39':
-    resolution: {integrity: sha512-oQPigALqYbNxTNPvNgSOe+czwVExfbVF02lz8jP0S3AXJiu3jxYDygNUiqSep4ezzW8XgnubqH63My2A7JR/vg==}
-
-  '@vue/compiler-sfc@3.5.39':
-    resolution: {integrity: sha512-d0ki86iOyN8LoZPBmk5SJWNwHP19CnDDCfuo//+2WJa2g5Ke0Jay983PIBIcSSzldC68I8DrD5GrHV3OSDfodg==}
-
-  '@vue/compiler-ssr@3.5.39':
-    resolution: {integrity: sha512-Ce7/wvwMHai74bdszfXExdazFigYnlF9zgCmEQUcM1j0fOymlouZ7XilTYNo8oUjhlnjYOZbGrcYKuqjz89Ucw==}
-
-  '@vue/reactivity@3.5.39':
-    resolution: {integrity: sha512-TpsuBJ9gGlZa5d23XcM2y8EXanz9dZeVDQBXRwzy46ItgvM+rWpzs+UVM0wcRLxGvcav0HE5jz2gNL53xlRAog==}
-
-  '@vue/runtime-core@3.5.39':
-    resolution: {integrity: sha512-9GLtNyRvPAUMbX+7ono0RC2j0guo2LXVi8LvcmAooImACUKm0oFf0jjwbX8/H0AE/t1nxhAkn8RSl9PMCzzxZw==}
-
-  '@vue/runtime-dom@3.5.39':
-    resolution: {integrity: sha512-7Y6aAGboKcXAZ3ECuUy7RrS5yy2r47dhTp2SKaJmYxjopImaVFaNa5Ne66NwGovsrxVAl5S5rwc7m22UG7Lmww==}
-
-  '@vue/server-renderer@3.5.39':
-    resolution: {integrity: sha512-yZSakiAGw85rZfG7UM8akMnIF+FmeiNk47uvHf2nVBBSe+dIKUhZuZq9+XgJhbV3nS5Z4ALH23/MpXofW+mbcw==}
-    peerDependencies:
-      vue: 3.5.39
-
-  '@vue/shared@3.5.39':
-    resolution: {integrity: sha512-l1rrBtBfTnmxvtsvdQDXltUUy8S1Y+ZaqdfUzmAnJkTd8Z8rv5v/ytW+TKiqEOWyHPoqtPlNFSs0lhRmYVSHVA==}
 
   acorn@8.17.0:
     resolution: {integrity: sha512-xRQbDb9BnwDafYNn6Vwl839DYVjqXYb1XVGtWAZ1kcDc6iwAL4hg3B1dZlRiuENFeO2H53gFG3in621AdERVAg==}
@@ -1088,10 +1088,6 @@ packages:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
     engines: {node: '>=0.12'}
 
-  entities@7.0.1:
-    resolution: {integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==}
-    engines: {node: '>=0.12'}
-
   es-errors@1.3.0:
     resolution: {integrity: sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==}
     engines: {node: '>= 0.4'}
@@ -1125,8 +1121,8 @@ packages:
       picomatch:
         optional: true
 
-  fexios@6.2.2:
-    resolution: {integrity: sha512-jpcSleAlZoQnfskR50VX6pgPYFNNt9zPUckJv6MQMcs3OnS0C6RtKy/PFcm49wlFjMF488cJVuTPuDSVm4klhA==}
+  fexios@6.4.1:
+    resolution: {integrity: sha512-wV+mSc8UYgHm42El/8F0GCaaMVP6YIwNYaIjOHfgBt4Nm/sk6H2qp0mFBu1mRFEx/aheas2Wkj/wlqqIM4hlsQ==}
     engines: {node: ^16.15.0 || >=18.0.0}
 
   fix-dts-default-cjs-exports@1.0.1:
@@ -1157,9 +1153,6 @@ packages:
 
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
-
-  idb-plus@0.2.0:
-    resolution: {integrity: sha512-ZOPVlIn9uq2JS9xuRY7cxIp4jYiTPM1s+IIDfVSbNGmgegc0Qa/BHvBlFcauy0mwLb9wKjYH0beABXHK2AKCfw==}
 
   immutable@5.1.9:
     resolution: {integrity: sha512-m8nVez3rwrgmWxtLMt1ZYXB2Lv7OKYn/disyxAlSDYAlKSlFoPPfIAmAM/M5xqL4m4C/wAPw7S2/CNaUii1Hxg==}
@@ -1735,12 +1728,6 @@ packages:
     resolution: {integrity: sha512-6R3J5M4AcbtLUdZmRv2SygeVaM7IhrLXu9BmnOGmmACak8fiUtOsYNWUS4uK7upbmHIBbLBeFeI//477BKLBzA==}
     engines: {node: '>=11.0.0'}
 
-  schemastery-form@0.3.0:
-    resolution: {integrity: sha512-X6mtZU68zMs2y5kOv8ZMLcG8ISIZn3Y/8VAQPvnbH9Jv7zlDulJKklOlJR44htM8qLBkJgzadg/Ak68W8ZrfUA==}
-    peerDependencies:
-      schemastery: ^3.17.2
-      vue: '>=3.5.0 <4.0.0'
-
   schemastery@3.18.0:
     resolution: {integrity: sha512-Jw2uxjoyyqc/yeurmChUEc/jbi8GsrdXV/KmqRUDZXJAXAmrJiPsz8vKa17l/VckyzljHZ9oGaul443CQiXxtA==}
 
@@ -1751,6 +1738,20 @@ packages:
     resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
     engines: {node: '>=10'}
     hasBin: true
+
+  seroval-plugins@1.9.0:
+    resolution: {integrity: sha512-ddtf+2TXibqr8vjqbRCgszdiXrP8Zj1J6Xp+oyJHSIAv2ug66FCjBlJfjYYZEs3UUn9J4QuKxlGMpaFS9+YsEg==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      seroval: ^1.8.0
+
+  seroval@1.9.0:
+    resolution: {integrity: sha512-i/AC8EzI3LzDwAsFSZagNXviWzaOu3WXm9s740209cC1QMURLgfu0FCDhzgY2M6IExuMgjBJJDvd9IxLL5BSiA==}
+    engines: {node: '>=20'}
+
+  solid-js@2.0.5:
+    resolution: {integrity: sha512-NCckQA6aM+SJQqRJr8Cnb6l7xqKrwW1srq6Ebz09LH7cOFlj8lUxY9UmrnMjjzlPW2Ylq+hyyp+0f2hHyfN8lA==}
+    engines: {node: '>=22.12.0'}
 
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
@@ -1890,21 +1891,16 @@ packages:
       yaml:
         optional: true
 
-  vue@3.5.39:
-    resolution: {integrity: sha512-xmZCYabFGcirU8r0fTuvl/LICc1OU620rnqepaJDL/a141ZigkG7AyaxQLdqJ02ZRYzWe6YPaDHeQx7MfknQfA==}
-    peerDependencies:
-      typescript: '*'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
-  wiki-saikou@7.6.0:
-    resolution: {integrity: sha512-KErr1fgLYuP6JuD6pPrg3huo5WW4q30Tw4a2YOIwAJzVm6MUf/UnEerU73F3+HgvXZwZ8161zuQo1DvKjqTJjg==}
+  wiki-saikou@7.8.1:
+    resolution: {integrity: sha512-7ouHnT3kqhTfwSFbf096HNNFncEKxDCH0QdbIg1UqLWvllh7inkgVdIpT80gMDfK+LTsY0saBV6rvxRPD9rf3w==}
 
   yaml@2.9.0:
     resolution: {integrity: sha512-2AvhNX3mb8zd6Zy7INTtSpl1F15HW6Wnqj0srWlkKLcpYl/gMIMJiyuGq2KeI2YFxUPjdlB+3Lc10seMLtL4cA==}
     engines: {node: '>= 14.6'}
     hasBin: true
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -1915,18 +1911,8 @@ snapshots:
       picocolors: 1.1.1
     optional: true
 
-  '@babel/helper-string-parser@7.29.7': {}
-
-  '@babel/helper-validator-identifier@7.29.7': {}
-
-  '@babel/parser@7.29.7':
-    dependencies:
-      '@babel/types': 7.29.7
-
-  '@babel/types@7.29.7':
-    dependencies:
-      '@babel/helper-string-parser': 7.29.7
-      '@babel/helper-validator-identifier': 7.29.7
+  '@babel/helper-validator-identifier@7.29.7':
+    optional: true
 
   '@bufbuild/protobuf@2.12.1': {}
 
@@ -2108,22 +2094,24 @@ snapshots:
   '@esbuild/win32-x64@0.28.1':
     optional: true
 
-  '@inpageedit/core@0.18.0(typescript@6.0.3)':
+  '@inpageedit/core@1.0.0-alpha.0':
+    dependencies:
+      '@inpageedit/engine': 1.0.0-alpha.0
+      '@inpageedit/modal': 2.0.0-alpha.0
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      cosmokit: 1.8.1
+      solid-js: 2.0.5
+
+  '@inpageedit/engine@1.0.0-alpha.0':
     dependencies:
       '@cordisjs/core': 3.18.1
-      '@inpageedit/logger': 0.1.0
-      '@inpageedit/modal': 1.0.1
-      idb-plus: 0.2.0
+      '@inpageedit/logger': 0.2.0
       schemastery: 3.18.0
-      schemastery-form: 0.3.0(schemastery@3.18.0)(vue@3.5.39(typescript@6.0.3))
-      vue: 3.5.39(typescript@6.0.3)
-      wiki-saikou: 7.6.0
-    transitivePeerDependencies:
-      - typescript
+      wiki-saikou: 7.8.1
 
-  '@inpageedit/logger@0.1.0': {}
+  '@inpageedit/logger@0.2.0': {}
 
-  '@inpageedit/modal@1.0.1': {}
+  '@inpageedit/modal@2.0.0-alpha.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -2387,6 +2375,15 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.62.2':
     optional: true
 
+  '@solidjs/signals@2.0.5': {}
+
+  '@solidjs/web@2.0.5(solid-js@2.0.5)':
+    dependencies:
+      csstype: 3.2.3
+      seroval: 1.9.0
+      seroval-plugins: 1.9.0(seroval@1.9.0)
+      solid-js: 2.0.5
+
   '@standard-schema/spec@1.1.0': {}
 
   '@tybys/wasm-util@0.10.3':
@@ -2416,60 +2413,6 @@ snapshots:
   '@types/resolve@1.20.2': {}
 
   '@types/sizzle@2.3.10': {}
-
-  '@vue/compiler-core@3.5.39':
-    dependencies:
-      '@babel/parser': 7.29.7
-      '@vue/shared': 3.5.39
-      entities: 7.0.1
-      estree-walker: 2.0.2
-      source-map-js: 1.2.1
-
-  '@vue/compiler-dom@3.5.39':
-    dependencies:
-      '@vue/compiler-core': 3.5.39
-      '@vue/shared': 3.5.39
-
-  '@vue/compiler-sfc@3.5.39':
-    dependencies:
-      '@babel/parser': 7.29.7
-      '@vue/compiler-core': 3.5.39
-      '@vue/compiler-dom': 3.5.39
-      '@vue/compiler-ssr': 3.5.39
-      '@vue/shared': 3.5.39
-      estree-walker: 2.0.2
-      magic-string: 0.30.21
-      postcss: 8.5.16
-      source-map-js: 1.2.1
-
-  '@vue/compiler-ssr@3.5.39':
-    dependencies:
-      '@vue/compiler-dom': 3.5.39
-      '@vue/shared': 3.5.39
-
-  '@vue/reactivity@3.5.39':
-    dependencies:
-      '@vue/shared': 3.5.39
-
-  '@vue/runtime-core@3.5.39':
-    dependencies:
-      '@vue/reactivity': 3.5.39
-      '@vue/shared': 3.5.39
-
-  '@vue/runtime-dom@3.5.39':
-    dependencies:
-      '@vue/reactivity': 3.5.39
-      '@vue/runtime-core': 3.5.39
-      '@vue/shared': 3.5.39
-      csstype: 3.2.3
-
-  '@vue/server-renderer@3.5.39(vue@3.5.39(typescript@6.0.3))':
-    dependencies:
-      '@vue/compiler-ssr': 3.5.39
-      '@vue/shared': 3.5.39
-      vue: 3.5.39(typescript@6.0.3)
-
-  '@vue/shared@3.5.39': {}
 
   acorn@8.17.0: {}
 
@@ -2640,8 +2583,6 @@ snapshots:
 
   entities@4.5.0: {}
 
-  entities@7.0.1: {}
-
   es-errors@1.3.0: {}
 
   esbuild@0.25.12:
@@ -2712,7 +2653,7 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.5
 
-  fexios@6.2.2: {}
+  fexios@6.4.1: {}
 
   fix-dts-default-cjs-exports@1.0.1:
     dependencies:
@@ -2740,8 +2681,6 @@ snapshots:
       function-bind: 1.1.2
 
   hookable@5.5.3: {}
-
-  idb-plus@0.2.0: {}
 
   immutable@5.1.9: {}
 
@@ -2849,7 +2788,7 @@ snapshots:
 
   minipass@7.1.3: {}
 
-  mkdist@2.4.1(sass@1.100.0)(typescript@6.0.3)(vue@3.5.39(typescript@6.0.3)):
+  mkdist@2.4.1(sass@1.100.0)(typescript@6.0.3):
     dependencies:
       autoprefixer: 10.5.2(postcss@8.5.16)
       citty: 0.1.6
@@ -2867,7 +2806,6 @@ snapshots:
     optionalDependencies:
       sass: 1.100.0
       typescript: 6.0.3
-      vue: 3.5.39(typescript@6.0.3)
 
   mlly@1.8.2:
     dependencies:
@@ -2887,7 +2825,9 @@ snapshots:
     dependencies:
       boolbase: 1.0.0
 
-  openai@6.45.0: {}
+  openai@6.45.0(zod@4.6.7):
+    optionalDependencies:
+      zod: 4.6.7
 
   package-json-from-dist@1.0.1: {}
 
@@ -3267,11 +3207,6 @@ snapshots:
 
   sax@1.6.0: {}
 
-  schemastery-form@0.3.0(schemastery@3.18.0)(vue@3.5.39(typescript@6.0.3)):
-    dependencies:
-      schemastery: 3.18.0
-      vue: 3.5.39(typescript@6.0.3)
-
   schemastery@3.18.0:
     dependencies:
       '@standard-schema/spec': 1.1.0
@@ -3280,6 +3215,18 @@ snapshots:
   scule@1.3.0: {}
 
   semver@7.8.5: {}
+
+  seroval-plugins@1.9.0(seroval@1.9.0):
+    dependencies:
+      seroval: 1.9.0
+
+  seroval@1.9.0: {}
+
+  solid-js@2.0.5:
+    dependencies:
+      '@solidjs/signals': 2.0.5
+      seroval: 1.9.0
+      seroval-plugins: 1.9.0(seroval@1.9.0)
 
   source-map-js@1.2.1: {}
 
@@ -3326,13 +3273,11 @@ snapshots:
 
   types-mediawiki-api@2.1.0: {}
 
-  types-mediawiki@2.1.0(vue@3.5.39(typescript@6.0.3)):
+  types-mediawiki@2.1.0:
     dependencies:
       '@types/jquery': 3.5.34
       '@types/oojs-ui': 0.46.4
       types-mediawiki-api: 2.1.0
-    optionalDependencies:
-      vue: 3.5.39(typescript@6.0.3)
 
   typescript@5.9.3: {}
 
@@ -3340,7 +3285,7 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  unbuild@3.6.1(sass@1.100.0)(typescript@6.0.3)(vue@3.5.39(typescript@6.0.3)):
+  unbuild@3.6.1(sass@1.100.0)(typescript@6.0.3):
     dependencies:
       '@rollup/plugin-alias': 5.1.1(rollup@4.62.2)
       '@rollup/plugin-commonjs': 28.0.9(rollup@4.62.2)
@@ -3356,7 +3301,7 @@ snapshots:
       hookable: 5.5.3
       jiti: 2.7.0
       magic-string: 0.30.21
-      mkdist: 2.4.1(sass@1.100.0)(typescript@6.0.3)(vue@3.5.39(typescript@6.0.3))
+      mkdist: 2.4.1(sass@1.100.0)(typescript@6.0.3)
       mlly: 1.8.2
       pathe: 2.0.3
       pkg-types: 2.3.1
@@ -3411,18 +3356,10 @@ snapshots:
       tsx: 4.23.0
       yaml: 2.9.0
 
-  vue@3.5.39(typescript@6.0.3):
+  wiki-saikou@7.8.1:
     dependencies:
-      '@vue/compiler-dom': 3.5.39
-      '@vue/compiler-sfc': 3.5.39
-      '@vue/runtime-dom': 3.5.39
-      '@vue/server-renderer': 3.5.39(vue@3.5.39(typescript@6.0.3))
-      '@vue/shared': 3.5.39
-    optionalDependencies:
-      typescript: 6.0.3
-
-  wiki-saikou@7.6.0:
-    dependencies:
-      fexios: 6.2.2
+      fexios: 6.4.1
 
   yaml@2.9.0: {}
+
+  zod@4.6.7: {}
