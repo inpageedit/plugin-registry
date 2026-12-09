@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
 import { defineConfig, Plugin } from 'vite'
 import type {
-  PluginStoreRegistry,
-  PluginStorePackage,
-  PluginStorePackageLoader,
-} from './scripts/utils/PluginStoreSchema'
+  MarketRegistry,
+  MarketPackage,
+  MarketPackageLoader,
+} from './scripts/utils/MarketSchema'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -23,7 +23,7 @@ const REGISTRY_TEMPLATE_FILE = resolve(
  * 猜测可能的 css 入口，生成类似 ["packages/april-fool-2023/src/style.scss?_=<timestamp>"] 的 styles
  */
 function pluginIPEPluginRegistry(options: {
-  template: PluginStoreRegistry
+  template: MarketRegistry
   rootDir: string
   packagesDir: string
   sourceDir: string
@@ -113,7 +113,7 @@ function pluginIPEPluginRegistry(options: {
   /**
    * 生成注册表
    */
-  async function generateRegistry(): Promise<PluginStoreRegistry> {
+  async function generateRegistry(): Promise<MarketRegistry> {
     const packages = await scanPackages()
     return {
       ...options.template,
@@ -127,8 +127,8 @@ function pluginIPEPluginRegistry(options: {
   /**
    * 扫描 packages 目录下的所有插件
    */
-  async function scanPackages(): Promise<PluginStorePackage[]> {
-    const packages: PluginStorePackage[] = []
+  async function scanPackages(): Promise<MarketPackage[]> {
+    const packages: MarketPackage[] = []
     const entries = await readdir(options.packagesDir, { withFileTypes: true })
 
     for (const entry of entries) {
@@ -154,13 +154,13 @@ function pluginIPEPluginRegistry(options: {
           continue
         }
 
-        const loader: PluginStorePackageLoader = {
+        const loader: MarketPackageLoader = {
           kind: loaderInfo.kind,
           entry: undefined,
           styles: [],
           main_export: loaderInfo.main_export || undefined,
         }
-        const packageInfo: PluginStorePackage = {
+        const packageInfo: MarketPackage = {
           id: entry.name,
           name: ipeConfig.name || packageJson.name || entry.name,
           package_name: packageJson.name,
@@ -427,7 +427,7 @@ function pluginIPEPluginRegistry(options: {
 export default defineConfig(async () => {
   const template = JSON.parse(
     await readFile(REGISTRY_TEMPLATE_FILE, 'utf-8')
-  ) as PluginStoreRegistry
+  ) as MarketRegistry
   return {
     plugins: [
       pluginIPEPluginRegistry({

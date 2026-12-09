@@ -5,7 +5,7 @@ import { Terminal } from './terminal/Terminal.js'
 import { runBootSequence, showTipForHelp } from './terminal/boot.js'
 import { registerAllCommands } from './commands/index.js'
 import { CommandRegistry } from './terminal/Registry'
-import { OPTIONAL_SERVICES } from './utils/service.js'
+import { MARKET_SERVICES, OPTIONAL_SERVICES } from './utils/service.js'
 
 export interface IPETuiPluginContext {
   terminal: Terminal
@@ -37,7 +37,7 @@ export default {
   name: 'april-fool-2026',
   inject: {
     required: ['toolbox'],
-    optional: [...OPTIONAL_SERVICES],
+    optional: [...OPTIONAL_SERVICES, ...MARKET_SERVICES],
   },
   apply(ctx: InPageEdit) {
     // The terminal owns its DOM; dispose() removes it with the plugin

@@ -1,38 +1,38 @@
 /**
- * Registry v2, as read by the InPageEdit 1.0 plugin store.
+ * Registry v2, as read by the InPageEdit 1.0 plugin market.
  *
- * Copy of `packages/core/src/plugins/plugin-store/schema.ts` in inpageedit/inpageedit-next: that
+ * Copy of `packages/core/src/plugins/market/schema.ts` in inpageedit/inpageedit-next: that
  * file is the source of truth and is not exported by `@inpageedit/core` at runtime. Keep this copy
  * in step with it; the build validates every generated registry against it.
  */
 import * as z from 'zod'
 
-export const PLUGIN_STORE_REGISTRY_MANIFEST_VERSION = 2
+export const MARKET_REGISTRY_MANIFEST_VERSION = 2
 
 const optionalString = z.string().nullish()
 
-export const PluginStorePackageLoaderSchema = z.object({
+export const MarketPackageLoaderSchema = z.object({
   kind: z.enum(['autoload', 'module', 'umd', 'styles']).default('autoload'),
   entry: optionalString,
   styles: z.array(z.string()).nullish(),
   main_export: optionalString,
 })
 
-export const PluginStoreNpmManifestSchema = z.object({
+export const MarketNpmManifestSchema = z.object({
   entry: z.string(),
   styles: z.array(z.string()).nullish(),
 })
 
-export const PluginStorePackageSourceSchema = z.discriminatedUnion('type', [
+export const MarketPackageSourceSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('npm'),
     package: z.string(),
-    manifest: PluginStoreNpmManifestSchema,
+    manifest: MarketNpmManifestSchema,
   }),
-  z.object({ type: z.literal('files'), loader: PluginStorePackageLoaderSchema }),
+  z.object({ type: z.literal('files'), loader: MarketPackageLoaderSchema }),
 ])
 
-export const PluginStorePackageSchema = z.object({
+export const MarketPackageSchema = z.object({
   id: z.string(),
   name: z.string(),
   version: z.string(),
@@ -48,11 +48,11 @@ export const PluginStorePackageSchema = z.object({
   downloads: z.number().nullish(),
   package_name: optionalString,
   peer_dependencies: z.record(z.string(), z.string()).nullish(),
-  source: PluginStorePackageSourceSchema,
+  source: MarketPackageSourceSchema,
 })
 
-export const PluginStoreRegistrySchema = z.object({
-  manifest_version: z.literal(PLUGIN_STORE_REGISTRY_MANIFEST_VERSION),
+export const MarketRegistrySchema = z.object({
+  manifest_version: z.literal(MARKET_REGISTRY_MANIFEST_VERSION),
   name: z.string(),
   base_url: z.string().default('./'),
   homepage: optionalString,
@@ -61,9 +61,9 @@ export const PluginStoreRegistrySchema = z.object({
     .array(z.object({ name: z.string(), email: optionalString, url: optionalString }))
     .nullish(),
   repository: z.object({ type: z.string(), url: z.string() }).nullish(),
-  packages: z.array(PluginStorePackageSchema),
+  packages: z.array(MarketPackageSchema),
 })
 
-export type PluginStorePackageLoader = z.input<typeof PluginStorePackageLoaderSchema>
-export type PluginStorePackage = z.input<typeof PluginStorePackageSchema>
-export type PluginStoreRegistry = z.input<typeof PluginStoreRegistrySchema>
+export type MarketPackageLoader = z.input<typeof MarketPackageLoaderSchema>
+export type MarketPackage = z.input<typeof MarketPackageSchema>
+export type MarketRegistry = z.input<typeof MarketRegistrySchema>

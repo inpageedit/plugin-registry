@@ -31,7 +31,7 @@ InPageEdit 官方插件注册表
 
 部署由 `.github/workflows/deploy-dist.yml` 完成：推送 `master` 时构建并推送到 `dist` 分支。
 
-每个插件在注册表中只有当前版本：IPE 的版本不满足插件的 `peerDependencies` 时，插件商店停用它，不回退到旧版本。
+每个插件在注册表中只有当前版本：IPE 的版本不满足插件的 `peerDependencies` 时，插件市场停用它，不回退到旧版本。
 
 ## 🗂️ 项目结构
 
@@ -80,7 +80,7 @@ pnpm dev
 1. **访问 <http://localhost:1029/> 查看插件浏览器**  
    实时查看所有插件的信息，包括名称、版本、描述、入口文件等
 2. **将本地注册表添加到 InPageEdit 1.0**  
-   在插件商店的「插件源（高级）」中添加以下注册表地址：
+   在插件市场的「插件源（高级）」中添加以下注册表地址：
 
    ```
    http://localhost:1029/registry.v2.json
@@ -108,7 +108,7 @@ pnpm run build
 
 1. 构建所有插件
 2. 把每个插件的 `package.json` 和 `files` 复制到 `dist/v2/<id>/`
-3. 生成插件注册表 `dist/registry.v2.json`，并按 1.0 插件商店的 schema 校验
+3. 生成插件注册表 `dist/registry.v2.json`，并按 1.0 插件市场的 schema 校验
 
 `pnpm run validate` 再检查一遍 `dist/registry.v2.json` 的格式和它引用的每个文件是否存在。
 
@@ -171,7 +171,7 @@ pnpm run clean
 
 #### 配置字段说明
 
-- **`peerDependencies`**（必需）：插件兼容的 InPageEdit 版本。只用 engine 能力的插件可以写 `@inpageedit/engine`。插件商店按 npm 规则比较版本，`^1.0.0` 不匹配 `1.0.0-alpha.0` 这样的预发布版本，所以写 `^1.0.0-alpha.0`（匹配 1.0 的预发布版和之后所有 1.x）。缺少它时构建失败。
+- **`peerDependencies`**（必需）：插件兼容的 InPageEdit 版本。只用 engine 能力的插件可以写 `@inpageedit/engine`。插件市场按 npm 规则比较版本，`^1.0.0` 不匹配 `1.0.0-alpha.0` 这样的预发布版本，所以写 `^1.0.0-alpha.0`（匹配 1.0 的预发布版和之后所有 1.x）。缺少它时构建失败。
 
 - **`loader`**：生产环境的加载器配置（必需）
 
@@ -193,7 +193,7 @@ pnpm run clean
 
 ### 注册表字段说明
 
-生成的 `registry.v2.json` 格式由 InPageEdit 1.0 插件商店定义（`scripts/utils/PluginStoreSchema.ts` 是它的副本），字段说明见 [registry v2 字段参考](https://www.ipe.wiki/development/migration-1.0#registry-v2-fields)。关键字段：
+生成的 `registry.v2.json` 格式由 InPageEdit 1.0 插件市场定义（`scripts/utils/MarketSchema.ts` 是它的副本），字段说明见 [registry v2 字段参考](https://www.ipe.wiki/development/migration-1.0#registry-v2-fields)。关键字段：
 
 | 字段               | 说明                                                                  |
 | ------------------ | --------------------------------------------------------------------- |

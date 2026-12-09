@@ -16,7 +16,7 @@
 import { resolve, join } from 'node:path'
 import { readdir, mkdir, copyFile, readFile, cp, stat, writeFile } from 'node:fs/promises'
 import { DIST_DIR, run, ROOT_DIR } from './utils/index.js'
-import { PluginStoreRegistrySchema, type PluginStorePackage } from './utils/PluginStoreSchema.js'
+import { MarketRegistrySchema, type MarketPackage } from './utils/MarketSchema.js'
 
 const PKGS_DIR = resolve(ROOT_DIR, 'packages')
 const REGISTRY_TEMPLATE = resolve(ROOT_DIR, 'registry-templates/v2/registry.v2.json')
@@ -92,7 +92,7 @@ async function copyPackageFiles(id: string, pkg: PackageJson) {
   }
 }
 
-function toRegistryPackage(id: string, pkg: PackageJson): PluginStorePackage {
+function toRegistryPackage(id: string, pkg: PackageJson): MarketPackage {
   const ipe = pkg.$ipe!
   const loader = ipe.loader!
   const prefix = (path: string) => `${id}/${path}`
@@ -126,7 +126,7 @@ async function generateRegistry(packages: Map<string, PackageJson>) {
   registry.generated_at = new Date().toISOString()
   registry.packages = [...packages].map(([id, pkg]) => toRegistryPackage(id, pkg))
   // Fail the build rather than publish a registry the store rejects as a whole
-  PluginStoreRegistrySchema.parse(registry)
+  MarketRegistrySchema.parse(registry)
   await writeFile(REGISTRY_OUTPUT, JSON.stringify(registry, null, 2) + '\n', 'utf-8')
   consola.success(`${REGISTRY_OUTPUT} written with ${registry.packages.length} packages`)
 }

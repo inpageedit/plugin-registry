@@ -7,12 +7,12 @@
 import { resolve, dirname } from 'node:path'
 import { readFile, stat } from 'node:fs/promises'
 import { DIST_DIR } from './utils/index.js'
-import { PluginStoreRegistrySchema } from './utils/PluginStoreSchema.js'
+import { MarketRegistrySchema } from './utils/MarketSchema.js'
 
 async function main() {
   const dist = resolve(process.argv[2] || DIST_DIR)
   const registryPath = resolve(dist, 'registry.v2.json')
-  const registry = PluginStoreRegistrySchema.parse(JSON.parse(await readFile(registryPath, 'utf-8')))
+  const registry = MarketRegistrySchema.parse(JSON.parse(await readFile(registryPath, 'utf-8')))
   const base = resolve(dirname(registryPath), registry.base_url)
   const missing: string[] = []
   for (const pkg of registry.packages) {
