@@ -1,0 +1,6 @@
+# Order of plugins in the market, one id (directory under packages/) per line; `*` matches any
+# characters. Each line takes the plugins it matches that no earlier line took, in file order;
+# %ANY_PACKAGE_ELSE% stands for every plugin no other line matches. Plugins one line takes sort
+# alphabetically.
+%ANY_PACKAGE_ELSE%
+april-fool-*

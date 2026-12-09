@@ -191,6 +191,16 @@ pnpm run clean
 > 1. 从 `loader` 配置推断源文件路径（如 `dist/index.js` → `src/index.ts`）
 > 2. 自动检测 `src/` 目录下符合命名规则的文件（如 `index.ts`、`main.ts`、`style.scss` 等）
 
+### 插件顺序
+
+插件市场按注册表中的顺序列出插件，顺序由 `package-order.txt` 决定。每行写一个插件 id（`packages/` 下的目录名），`*` 匹配任意字符：
+
+- 按文件中的顺序排列，每行取它匹配到、且前面的行没有取走的插件；
+- `%ANY_PACKAGE_ELSE%` 代表其他行都没匹配到的插件，不论写在哪一行（没写它时这些插件排在最后）；
+- 同一行取到的多个插件按字母顺序排列。
+
+某一行取不到任何插件，或 `%ANY_PACKAGE_ELSE%` 出现不止一次时，构建失败。
+
 ### 注册表字段说明
 
 生成的 `registry.v2.json` 格式由 InPageEdit 1.0 插件市场定义（`scripts/utils/MarketSchema.ts` 是它的副本），字段说明见 [registry v2 字段参考](https://www.ipe.wiki/development/migration-1.0#registry-v2-fields)。关键字段：
