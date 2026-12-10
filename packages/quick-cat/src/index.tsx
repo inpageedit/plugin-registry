@@ -173,7 +173,7 @@ function createCategoryRow(
 
   const removeBtn = (
     <button
-      className="ipe-quick-cat__remove"
+      className="ipe-modal-btn ipe-is-small ipe-is-ghost ipe-is-danger ipe-quick-cat__remove"
       type="button"
       title={t('remove')}
       aria-label={t('remove')}
@@ -206,14 +206,18 @@ function createToolbar(
     <span className="ipe-quick-cat__selected-count">{t('selectedCount', { count: 0 })}</span>
   ) as HTMLSpanElement
   const addBtn = (
-    <button className="ipe-quick-cat__add-row" type="button">
+    <button className="ipe-modal-btn ipe-is-small ipe-is-primary ipe-quick-cat__add-row" type="button">
       {createPlusIcon()}
       {t('add')}
     </button>
   ) as HTMLButtonElement
   addBtn.addEventListener('click', onAddRow)
   const deleteBtn = (
-    <button className="ipe-quick-cat__delete-selected" type="button" disabled>
+    <button
+      className="ipe-modal-btn ipe-is-small ipe-is-ghost ipe-is-danger ipe-quick-cat__delete-selected"
+      type="button"
+      disabled
+    >
       {t('deleteSelected')}
     </button>
   ) as HTMLButtonElement
@@ -243,7 +247,7 @@ function createToolbar(
 
   const toolbar = (
     <div className="ipe-quick-cat__toolbar">
-      <label className="ipe-quick-cat__checkbox">
+      <label className="ipe-checkbox">
         {checkAll}
         <span>{t('selectAll')}</span>
       </label>
@@ -305,10 +309,11 @@ function createDefaultSortSection(
   m: CustomIPEModal,
   state: CategoryState,
   list: HTMLDivElement
-): HTMLLabelElement {
+): HTMLDivElement {
   const { t } = qc
   const dsInput = (
     <input
+      id="ipe-quick-cat__ds-input"
       className="ipe-quick-cat__ds-input"
       type="text"
       value={state.defaultSort}
@@ -337,7 +342,7 @@ function createDefaultSortSection(
   })
   const infoBtn = (
     <button
-      className="ipe-quick-cat__ds-info"
+      className="ipe-modal-btn ipe-is-small ipe-is-text ipe-quick-cat__ds-info"
       type="button"
       aria-label={t('defaultSort')}
       onClick={() => {
@@ -355,12 +360,14 @@ function createDefaultSortSection(
     </button>
   ) as HTMLButtonElement
   return (
-    <label className="ipe-quick-cat__ds">
-      <span className="ipe-quick-cat__ds-text">{t('defaultSort')}</span>
-      {infoBtn}
-      {dsInput}
-    </label>
-  ) as HTMLLabelElement
+    <div className="ipe-input-box ipe-quick-cat__ds">
+      <label htmlFor="ipe-quick-cat__ds-input">{t('defaultSort')}</label>
+      <div className="ipe-quick-cat__ds-row">
+        {dsInput}
+        {infoBtn}
+      </div>
+    </div>
+  ) as HTMLDivElement
 }
 
 function createOptionsSection(qc: QuickCatContext, state: CategoryState): HTMLElement {
@@ -390,18 +397,16 @@ function createOptionsSection(qc: QuickCatContext, state: CategoryState): HTMLEl
   })
   return (
     <div className="ipe-quick-cat__options">
-      <div className="ipe-quick-cat__summary-wrap">
-        <label className="ipe-quick-cat__summary-label" htmlFor="ipe-quick-cat__summary">
-          {t('summaryLabel')}
-        </label>
+      <div className="ipe-input-box ipe-quick-cat__summary-wrap">
+        <label htmlFor="ipe-quick-cat__summary">{t('summaryLabel')}</label>
         {summaryInput}
       </div>
       <div className="ipe-quick-cat__options-row">
-        <label className="ipe-quick-cat__checkbox">
+        <label className="ipe-checkbox">
           {minorCheck}
           <span>{t('minorEdit')}</span>
         </label>
-        <label className="ipe-quick-cat__checkbox">
+        <label className="ipe-checkbox">
           {reloadCheck}
           <span>{t('reloadAfterSave')}</span>
         </label>
