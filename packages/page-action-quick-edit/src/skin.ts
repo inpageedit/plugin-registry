@@ -26,6 +26,13 @@ export function editAnchors(): HTMLAnchorElement[] {
     ))
   }
   const sourceFirst = (a: HTMLAnchorElement) => Number(!!a.closest('#ca-ve-edit'))
+  if (classList.contains('skin-moeskin')) {
+    // MoeSkin can render duplicate action IDs in the header and the side toolbar.
+    return [...document.querySelectorAll<HTMLAnchorElement>(selector)]
+      .filter((anchor) => anchor.getClientRects().length > 0)
+      .sort((a, b) => Number(b.classList.contains('page-tool-link')) -
+        Number(a.classList.contains('page-tool-link')) || sourceFirst(a) - sourceFirst(b))
+  }
   return [...new Set([...anchors, ...document.querySelectorAll<HTMLAnchorElement>(selector)])]
     .sort((a, b) => sourceFirst(a) - sourceFirst(b))
 }
@@ -45,7 +52,9 @@ export function editPlacement(anchor: HTMLAnchorElement) {
     document.body.classList.contains('skin-vector-2022') &&
     window.matchMedia('(max-width: 719.98px)').matches &&
     anchor.closest('#p-views') &&
-    document.querySelector('#p-cactions:not(.emptyPortlet):not([hidden]) ul')
+    document.querySelector(
+      '#p-cactions:not([hidden]):is(:not(.emptyPortlet), .vector-has-collapsible-items) ul'
+    )
   // In narrow Vector the views bar can be hidden; leave a reachable entry in More.
   return { reference: nativeItem, nativeItem, layout, overflow: vectorOverflow || undefined }
 }
@@ -84,6 +93,12 @@ export function mountActions(
 ): HTMLElement[] {
   const { reference, nativeItem, layout, overflow } = placement
   if (layout === 'inline') {
+    if (nativeItem.classList.contains('page-tool-link')) {
+      for (const [index, link] of links.entries()) {
+        link.classList.add('page-tool-link', 'ipe-page-action-moeskin')
+        addIcon(link, link.textContent ?? '', index !== 0)
+      }
+    }
     reference.after(...links)
     return links
   }

@@ -45,9 +45,14 @@ function renderedTitleMatches(ctx: InPageEdit): boolean {
   return !!rendered && !!ctx.currentPage.wikiTitle?.equals(rendered)
 }
 
+// A fragment jump does not invalidate the facts MediaWiki rendered with the page.
+function documentUrl(url: URL): string {
+  return url.href.split('#', 1)[0]
+}
+
 function isDiff(page: Page, initialUrl: string): boolean {
   return ['diff', 'diffonly', 'direction'].some((key) => page.params.has(key)) ||
-    (page.url.href === initialUrl && isRevision(page.pageContext.wgDiffNewId))
+    (documentUrl(page.url) === initialUrl && isRevision(page.pageContext.wgDiffNewId))
 }
 
 function editTarget(ctx: InPageEdit, native: IWikiTitle, initialUrl: string): EditOptions | undefined {
@@ -56,7 +61,7 @@ function editTarget(ctx: InPageEdit, native: IWikiTitle, initialUrl: string): Ed
   if (!native.equals(page.wikiTitle)) {
     const relevant = titleFromConfig(ctx, 'wgRelevantPageName')
     // The startup snapshot may not describe the new page after client-side navigation.
-    if (page.url.href !== initialUrl || !renderedTitleMatches(ctx) || !relevant?.equals(native) ||
+    if (documentUrl(page.url) !== initialUrl || !renderedTitleMatches(ctx) || !relevant?.equals(native) ||
         page.pageContext.wgRelevantPageIsProbablyEditable === false) return
     return { title: native.getPrefixedText() }
   }
@@ -64,7 +69,7 @@ function editTarget(ctx: InPageEdit, native: IWikiTitle, initialUrl: string): Ed
   // On that alpha never silently open the comparison base or latest in an unresolved diff.
   if (isDiff(page, initialUrl) && !('resolveEditRevision' in page)) {
     const raw = page.params.get('diff')
-    const revision = page.url.href === initialUrl && isRevision(page.pageContext.wgDiffNewId)
+    const revision = documentUrl(page.url) === initialUrl && isRevision(page.pageContext.wgDiffNewId)
       ? page.pageContext.wgDiffNewId
       : raw && /^\d+$/.test(raw) ? Number(raw) : undefined
     if (!isRevision(revision)) return
@@ -92,7 +97,7 @@ export default {
     let previousKey = ''
     let previousPlacement: Element | undefined
     let buttons: HTMLElement[] = []
-    const initialUrl = ctx.currentPage.url.href
+    const initialUrl = documentUrl(ctx.currentPage.url)
     const msg = (key: keyof typeof messages.en) => ctx.$(`${namespace}.${key}`)
     const prefs = ctx.preferences.define(namespace, {
       schema: ctx.Schema.object({ editLead: ctx.Schema.boolean().default(false) }),
@@ -144,7 +149,6 @@ export default {
         link.href = href
         link.textContent = text
         link.className = 'ipe-page-action-quick-edit'
-        if (anchor.classList.contains('page-tool-link')) link.classList.add('page-tool-link')
         if (anchor.classList.contains('cdx-button')) {
           link.classList.add('cdx-button', 'cdx-button--fake-button')
         }

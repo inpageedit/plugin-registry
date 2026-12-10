@@ -24,3 +24,10 @@
     display: none;
   }
 }
+
+/* MoeSkin's page-tool links are square, icon-only controls. */
+.ipe-page-action-moeskin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
