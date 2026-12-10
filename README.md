@@ -122,10 +122,13 @@ pnpm run clean
 
 ### 插件开发
 
-1. 使用 `pnpm run new` 创建新插件
+1. 使用 `pnpm run new` 创建新插件，包名为 `ipe-plugin-<name>`
 2. 在 `packages/[plugin-name]/src/` 中编写插件代码
 3. 在 `packages/[plugin-name]/package.json` 中配置插件信息
 4. 运行 `pnpm run build` 构建插件
+
+> [!IMPORTANT]
+> `packages/` 下的目录名就是插件的永久 id：它是注册表条目的 `id`、线上文件路径 `v2/<id>/`，也是用户安装记录的 key（`<registry>#<id>`）。插件发布后不要改目录名，否则已安装的用户会静默失去这个插件。显示名、包名可以随意改。
 
 插件的入口 `export default` 一个 Cordis 插件（函数、`{ name, inject, apply }` 对象或类）。从 `@inpageedit/core` 只做 `import type`：插件构建时会打包所有导入的模块，值导入会把整个 core 打进插件。界面文字放在插件自己的 `src/locales/*.json` 中，用 `ctx.i18n.define()` 注册。
 
@@ -141,7 +144,7 @@ pnpm run clean
 
 ```json
 {
-  "name": "inpageedit-plugin-name",
+  "name": "ipe-plugin-name",
   "version": "1.0.0",
   "description": "插件描述",
   "author": "作者名称",

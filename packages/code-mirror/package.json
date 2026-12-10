@@ -1,5 +1,5 @@
 {
-  "name": "inpageedit-plugin-code-mirror",
+  "name": "ipe-plugin-code-mirror",
   "description": "CodeMirror6 for InPageEdit",
   "author": "bhsd-harry",
   "version": "1.0.0",

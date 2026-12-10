@@ -1,5 +1,5 @@
 {
-  "name": "inpageedit-plugin-quick-cat",
+  "name": "ipe-plugin-quick-cat",
   "description": "Edit page categories: add, remove, rename, sort keys, default sort, autocomplete and drag-to-reorder.",
   "version": "1.0.0",
   "author": "Wecury",
