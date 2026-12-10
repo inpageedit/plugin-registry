@@ -45,7 +45,7 @@
 .ipe-retro-ads-wall {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: auto minmax(55vh, 1fr);
+  grid-auto-rows: auto;
   gap: .375rem;
   padding: .375rem;
 
@@ -53,21 +53,21 @@
     display: block;
     box-sizing: border-box;
     width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
     max-height: 76vh;
     object-fit: contain;
     background: #1f0939;
     border: 3px ridge #ffbf00;
 
-    &:nth-child(-n + 2) { grid-column: span 2; }
+    &.ipe-retro-ads-banner { grid-column: span 2; }
+    &.ipe-retro-ads-ticker { grid-column: 1 / -1; }
   }
 }
 
 @media (max-width: 640px) {
   .ipe-retro-ads-wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: none;
 
     img { max-height: 36vh; }
   }

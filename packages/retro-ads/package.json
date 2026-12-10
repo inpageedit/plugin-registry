@@ -7,7 +7,7 @@
   "module": "./dist/index.mjs",
   "files": ["dist", "LICENSE", "README.md"],
   "license": "BSD-3-Clause",
-  "author": { "name": "星海", "url": "https://github.com/Hoshi4mi" },
+  "author": { "name": "星海", "url": "https://github.com/lovelyCARDINAL" },
   "exports": {
     ".": { "import": "./dist/index.mjs" }
   },

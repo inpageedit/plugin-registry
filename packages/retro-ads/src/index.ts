@@ -26,9 +26,7 @@ export default {
       if (!dialog) {
         loading = true
         try {
-          const { makeAdWall } = chinese
-            ? await import('./ads-zh.js')
-            : await import('./ads-en.js')
+          const { makeAdWall } = await import('./ads.js')
           if (lifetime.signal.aborted) return
           dialog = document.createElement('dialog')
           dialog.className = 'ipe-retro-ads'
@@ -45,7 +43,7 @@ export default {
           close.addEventListener('click', () => dialog?.close())
           header.append(title, close)
           lottery = makeLottery(local, lifetime.signal)
-          dialog.append(header, makeAdWall(), lottery)
+          dialog.append(header, makeAdWall(local, location.hostname), lottery)
           document.body.append(dialog)
         } finally {
           loading = false
