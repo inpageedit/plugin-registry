@@ -13,5 +13,5 @@ Rules specific to this repository:
 
 - A plugin's directory name is its permanent id (registry entry id, `v2/<id>/` path, users' install key `<registry>#<id>`): never rename a published plugin's directory.
 - Import from `@inpageedit/core` with `import type` only; a value import bundles all of core into the plugin.
-- Put UI strings in `src/locales/*.json` (`en.json` is the source) and register them with `ctx.i18n.define()`.
+- Put UI strings in `src/locales/*.json` (`en.json` is the source) and register them with `ctx.i18n.define()`. Ship at least `en` and `zh-hans`; other languages are up to the author.
 - Verify with `pnpm typecheck` and `pnpm build` (the build validates every `package.json#$ipe`).
