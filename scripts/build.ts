@@ -3,7 +3,8 @@
 /**
  * Build the dist branch:
  *
- *   public/ copied as is, including the frozen InPageEdit 0.19 files:
+ *   public/                 copied as is
+ *   legacy-v1 branch        the frozen InPageEdit 0.19 files, extracted as is:
  *     registry.v1.json      `base_url: "./legacy-v1/"`
  *     legacy-v1/<id>/...    v1 plugin builds, never rebuilt
  *     i18n/                 0.19 UI strings; 0.19 reads /i18n/index.json at a fixed URL
@@ -12,6 +13,9 @@
  *
  * Keep v2 files under v2/: 0.19 caches registry.v1.json for a day, and an old copy still resolves
  * plugin files at the root. Serving 1.0 plugins there would load them into 0.19.
+ *
+ * The legacy branch is fetched from the upstream URL, not `origin`: a fork's origin lacks it. A
+ * failed fetch fails the build, so a deploy never drops the 0.19 files.
  */
 import { resolve, join } from 'node:path'
 import { readdir, mkdir, copyFile, readFile, cp, stat, writeFile } from 'node:fs/promises'
@@ -24,6 +28,8 @@ const REGISTRY_TEMPLATE = resolve(ROOT_DIR, 'registry-templates/v2/registry.v2.j
 const REGISTRY_OUTPUT = resolve(DIST_DIR, 'registry.v2.json')
 /** Must match `base_url` of the template */
 const FILES_DIR = resolve(DIST_DIR, 'v2')
+const LEGACY_REPO = 'https://github.com/inpageedit/plugin-registry.git'
+const LEGACY_BRANCH = 'legacy-v1'
 
 interface PackageJson {
   name: string
@@ -132,6 +138,12 @@ async function generateRegistry(packages: Map<string, PackageJson>) {
   consola.success(`${REGISTRY_OUTPUT} written with ${registry.packages.length} packages`)
 }
 
+/** Extract the frozen 0.19 files; `git archive` honours the branch's export-ignore (its README). */
+async function extractLegacyFiles() {
+  await run('git', ['fetch', '--depth=1', LEGACY_REPO, LEGACY_BRANCH])
+  await run('git', ['archive', 'FETCH_HEAD', '|', 'tar', '-x', '-C', JSON.stringify(DIST_DIR)])
+}
+
 async function main() {
   const ids = await getPackageIds()
   const packages = new Map<string, PackageJson>()
@@ -141,6 +153,7 @@ async function main() {
   await run('pnpm', [...[...packages.values()].flatMap((pkg) => ['--filter', pkg.name]), 'build'])
 
   await cp(resolve(ROOT_DIR, 'public'), DIST_DIR, { recursive: true })
+  await extractLegacyFiles()
 
   for (const [id, pkg] of packages) {
     await validateLoaderFiles(id, pkg)

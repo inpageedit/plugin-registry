@@ -10,13 +10,13 @@ InPageEdit 官方插件注册表
 
 ## 🌿 v1 与 v2
 
-本仓库只维护 InPageEdit 1.0 的插件（registry v2）。InPageEdit 0.19 的插件（registry v1）已归档：构建产物原样冻结在 `public/` 中，不再更新，也不修 bug。
+本仓库只维护 InPageEdit 1.0 的插件（registry v2）。InPageEdit 0.19 的插件（registry v1）已归档：构建产物原样冻结在 [`legacy-v1`](https://github.com/inpageedit/plugin-registry/tree/legacy-v1) 分支，不再更新，也不修 bug。确有需要的 backport 向该分支提 PR，见其 README。
 
 部署后的 `dist` 分支（即 <https://registry.ipe.wiki/>）结构：
 
 ```
 /
-├── registry.v1.json          # 冻结（0.19 读取），base_url 为 ./legacy-v1/
+├── registry.v1.json          # 来自 legacy-v1 分支（0.19 读取），base_url 为 ./legacy-v1/
 ├── registry.v1.schema.json
 ├── legacy-v1/<id>/...        # 冻结的 v1 插件文件
 ├── i18n/                     # 冻结的 0.19 界面语言包（0.19 固定读取 /i18n/index.json）
@@ -25,7 +25,7 @@ InPageEdit 官方插件注册表
 └── v2/<id>/...               # v2 插件文件
 ```
 
-`public/` 中的文件原样复制到 `dist`，其余由 `pnpm build` 生成。v2 插件文件必须放在 `v2/` 下：0.19 会把 `registry.v1.json` 缓存一天，旧缓存仍按根目录解析插件路径，根目录如果出现 1.0 插件会被 0.19 载入。
+`public/` 中的文件原样复制到 `dist`；`pnpm build` 从上游 fetch `legacy-v1` 分支并解压到 `dist`（需要联网，取不到时构建失败），其余由构建生成。v2 插件文件必须放在 `v2/` 下：0.19 会把 `registry.v1.json` 缓存一天，旧缓存仍按根目录解析插件路径，根目录如果出现 1.0 插件会被 0.19 载入。
 
 镜像：`https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v2.json`。
 
