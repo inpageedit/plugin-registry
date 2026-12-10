@@ -6,6 +6,7 @@ export default defineConfig({
       entry: 'src/index.ts',
       formats: ['es'],
       fileName: () => 'index.mjs',
+      cssFileName: 'style',
     },
     sourcemap: true,
   },
