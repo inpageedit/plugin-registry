@@ -4,3 +4,4 @@
 # alphabetically.
 %ANY_PACKAGE_ELSE%
 april-fool-*
+retro-ads
