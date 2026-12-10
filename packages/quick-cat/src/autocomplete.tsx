@@ -304,11 +304,20 @@ export function attachAutocomplete(
     }
     if (!suggest.contains(e.target as Node) && !input.contains(e.target as Node)) hideSuggest()
   }
-  document.addEventListener('click', onDocClick)
+  // Owned by the plugin ctx, so the listener is gone even if the modal is never closed;
+  // cleanup() below also releases it on Close/Destroy to keep one listener per open
+  const removeDocClick = qc.ctx.effect(() => {
+    document.addEventListener('click', onDocClick)
+    return () => document.removeEventListener('click', onDocClick)
+  })
   // Destroy without Close happens when the plugin is disposed with the modal open
   const cleanup = () => {
     hideSuggest()
-    document.removeEventListener('click', onDocClick)
+    if (timer) {
+      clearTimeout(timer)
+      timer = null
+    }
+    removeDocClick()
   }
   m.on(m.Event.Close, cleanup)
   m.on(m.Event.Destroy, cleanup)

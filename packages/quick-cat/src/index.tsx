@@ -514,15 +514,21 @@ async function saveCategories(
       ...(state.forceSave || state.page.lastrevid <= 0 ? {} : { baserevid: state.page.lastrevid }),
     })
     qc.ctx.emit('analytics/event', { feature: 'quick-cat', subtype: 'save', page: state.title })
-    // A loading modal refuses to close
-    if (!m.isDestroyed) m.setLoadingState(false).close()
+    // A loading modal refuses to close, so it is only destroyed here when the plugin was
+    // disposed mid-save; an inactive ctx would throw on the effect below
+    if (m.isDestroyed) return
+    m.setLoadingState(false).close()
     if (state.reloadAfterSave) {
       modal.notify('success', {
         title: t('saved'),
         content: t('savedDesc'),
         closeAfter: 900,
       })
-      setTimeout(() => window.location.reload(), 1000)
+      // Owned by the plugin ctx so unloading it mid-wait cancels the reload
+      qc.ctx.effect(() => {
+        const timer = setTimeout(() => window.location.reload(), 1000)
+        return () => clearTimeout(timer)
+      })
     } else {
       modal.notify('success', {
         title: t('saved'),
