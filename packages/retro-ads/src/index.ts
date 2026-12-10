@@ -1,5 +1,6 @@
 import './style.scss'
 import { makeLottery } from './lottery.js'
+import { pickLocale } from './locale.js'
 
 import type { InPageEdit } from '@inpageedit/core'
 
@@ -7,10 +8,7 @@ export default {
   name: 'retro-ads',
   inject: ['toolbox'],
   apply(ctx: InPageEdit) {
-    const lang = document.documentElement.lang
-    const chinese = /^zh(?:-|$)/i.test(lang)
-    const traditional = /^zh-(?:hant|tw|hk|mo)(?:-|$)/i.test(lang)
-    const local = (hans: string, hant: string, en: string) => traditional ? hant : chinese ? hans : en
+    const local = pickLocale(document.documentElement.lang)
     let dialog: HTMLDialogElement | undefined
     let loading = false
     let lottery: HTMLElement | undefined
@@ -35,11 +33,11 @@ export default {
           const header = document.createElement('header')
           const title = document.createElement('strong')
           title.id = 'ipe-retro-ads-title'
-          title.textContent = local('神人广告 · 全是假的', '神人廣告 · 全是假的', 'Retro Ads · All fake')
+          title.textContent = local('神人广告 · 全是假的', '神人廣告 · 全是假的', 'Retro Ads · All fake', 'レトロ広告・すべて架空')
           const close = document.createElement('button')
           close.type = 'button'
           close.autofocus = true
-          close.textContent = local('✕ 关闭全部广告', '✕ 關閉全部廣告', '✕ Close all ads')
+          close.textContent = local('✕ 关闭全部广告', '✕ 關閉全部廣告', '✕ Close all ads', '✕ 広告をすべて閉じる')
           close.addEventListener('click', () => dialog?.close())
           header.append(title, close)
           lottery = makeLottery(local, lifetime.signal)
@@ -60,7 +58,7 @@ export default {
     ctx.toolbox.addButton({
       id: 'retro-ads-open',
       icon: '📺',
-      tooltip: local('神人广告', '神人廣告', 'Retro Ads'),
+      tooltip: local('神人广告', '神人廣告', 'Retro Ads', 'レトロ広告'),
       onClick: () => open(),
     })
   },

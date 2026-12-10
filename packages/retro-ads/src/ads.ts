@@ -1,6 +1,6 @@
 import { buildWall } from './wall.js'
 
-type Local = (hans: string, hant: string, en: string) => string
+import type { Local } from './locale.js'
 type Ad = {
   eyebrow: string
   headline: string
@@ -140,55 +140,55 @@ export function makeAdWall(t: Local, hostname: string) {
   const ads: Ad[] = [
     {
       layout: 'banner', paper: '#0a0431', ink: '#65fff3',
-      eyebrow: t('虚构广告 · 抗封号 · 不限量', '虛構廣告 · 抗封號 · 不限量', 'PARODY · UNLIMITED EDITION'),
-      headline: t('IPE-NEXT 破解版', 'IPE-NEXT 破解版', 'IPE-NEXT CRACKED'),
-      lines: [t('无视 MediaWiki 权限！仅限广告里', '無視 MediaWiki 權限！僅限廣告裡', 'Ignore MediaWiki permissions! In this ad only.')],
+      eyebrow: t('虚构广告 · 抗封号 · 不限量', '虛構廣告 · 抗封號 · 不限量', 'PARODY · UNLIMITED EDITION', '架空の広告・無制限版'),
+      headline: t('IPE-NEXT 破解版', 'IPE-NEXT 破解版', 'IPE-NEXT CRACKED', 'IPE-NEXT 改造版'),
+      lines: [t('无视 MediaWiki 权限！仅限广告里', '無視 MediaWiki 權限！僅限廣告裡', 'Ignore MediaWiki permissions! In this ad only.', 'MediaWiki の権限を無視！広告の中だけ。')],
       button: '',
     },
     {
       layout: 'banner', paper: '#8e2107', ink: '#fff065',
-      eyebrow: t('限时放送 ★ 免费 ★ 抢先体验', '限時放送 ★ 免費 ★ 搶先體驗', 'LIMITED TIME ★ FREE ★ EARLY ACCESS'),
-      headline: t('免费 IPE-ProMax 抢先体验', '免費 IPE-ProMax 搶先體驗', 'FREE IPE-ProMax PREVIEW'),
-      lines: [t('抢先名额：无限　正式上线：待定', '搶先名額：無限　正式上線：待定', 'Spots: unlimited · Release date: TBD')],
+      eyebrow: t('限时放送 ★ 免费 ★ 抢先体验', '限時放送 ★ 免費 ★ 搶先體驗', 'LIMITED TIME ★ FREE ★ EARLY ACCESS', '期間限定 ★ 無料 ★ 先行体験'),
+      headline: t('免费 IPE-ProMax 抢先体验', '免費 IPE-ProMax 搶先體驗', 'FREE IPE-ProMax PREVIEW', '無料で先取り！ IPE-ProMax'),
+      lines: [t('抢先名额：无限　正式上线：待定', '搶先名額：無限　正式上線：待定', 'Spots: unlimited · Release date: TBD', '先行枠：無制限　正式公開：未定')],
       button: '',
     },
     {
-      layout: 'column', paper: '#1c64a9', ink: '#8ae9ff', creative: 'relay', stamp: t('秒进！', '秒進！', 'INSTANT!'),
-      eyebrow: t('全天候 · 24H 在线', '全天候 · 24H 線上', '24/7 EDITING RELAY'),
-      headline: t('编辑中转站', '編輯中轉站', 'EDIT RELAY'),
-      lines: [t('还在开第 28 个编辑标签页？', '還在開第 28 個編輯分頁？', 'Still opening tab #28?'), t('一键中转，直达快速编辑', '一鍵中轉，直達快速編輯', 'Transfer to Quick Edit.')],
-      button: t('立即中转', '立即中轉', 'TRANSFER NOW'),
+      layout: 'column', paper: '#1c64a9', ink: '#8ae9ff', creative: 'relay', stamp: t('秒进！', '秒進！', 'INSTANT!', '即開通！'),
+      eyebrow: t('全天候 · 24H 在线', '全天候 · 24H 線上', '24/7 EDITING RELAY', '年中無休・24時間営業'),
+      headline: t('编辑中转站', '編輯中轉站', 'EDIT RELAY', '編集中継所'),
+      lines: [t('还在开第 28 个编辑标签页？', '還在開第 28 個編輯分頁？', 'Still opening tab #28?', 'まだ28個目のタブを開くの？'), t('一键中转，直达快速编辑', '一鍵中轉，直達快速編輯', 'Transfer to Quick Edit.', 'ワンクリックでクイック編集へ。')],
+      button: t('立即中转', '立即中轉', 'TRANSFER NOW', '今すぐ中継'),
     },
     {
-      layout: 'column', paper: '#035849', ink: '#bdffb5', creative: 'quant', stamp: t('虚构行情', '虛構行情', 'FAKE TICKER'),
-      eyebrow: t('小鱼君概念股 · 试玩盘', '小魚君概念股 · 試玩盤', 'FISH QUANT · PAPER TRADING'),
-      headline: t('小鱼量化', '小魚量化', 'FISH QUANT'),
-      lines: [t('每次编辑都是一笔交易', '每次編輯都是一筆交易', 'Every edit is a trade.'), t('编辑摘要就是交割单', '編輯摘要就是交割單', 'Edit summaries are receipts.')],
-      button: t('立即上车', '立即上車', 'HOP ABOARD'),
+      layout: 'column', paper: '#035849', ink: '#bdffb5', creative: 'quant', stamp: t('虚构行情', '虛構行情', 'FAKE TICKER', '架空の株価'),
+      eyebrow: t('小鱼君概念股 · 试玩盘', '小魚君概念股 · 試玩盤', 'FISH QUANT · PAPER TRADING', '小魚銘柄・デモ取引'),
+      headline: t('小鱼量化', '小魚量化', 'FISH QUANT', '小魚クオンツ'),
+      lines: [t('每次编辑都是一笔交易', '每次編輯都是一筆交易', 'Every edit is a trade.', '編集するたび、一取引。'), t('编辑摘要就是交割单', '編輯摘要就是交割單', 'Edit summaries are receipts.', '編集要約が取引明細。')],
+      button: t('立即上车', '立即上車', 'HOP ABOARD', '今すぐ乗る'),
     },
     {
-      layout: 'column', paper: '#a82509', ink: '#ffcc55', creative: 'trade', stamp: t('回收旧快捷键', '回收舊快捷鍵', 'HOT DEAL'),
-      eyebrow: t('经典页游式促销', '經典頁遊式促銷', 'RETRO FLASH SALE'),
-      headline: t('Wikiplus 以旧换新', 'Wikiplus 以舊換新', 'Wikiplus TRADE-IN'),
-      lines: [t('旧快捷键最高抵 0 元', '舊快捷鍵最高折抵 0 元', 'Up to 0 off for old shortcuts.'), t('历史编辑不参与折现', '歷史編輯不參與折現', 'Edit history has no cash value.')],
-      button: t('抢先估价', '搶先估價', 'GET AN ESTIMATE'),
+      layout: 'column', paper: '#a82509', ink: '#ffcc55', creative: 'trade', stamp: t('回收旧快捷键', '回收舊快捷鍵', 'HOT DEAL', 'ショートカット回収中'),
+      eyebrow: t('经典页游式促销', '經典頁遊式促銷', 'RETRO FLASH SALE', '懐かしのタイムセール'),
+      headline: t('Wikiplus 以旧换新', 'Wikiplus 以舊換新', 'Wikiplus TRADE-IN', 'Wikiplus 下取り'),
+      lines: [t('旧快捷键最高抵 0 元', '舊快捷鍵最高折抵 0 元', 'Up to 0 off for old shortcuts.', '古いショートカットは最大0円引き。'), t('历史编辑不参与折现', '歷史編輯不參與折現', 'Edit history has no cash value.', '編集履歴は換金できません。')],
+      button: t('抢先估价', '搶先估價', 'GET AN ESTIMATE', '今すぐ査定'),
     },
     {
       layout: 'window', paper: '#122879', ink: '#8fef5b',
-      eyebrow: t('虚构的系统提示', '虛構的系統提示', 'PARODY SYSTEM NOTICE'),
-      headline: t('您已经 3 分钟没有编辑！', '您已經 3 分鐘沒有編輯！', '3 MINUTES WITHOUT EDITING!'),
-      lines: [t('为维持编辑状态', '為維持編輯狀態', 'To maintain editor status,'), t('请立即转动 IPE 大转盘', '請立即轉動 IPE 大轉盤', 'spin the IPE Prize Wheel.')],
-      button: t('立即抽奖', '立即抽獎', 'SPIN NOW'),
-      cancel: t('我只是来查资料的', '我只是來查資料的', 'I’m just here to look things up.'),
+      eyebrow: t('虚构的系统提示', '虛構的系統提示', 'PARODY SYSTEM NOTICE', '架空のシステム通知'),
+      headline: t('您已经 3 分钟没有编辑！', '您已經 3 分鐘沒有編輯！', '3 MINUTES WITHOUT EDITING!', '3分間、編集していません！'),
+      lines: [t('为维持编辑状态', '為維持編輯狀態', 'To maintain editor status,', '編集者の資格を維持するには'), t('请立即转动 IPE 大转盘', '請立即轉動 IPE 大轉盤', 'spin the IPE Prize Wheel.', 'IPE のルーレットを回そう。')],
+      button: t('立即抽奖', '立即抽獎', 'SPIN NOW', '今すぐ抽選'),
+      cancel: t('我只是来查资料的', '我只是來查資料的', 'I’m just here to look things up.', '調べに来ただけです'),
     },
   ]
   const host = hostname.toLowerCase().replace(/\.$/, '')
   if (host === 'moegirl.org.cn' || host.endsWith('.moegirl.org.cn')) {
     ads.splice(2, 0, {
       layout: 'ticker', paper: '#733558', ink: '#ffd5f7',
-      eyebrow: t('★ 萌娘百科限定 ★', '★ 萌娘百科限定 ★', '★ MOEGIRL EXCLUSIVE ★'),
-      headline: t('恭喜，您是本页面第1029位编辑者', '恭喜，您是本頁面第1029位編輯者', 'Congrats! You’re this page’s 1029th editor.'),
-      lines: [t('数字完全虚构，感谢您的配合。', '數字完全虛構，感謝您的配合。', 'Completely made-up count. Thank you for your cooperation.')],
+      eyebrow: t('★ 萌娘百科限定 ★', '★ 萌娘百科限定 ★', '★ MOEGIRL EXCLUSIVE ★', '★ 萌娘百科限定 ★'),
+      headline: t('恭喜，您是本页面第1029位编辑者', '恭喜，您是本頁面第1029位編輯者', 'Congrats! You’re this page’s 1029th editor.', 'おめでとう！このページの1029人目の編集者です'),
+      lines: [t('数字完全虚构，感谢您的配合。', '數字完全虛構，感謝您的配合。', 'Completely made-up count. Thank you for your cooperation.', 'この人数はフィクションです。ご協力ありがとうございます。')],
       button: '',
     })
   }
