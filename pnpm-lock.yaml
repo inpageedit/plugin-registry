@@ -104,8 +104,8 @@ importers:
   packages/page-action-quick-edit:
     dependencies:
       '@inpageedit/core':
-        specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        specifier: ^1.0.0-rc.1
+        version: 1.0.0-rc.1
 
   packages/quick-cat:
     dependencies:

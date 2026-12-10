@@ -8,6 +8,7 @@ type EditOptions = NonNullable<Parameters<InPageEdit['quickEditUI']['open']>[0]>
 
 const messages = {
   en: { title: 'Page Action Quick Edit', quickEdit: 'Quick edit', editLead: 'Edit lead', showLead: 'Show Edit lead on the latest revision' },
+  ja: { title: 'ページ操作：クイック編集', quickEdit: 'クイック編集', editLead: '導入部を編集', showLead: '最新版で「導入部を編集」を表示する' },
   'zh-hans': { title: '页面操作：快速编辑', quickEdit: '快速编辑', editLead: '编辑序言', showLead: '在最新版本显示「编辑序言」' },
   'zh-hant': { title: '頁面操作：快速編輯', quickEdit: '快速編輯', editLead: '編輯序言', showLead: '在最新版本顯示「編輯序言」' },
 }
@@ -64,16 +65,6 @@ function editTarget(ctx: InPageEdit, native: IWikiTitle, initialUrl: string): Ed
     if (documentUrl(page.url) !== initialUrl || !renderedTitleMatches(ctx) || !relevant?.equals(native) ||
         page.pageContext.wgRelevantPageIsProbablyEditable === false) return
     return { title: native.getPrefixedText() }
-  }
-  // Registry currently also supports the first 1.0 alpha, whose open() predates diff handling.
-  // On that alpha never silently open the comparison base or latest in an unresolved diff.
-  if (isDiff(page, initialUrl) && !('resolveEditRevision' in page)) {
-    const raw = page.params.get('diff')
-    const revision = documentUrl(page.url) === initialUrl && isRevision(page.pageContext.wgDiffNewId)
-      ? page.pageContext.wgDiffNewId
-      : raw && /^\d+$/.test(raw) ? Number(raw) : undefined
-    if (!isRevision(revision)) return
-    return { title: native.getPrefixedText(), revision }
   }
   return {}
 }
@@ -206,10 +197,7 @@ export default {
         clear()
       }
     })
-    ctx.on('current-page/changed', () => {
-      render()
-      schedule()
-    })
+    ctx.on('current-page/changed', schedule)
     ctx.on('preferences/changed', ({ namespace: changed }) => {
       if (changed === namespace) render()
     })
