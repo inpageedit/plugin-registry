@@ -570,6 +570,8 @@ async function openDialog(
       className: 'ipe-modal-compact-buttons',
       sizeClass: 'smallToMedium',
       center: true,
+      // Fill the screen on phones, like IPE's own quick edit and preferences
+      narrowFullscreen: true,
       outSideClose,
     })
     .init()

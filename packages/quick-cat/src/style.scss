@@ -43,7 +43,11 @@
 .ipe-quick-cat__suggest-item.is-active { background:var(--ipe-color-primary-soft); color:var(--ipe-color-primary-strong); }
 .ipe-quick-cat__suggest-item.is-redirect { font-style:italic; color:var(--ipe-color-muted); }
 .ipe-quick-cat__suggest-redirect { margin-left:6px; font-size:12px; font-style:normal; opacity:.85; }
-.ipe-quick-cat__ds-row { display:flex; align-items:center; gap:6px; }
+/* Same box as a list row: the list's 2px padding on both sides and the same 8px
+   gap, so the default-sort input lines up with the per-row sort keys */
+.ipe-quick-cat__ds-row {
+  display:flex; align-items:center; gap:8px; padding:0 2px;
+}
 .ipe-quick-cat__ds-input { flex:1; min-width:0; }
 /* Muted like IPE's own icon buttons (.ipe-quick-edit__tab-action) */
 .ipe-quick-cat__ds-info { color:var(--ipe-color-muted); }
@@ -51,3 +55,5 @@
 .ipe-quick-cat__ds-info:hover:not(:disabled) { color:var(--ipe-color-text); }
 .ipe-quick-cat__options { display:flex; flex-direction:column; gap:14px; border-top:1px solid var(--ipe-color-border); padding-top:14px; }
 .ipe-quick-cat__options-row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+/* Toolbox disc color: set the variable, not background — IPE derives the 3D edge from it */
+#ipe-edit-toolbox #ipe-toolbox__quick-cat-btn { --ipe-toolbox-btn-color: #915bff; }
