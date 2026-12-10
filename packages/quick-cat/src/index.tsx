@@ -565,9 +565,9 @@ async function openDialog(
       content: (
         <div className="ipe-quick-cat ipe-quick-cat--loading" />
       ),
-      // className lands on the modal window: keep only compact-buttons there;
-      // plugin styles live on the content root (.ipe-quick-cat)
-      className: 'ipe-modal-compact-buttons',
+      // className lands on the modal window: compact footer buttons plus a hook
+      // for the plugin's own flex layout; plugin styles live on the content root
+      className: 'ipe-modal-compact-buttons ipe-quick-cat-modal',
       sizeClass: 'smallToMedium',
       center: true,
       // Fill the screen on phones, like IPE's own quick edit and preferences
