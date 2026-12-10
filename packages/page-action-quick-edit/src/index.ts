@@ -69,6 +69,22 @@ function editTarget(ctx: InPageEdit, native: IWikiTitle, initialUrl: string): Ed
   return {}
 }
 
+// Core's `{section.autocomment}` returns '' when section 0 has no heading; fill in
+// MediaWiki's empty lead-section marker `/* */` when the summary template uses it.
+function leadSummary(ctx: InPageEdit): string | undefined {
+  const template = ctx.preferences.get('quickEdit', 'summary')
+  if (typeof template !== 'string') return
+  const resolved = template.replace(/\{\^section\.autocomment\}[\s\S]*?\{\/section\.autocomment\}/g, '')
+  if (!resolved.includes('{section.autocomment}')) return
+  const summary = resolved
+    .replace(/\{#section\.autocomment\}([\s\S]*?)\{\/section\.autocomment\}/g, '$1')
+    .replace(/\{section\.autocomment\}/g, '/* */')
+    .trim()
+  // Leave templates with other placeholders to core's own summary renderer.
+  if (/\{[^}]+\}/.test(summary)) return
+  return summary
+}
+
 function canEditLead(ctx: InPageEdit, options: EditOptions, initialUrl: string): boolean {
   const page = ctx.currentPage
   const config = page.pageContext
@@ -149,7 +165,12 @@ export default {
           const target = current && editTarget(ctx, current, initialUrl)
           event.preventDefault()
           if (!target || (section === 0 && !canEditLead(ctx, target, initialUrl))) return
-          void ctx.quickEditUI.open(section === 0 ? { section } : target)
+          if (section === 0) {
+            const summary = leadSummary(ctx)
+            void ctx.quickEditUI.open(summary !== undefined ? { section, summary } : { section })
+            return
+          }
+          void ctx.quickEditUI.open(target)
         })
         return link
       }
