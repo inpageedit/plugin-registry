@@ -101,6 +101,12 @@ importers:
         specifier: ^8.1.6
         version: 8.1.6
 
+  packages/page-action-quick-edit:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-alpha.0
+        version: 1.0.0-alpha.0
+
   packages/quick-cat:
     dependencies:
       '@inpageedit/core':

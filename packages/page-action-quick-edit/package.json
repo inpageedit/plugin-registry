@@ -1,0 +1,40 @@
+{
+  "name": "ipe-plugin-page-action-quick-edit",
+  "description": "Add quick edit and an optional lead-section shortcut next to the native edit action.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "$ipe": {
+    "name": "Page Action Quick Edit",
+    "categories": [
+      "editor"
+    ],
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": []
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  },
+  "license": "MIT"
+}

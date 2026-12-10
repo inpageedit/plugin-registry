@@ -4,6 +4,7 @@
     { "path": "./tsconfig.node.json" },
     { "path": "./tsconfig.app.json" },
     { "path": "./packages/in-cat-edit" },
+    { "path": "./packages/page-action-quick-edit" },
     { "path": "./packages/quick-cat" },
     { "path": "./packages/quick-delete" }
   ]
