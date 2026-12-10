@@ -7,6 +7,7 @@
   "module": "./dist/index.mjs",
   "files": ["dist", "LICENSE", "README.md"],
   "license": "BSD-3-Clause",
+  "author": "星海",
   "exports": {
     ".": { "import": "./dist/index.mjs" }
   },
