@@ -1,14 +1,21 @@
 import './style.scss'
 import { makeLottery } from './lottery.js'
-import { pickLocale } from './locale.js'
+import en from './locales/en.json'
+import ja from './locales/ja.json'
+import zhHans from './locales/zh-hans.json'
+import zhHant from './locales/zh-hant.json'
+
+import type { Translate } from './messages.js'
 
 import type { InPageEdit } from '@inpageedit/core'
 
 export default {
   name: 'retro-ads',
-  inject: ['toolbox'],
+  inject: ['toolbox', 'i18n'],
   apply(ctx: InPageEdit) {
-    const local = pickLocale(document.documentElement.lang)
+    const ready = ctx.i18n.define('retroAds', { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
+    const t: Translate = (key) => ctx.$(`retroAds.${key}`)
+    let refreshLabels: (() => void) | undefined
     let dialog: HTMLDialogElement | undefined
     let loading = false
     let lottery: HTMLElement | undefined
@@ -24,7 +31,7 @@ export default {
       if (!dialog) {
         loading = true
         try {
-          const { makeAdWall } = await import('./ads.js')
+          const [{ makeAdWall }] = await Promise.all([import('./ads.js'), ready])
           if (lifetime.signal.aborted) return
           dialog = document.createElement('dialog')
           dialog.className = 'ipe-retro-ads'
@@ -33,15 +40,25 @@ export default {
           const header = document.createElement('header')
           const title = document.createElement('strong')
           title.id = 'ipe-retro-ads-title'
-          title.textContent = local('神人广告 · 全是假的', '神人廣告 · 全是假的', 'Retro Ads · All fake', 'レトロ広告・すべて架空')
           const close = document.createElement('button')
           close.type = 'button'
           close.autofocus = true
-          close.textContent = local('✕ 关闭全部广告', '✕ 關閉全部廣告', '✕ Close all ads', '✕ 広告をすべて閉じる')
           close.addEventListener('click', () => dialog?.close())
           header.append(title, close)
-          lottery = makeLottery(local, lifetime.signal)
-          dialog.append(header, makeAdWall(local, location.hostname), lottery)
+          const wheel = makeLottery(t, lifetime.signal)
+          lottery = wheel.card
+          let wall = makeAdWall(t, location.hostname)
+          dialog.append(header, wall, lottery)
+          refreshLabels = () => {
+            title.textContent = t('dialog.title')
+            close.textContent = t('dialog.close')
+            const next = makeAdWall(t, location.hostname)
+            wall.replaceWith(next)
+            wall = next
+            wheel.renderLabels()
+          }
+          title.textContent = t('dialog.title')
+          close.textContent = t('dialog.close')
           document.body.append(dialog)
         } finally {
           loading = false
@@ -52,14 +69,18 @@ export default {
       dialog.showModal()
     }
 
+    ctx.on('i18n/changed', () => refreshLabels?.())
     ctx.on('toolbox/toggle', ({ opened }) => {
       if (opened) void open(true)
     })
-    ctx.toolbox.addButton({
-      id: 'retro-ads-open',
-      icon: '📺',
-      tooltip: local('神人广告', '神人廣告', 'Retro Ads', 'レトロ広告'),
-      onClick: () => open(),
+    void ready.then(() => {
+      if (lifetime.signal.aborted) return
+      ctx.toolbox.addButton({
+        id: 'retro-ads-open',
+        icon: '📺',
+        tooltip: () => t('toolbox.tooltip'),
+        onClick: () => open(),
+      })
     })
   },
 }
