@@ -16,8 +16,8 @@ importers:
         version: 8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(tsx@4.23.0)(yaml@2.9.0)
     devDependencies:
       '@inpageedit/core':
-        specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        specifier: ^1.0.0-rc.1
+        version: 1.0.0-rc.1
       '@types/node':
         specifier: ^24.13.2
         version: 24.13.2
@@ -47,31 +47,31 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
 
   packages/april-fool-2021:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
 
   packages/april-fool-2023:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
 
   packages/april-fool-2024:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
 
   packages/april-fool-2026:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
       minimist:
         specifier: ^1.2.8
         version: 1.2.8
@@ -84,19 +84,19 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
 
   packages/edit-any-page:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
 
   packages/in-cat-edit:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
@@ -105,7 +105,7 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
@@ -114,7 +114,7 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
@@ -123,7 +123,7 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.0.0-alpha.0
+        version: 1.0.0-rc.1
 
 packages:
 
@@ -465,17 +465,17 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@inpageedit/core@1.0.0-alpha.0':
-    resolution: {integrity: sha512-aXxFySAkAtfusscaIoQyWWd4G3GkBa+dpFtPciAsfwlHaTAuRHo+zKR8Tqswpcos9mbHRsu3lBWmufCYfIdAzA==}
+  '@inpageedit/core@1.0.0-rc.1':
+    resolution: {integrity: sha512-qrLu9EGLc/bxOT6r/uLtX/W5IWOaXdJf1COgg/Z4eRpf2itmgmVx2xnAUsZk9HqrdUkWrmRC8m+ksoTn8Fsr8Q==}
 
-  '@inpageedit/engine@1.0.0-alpha.0':
-    resolution: {integrity: sha512-rlEW5vP/Z5UmaYrnkplsQlebwAPHTBmaQkZhgCsKZi9D+x40h3RIFT1QjtSNBvC5+Lu9svE+bew8G1Tdb7TjUw==}
+  '@inpageedit/engine@1.0.0-rc.1':
+    resolution: {integrity: sha512-5isOA2n260dkZe70SPbb9yy9iEuO+DftuqrTRpx61VIMGlcA4yfrfZ1NhlnukFYIZj81yz6LZX0P/LXBF7N7gg==}
 
   '@inpageedit/logger@0.2.0':
     resolution: {integrity: sha512-3eGnDt97nXDvMrrE3LnyWEwawvnWpHGR0F22yLF+bl4lTzFeTlDl0FjjoGkXsnvFONAgFaXQU708xNm9rCkqZg==}
 
-  '@inpageedit/modal@2.0.0-alpha.0':
-    resolution: {integrity: sha512-AsGg6QL0zXVICcyUf7HWICuiHfQ4YXPTQ4+5Ic56GYDEURixHk8byxFtqubR2pzMiiZdL86qAzDhJkrwzIoTdg==}
+  '@inpageedit/modal@2.0.0-rc.1':
+    resolution: {integrity: sha512-d4xcTz7G5smprTsUAqBcWMYrjx+W9GWt5hyHXh7Md4znl+FEhnRXaWua/YsX5n8LoUCFjyKN8lQNVXaA3s119w==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2055,15 +2055,15 @@ snapshots:
   '@esbuild/win32-x64@0.28.1':
     optional: true
 
-  '@inpageedit/core@1.0.0-alpha.0':
+  '@inpageedit/core@1.0.0-rc.1':
     dependencies:
-      '@inpageedit/engine': 1.0.0-alpha.0
-      '@inpageedit/modal': 2.0.0-alpha.0
+      '@inpageedit/engine': 1.0.0-rc.1
+      '@inpageedit/modal': 2.0.0-rc.1
       '@solidjs/web': 2.0.5(solid-js@2.0.5)
       cosmokit: 1.8.1
       solid-js: 2.0.5
 
-  '@inpageedit/engine@1.0.0-alpha.0':
+  '@inpageedit/engine@1.0.0-rc.1':
     dependencies:
       '@cordisjs/core': 3.18.1
       '@inpageedit/logger': 0.2.0
@@ -2072,7 +2072,7 @@ snapshots:
 
   '@inpageedit/logger@0.2.0': {}
 
-  '@inpageedit/modal@2.0.0-alpha.0': {}
+  '@inpageedit/modal@2.0.0-rc.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

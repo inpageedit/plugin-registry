@@ -139,6 +139,9 @@ pnpm run clean
 
 插件的入口 `export default` 一个 Cordis 插件（函数、`{ name, inject, apply }` 对象或类）。从 `@inpageedit/core` 只做 `import type`：插件构建时会打包所有导入的模块，值导入会把整个 core 打进插件。界面文字放在插件自己的 `src/locales/*.json` 中，用 `ctx.i18n.define()` 注册。
 
+> [!TIP]
+> 用 AI 助手写插件时，让它先读 `@inpageedit/core` 随包发布的 skills：入门 `node_modules/@inpageedit/core/skills/inpageedit/SKILL.md`，速查 `node_modules/@inpageedit/core/skills/inpageedit-cheatsheet/SKILL.md`。IPE 1.0 的插件 API 与 0.19 和网上的大多数示例不同，不读的话 AI 很容易写出 0.19 的代码。本仓库的 `AGENTS.md` 已经写明了这一点。
+
 #### 路径别名
 
 在插件开发中，尽量**不要使用路径别名**，否则全局开发服务器可能会无法正确解析插件路径。
