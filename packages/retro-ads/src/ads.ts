@@ -136,7 +136,7 @@ function picture(ad: Ad) {
   }
 }
 
-export function makeAdWall(t: Translate, hostname: string) {
+export function makeAdWall(t: Translate, banner: 'moegirl' | 'rent') {
   const ads: Ad[] = [
     {
       layout: 'banner', paper: '#0a0431', ink: '#65fff3',
@@ -182,15 +182,14 @@ export function makeAdWall(t: Translate, hostname: string) {
       cancel: t('ads.system.cancel'),
     },
   ]
-  const host = hostname.toLowerCase().replace(/\.$/, '')
-  if (host === 'moegirl.org.cn' || host.endsWith('.moegirl.org.cn')) {
-    ads.splice(2, 0, {
-      layout: 'ticker', paper: '#733558', ink: '#ffd5f7',
-      eyebrow: t('ads.moegirl.brow'),
-      headline: t('ads.moegirl.title'),
-      lines: [t('ads.moegirl.note')],
-      button: '',
-    })
-  }
+  ads.splice(2, 0, {
+    layout: 'ticker',
+    paper: banner === 'moegirl' ? '#733558' : '#461566',
+    ink: banner === 'moegirl' ? '#ffd5f7' : '#ffe760',
+    eyebrow: t(`ads.${banner}.brow`),
+    headline: t(`ads.${banner}.title`),
+    lines: [t(`ads.${banner}.note`)],
+    button: '',
+  })
   return buildWall(ads.map(picture))
 }

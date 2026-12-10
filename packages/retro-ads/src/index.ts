@@ -15,6 +15,10 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define('retroAds', { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const t: Translate = (key) => ctx.$(`retroAds.${key}`)
+    const host = location.hostname.toLowerCase().replace(/\.$/, '')
+    const moegirl = host === 'moegirl.org.cn' || host.endsWith('.moegirl.org.cn')
+    // Pick once so reopening the dialog or switching locales doesn't re-roll the banner.
+    const banner = moegirl && Math.random() < 0.5 ? 'moegirl' : 'rent'
     let refreshLabels: (() => void) | undefined
     let dialog: HTMLDialogElement | undefined
     let loading = false
@@ -47,12 +51,12 @@ export default {
           header.append(title, close)
           const wheel = makeLottery(t, lifetime.signal)
           lottery = wheel.card
-          let wall = makeAdWall(t, location.hostname)
+          let wall = makeAdWall(t, banner)
           dialog.append(header, wall, lottery)
           refreshLabels = () => {
             title.textContent = t('dialog.title')
             close.textContent = t('dialog.close')
-            const next = makeAdWall(t, location.hostname)
+            const next = makeAdWall(t, banner)
             wall.replaceWith(next)
             wall = next
             wheel.renderLabels()
