@@ -81,6 +81,8 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+# Frozen InPageEdit 0.19 plugin builds: served as is, never rebuilt
+!public/legacy-v1/**/dist/
 .output
 
 # Gatsby files
