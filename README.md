@@ -33,6 +33,13 @@ InPageEdit 官方插件注册表
 
 每个插件在注册表中只有当前版本：IPE 的版本不满足插件的 `peerDependencies` 时，插件市场停用它，不回退到旧版本。
 
+### Fork 本仓库
+
+`pnpm build` 默认从本仓库上游拉取 `legacy-v1` 分支，fork 出来自建注册表时，站点会带上官方的 0.19 文件。按需修改 `scripts/build.ts`：
+
+- 不需要 0.19 文件：删掉 `main()` 里的 `extractLegacyFiles()` 调用。
+- 有自己的 0.19 文件：把 `LEGACY_REPO`、`LEGACY_BRANCH` 改成你的仓库和分支。
+
 ## 🗂️ 项目结构
 
 ```
