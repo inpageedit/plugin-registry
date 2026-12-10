@@ -9,3 +9,5 @@ the ads do not open websites, play sound, or collect metrics.
 
 Artwork and the fragment-based prize mechanic adapted from [Nagi-ovo/dsh-ads](https://github.com/Nagi-ovo/dsh-ads/tree/b201f76e3b4e6648f853079f97371ef77a52f9dd)
 under BSD-3-Clause. See [LICENSE](./LICENSE). The original DSH runtime is not used.
+
+Plugin author: 星海 ([Hoshi4mi](https://github.com/Hoshi4mi)).
