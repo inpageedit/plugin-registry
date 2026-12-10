@@ -71,8 +71,9 @@ async function getDefaultSortHelp(qc: QuickCatContext): Promise<string> {
     logger.warn('getDefaultSortHelp api failed:', e)
   }
 
+  // Last resort before the built-in string; `mw` is not guaranteed to exist
   try {
-    if (mw.msg) {
+    if (typeof mw !== 'undefined' && mw.msg) {
       const msg = mw.msg(key)
       // mw.msg returns the key itself when the message is missing
       if (msg && msg !== key && !/^[⧼([<]/.test(msg)) {
@@ -508,7 +509,8 @@ async function saveCategories(
       ...(state.forceSave || state.page.lastrevid <= 0 ? {} : { baserevid: state.page.lastrevid }),
     })
     qc.ctx.emit('analytics/event', { feature: 'quick-cat', subtype: 'save', page: state.title })
-    if (!m.isDestroyed) m.close()
+    // A loading modal refuses to close
+    if (!m.isDestroyed) m.setLoadingState(false).close()
     if (state.reloadAfterSave) {
       modal.notify('success', {
         title: t('saved'),
@@ -661,23 +663,30 @@ export default {
       ctx.currentPage.isEditable &&
       ctx.currentPage.action === 'view'
 
-    ctx.toolbox.addButton({
-      id: PLUGIN_NAME,
-      group: 'group2',
-      index: 0,
-      icon: createTagIcon(),
-      tooltip: () => (canEdit() ? qc.t('tooltip') : qc.t('notEditable')),
-      // Disabled: greyed out by the toolbox instead of hidden
-      disabled: () => !canEdit(),
-      onClick: (e: MouseEvent) => {
-        e.preventDefault()
-        if (!canEdit()) return
-        void openDialog(qc, {
-          defaultSummary: prefs.get('defaultSummary'),
-          defaultMinor: prefs.get('defaultMinor'),
-          outSideClose: prefs.get('outSideClose'),
-        })
-      },
-    })
+    // Re-register on navigation: the toolbox only re-renders on i18n changes
+    let removeButton: (() => void) | null = null
+    const registerButton = () => {
+      removeButton?.()
+      removeButton = ctx.toolbox.addButton({
+        id: PLUGIN_NAME,
+        group: 'group2',
+        index: 0,
+        icon: createTagIcon(),
+        tooltip: () => (canEdit() ? qc.t('tooltip') : qc.t('notEditable')),
+        // Disabled: greyed out by the toolbox instead of hidden
+        disabled: () => !canEdit(),
+        onClick: (e: MouseEvent) => {
+          e.preventDefault()
+          if (!canEdit()) return
+          void openDialog(qc, {
+            defaultSummary: prefs.get('defaultSummary'),
+            defaultMinor: prefs.get('defaultMinor'),
+            outSideClose: prefs.get('outSideClose'),
+          })
+        },
+      })
+    }
+    registerButton()
+    ctx.on('current-page/changed', registerButton)
   },
 }
