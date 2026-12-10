@@ -1,5 +1,4 @@
 packages:
-  - i18n
   - 'packages/*'
   - 'plugins/*'
 allowBuilds:
