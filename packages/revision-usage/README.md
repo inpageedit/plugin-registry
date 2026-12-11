@@ -1,7 +1,7 @@
 # Revision Usage
 
-Adds an optional **Revision usage** tab to Quick Edit when editing an old revision. Opening the tab makes one MediaWiki parse request for both the template and file lists. It does not change the built-in usage tabs or query the current revision.
+When editing an old revision in Quick Edit, uses the built-in **Templates** and **Images** tabs to show what that revision uses. The two tabs share an on-demand parse request while that revision is open. Images retain the built-in paged gallery, with current file thumbnails and metadata. Current revisions and backlinks are unchanged.
 
-The result parses the saved source using the templates available now, not historical versions of those templates. File names link to the file pages without fetching extra thumbnail metadata.
+The result parses the saved source using templates available now, not historical versions of those templates. The plugin needs the Core `quick-usage/load` hook from [inpageedit-next #167](https://github.com/inpageedit/inpageedit-next/pull/167); without it, the built-in tabs keep their default behavior.
 
-在快速编辑旧修订时提供独立的「旧修订用量」选项卡。点开后才查询模板和文件；不改变内置选项卡。结果使用当前可用的模板解析旧修订，并非当时的完整快照。
+编辑旧修订时，在原生「模板」和「图片」选项卡显示该修订的用量。点开后才查询，两栏共用一次解析；图片继续用原生分页图库。解析使用当前可用的模板，并非历史快照。

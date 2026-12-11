@@ -2,91 +2,85 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import plugin from '../dist/index.mjs'
 
-class Element extends EventTarget {
-  ownerDocument = { createElement: (tag) => new Element(tag) }
-  children = []
-  constructor(tag) {
-    super()
-    this.tagName = tag
-  }
-  append(...nodes) { this.children.push(...nodes) }
-  replaceChildren(...nodes) { this.children = nodes }
-  setAttribute() {}
-  find(tag) { return this.children.flatMap((child) => [ ...(child.tagName === tag ? [child] : []), ...child.find(tag) ]) }
-}
-
-function setup(get, revision = { id: 10, isOld: true }) {
+function setup(api, revision = { id: 10, isOld: true }) {
   const events = new Map()
-  const tabs = new Map()
   let destroy
-  let cleanup
   const ctx = {
-    api: { get },
-    wiki: { getUrl: (title) => 'https://wiki.example/wiki/' + encodeURIComponent(title) },
-    i18n: { define: () => Promise.resolve() },
-    $: (key, params) => params ? `${key}:${params.id}` : key,
-    on(event, listener) {
-      const listeners = events.get(event) ?? new Set()
-      events.set(event, listeners)
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    api,
+    on: (event, listener) => events.set(event, listener),
     effect: (effect) => effect(),
   }
   const view = {
     session: { page: { isNew: false }, revision },
     modal: { Event: { Destroy: 'destroy' }, on: (_event, callback) => { destroy = callback } },
-    addTab(tab) {
-      tabs.set(tab.name, tab)
-      return () => { cleanup?.(); tabs.delete(tab.name) }
-    },
   }
-  const emit = (event) => events.get(event)?.forEach((listener) => listener(view))
   plugin.apply(ctx)
-  emit('quick-edit-ui/opened')
-  return { view, tabs, emit, destroy, show() {
-    const container = new Element('panel')
-    cleanup = tabs.get('revision-usage').render(container)
-    return container
-  } }
+  events.get('quick-edit-ui/opened')(view)
+  function load(kind, target = { revision: 10 }, cursor, limit = 50) {
+    const payload = { kind, target, cursor, limit, load: async () => 'native' }
+    events.get('quick-usage/load')(payload)
+    return payload.load()
+  }
+  return { view, destroy, load, conflict: () => events.get('quick-edit-ui/conflict')(view) }
 }
 
-const flush = () => new Promise(setImmediate)
-const usage = {
-  data: { parse: { templates: [{ title: 'Template:A' }], images: ['Example.png', 'Example.png'] } },
-}
+const templates = [{ ns: 10, title: 'Template:Old' }]
+const usage = { data: { parse: { templates, images: ['B.png', 'A.png', 'A.png'] } } }
 
-test('uses one lazy parse for both lists; never parses the current revision', async () => {
+test('native tabs lazily share one parse; only a matching old edit is overridden', async () => {
   const calls = []
-  const api = async (params) => { calls.push(params); return usage }
-  assert.equal(setup(api, { id: 10, isOld: false }).tabs.size, 0)
-  const old = setup(api)
-  assert.equal(old.tabs.size, 1)
+  const metadata = []
+  const session = setup({
+    get: async (params) => { calls.push(params); return usage },
+    post: async (params) => {
+      metadata.push(params)
+      const title = params.titles === 'File:A.png' ? '檔案:A.png' : '檔案:B.png'
+      return { data: { query: { pages: [{ title, imageinfo: [{ thumburl: 'https://wiki.invalid/thumb' }] }] } } }
+    },
+  })
   assert.equal(calls.length, 0)
-  const panel = old.show()
-  await flush()
+  assert.equal(await session.load('backlinks'), 'native')
+  assert.equal(await session.load('templates', {}), 'native')
+  assert.equal(await session.load('images', { revision: 20 }), 'native')
+  const [entries, first] = await Promise.all([session.load('templates'), session.load('files', undefined, undefined, 1)])
+  assert.deepEqual(entries, templates)
   assert.deepEqual(calls, [{ action: 'parse', oldid: 10, prop: 'templates|images', formatversion: 2 }])
-  assert.deepEqual(panel.find('a').map((link) => link.textContent), ['Template:A', 'File:Example.png'])
-  old.emit('i18n/changed')
+  assert.equal(metadata[0].titles, 'File:A.png')
+  assert.equal(first.files[0].title, '檔案:A.png')
+  assert.equal(first.files[0].thumbUrl, 'https://wiki.invalid/thumb')
+  const last = await session.load('files', undefined, first.cursor, 1)
+  assert.equal(metadata[1].titles, 'File:B.png')
+  assert.equal(last.cursor, undefined)
   assert.equal(calls.length, 1)
-  old.destroy()
+  session.destroy()
+  assert.equal(await session.load('templates'), 'native')
 })
 
-test('allows retry after a failed parse and aborts an obsolete panel on conflict', async () => {
+test('clear a failed parse and discard the cache when a conflict refreshes to latest', async () => {
   const calls = []
-  const old = setup(async (_params, { signal }) => {
-    calls.push(signal)
-    if (calls.length === 1) throw new Error('temporary')
-    return usage
+  const session = setup({
+    get: async (_params, { signal }) => {
+      calls.push(signal)
+      if (calls.length === 1) throw new Error('temporary')
+      return usage
+    },
   })
-  const panel = old.show()
-  await flush()
-  panel.find('button')[0].dispatchEvent(new Event('click'))
-  await flush()
+  await assert.rejects(session.load('templates'), /temporary/)
+  assert.deepEqual(await session.load('images'), [
+    { ns: 6, title: 'File:A.png' }, { ns: 6, title: 'File:B.png' },
+  ])
+  session.view.session.revision = { id: 11, isOld: false }
+  session.conflict()
   assert.equal(calls.length, 2)
-  assert.equal(panel.find('a').length, 2)
-  old.view.session.revision = { id: 11, isOld: false }
-  old.emit('quick-edit-ui/conflict')
-  assert.equal(old.tabs.size, 0)
   assert.equal(calls[1].aborted, true)
+  assert.equal(await session.load('templates'), 'native')
+})
+
+test('a parse that resolves after the last old edit closes cannot publish stale data', async () => {
+  let resolve
+  const session = setup({ get: () => new Promise((done) => { resolve = done }) })
+  const request = session.load('templates')
+  session.destroy()
+  resolve(usage)
+  await assert.rejects(request, { name: 'AbortError' })
 })
