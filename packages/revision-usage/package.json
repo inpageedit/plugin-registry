@@ -1,0 +1,26 @@
+{
+  "name": "ipe-plugin-revision-usage",
+  "description": "Show templates and files used by an old revision in Quick Edit.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": ["dist"],
+  "exports": {
+    ".": { "import": "./dist/index.mjs" }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build",
+    "test": "pnpm run build && node --test"
+  },
+  "$ipe": {
+    "name": "Revision Usage",
+    "categories": ["editor"],
+    "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
+    "dev_loader": { "entry": "src/index.ts" }
+  },
+  "peerDependencies": { "@inpageedit/core": "^1.0.0-rc.1" },
+  "author": { "name": "Hoshi4mi", "url": "https://github.com/lovelyCARDINAL" },
+  "license": "MIT"
+}

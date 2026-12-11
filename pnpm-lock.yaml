@@ -131,6 +131,12 @@ importers:
         specifier: ^1.0.0-rc.1
         version: 1.0.0-rc.1
 
+  packages/revision-usage:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.0-rc.1
+        version: 1.0.0-rc.1
+
   packages/wiki-editor:
     dependencies:
       '@inpageedit/core':

@@ -1,0 +1,10 @@
+{
+  "tab": "Revision usage",
+  "revision": "Revision {id}, parsed using the templates available now.",
+  "templates": "Templates",
+  "images": "Files",
+  "empty": "None.",
+  "loading": "Loading revision usage…",
+  "failed": "Could not load usage for this revision.",
+  "retry": "Retry"
+}
