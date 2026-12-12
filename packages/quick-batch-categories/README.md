@@ -1,0 +1,9 @@
+# Quick Batch Categories / 快速批量分类
+
+Open the IPE toolbox on a category page to select its direct members. Review and explicitly confirm up to 20 edits to add another category, replace the current category, or remove it. The plugin does not require or modify Quick Cat.
+
+Moves and removals only rewrite a single standalone category link. Replacement preserves its sort key. The wiki must confirm the exact category membership change before an edit is offered; indirect categories, redirects, template pages and inaccessible pages are skipped. Saves use the reviewed revision and stop on the first unconfirmed result.
+
+在分类页打开 IPE 工具盒，选择最多 20 个直接成员。支持新增分类、更换当前分类或从选中页移除当前分类。先预检并确认，再逐页保存。不要求安装 Quick Cat，也不修改它。
+
+更换或移除只改一条独立成行的分类链接，更换保留排序键。预检请本站解析修改前后的分类；模板转嵌而来的分类不会被强行改写。跳过模板页、重定向及不可编辑页。保存遇冲突或结果不明即停，不会自动重发。
