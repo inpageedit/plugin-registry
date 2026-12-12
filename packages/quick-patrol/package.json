@@ -13,6 +13,7 @@
   "$ipe": {
     "name": "Quick Patrol",
     "categories": ["administration", "editor"],
+    "i18n": { "zh-hans": { "name": "快速巡查" }, "zh-hant": { "name": "快速巡查" } },
     "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
     "dev_loader": { "entry": "src/index.ts" }
   },
