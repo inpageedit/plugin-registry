@@ -1,0 +1,6 @@
+.ipe-batch-edit-field { display: block; margin-block: .5em; }
+.ipe-batch-edit-field :is(input, textarea) { display: block; width: 100%; box-sizing: border-box; }
+.ipe-batch-edit-results { max-height: 52vh; overflow: auto; overflow-wrap: anywhere; }
+.ipe-batch-edit-results pre { white-space: pre-wrap; max-height: 42vh; overflow: auto; padding: .4em; }
+.ipe-batch-edit-results details { margin-block-end: .5em; }
+.ipe-batch-edit-button { margin-inline-end: .45em; }
