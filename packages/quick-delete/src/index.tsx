@@ -1,5 +1,9 @@
 import type { CustomIPEModal, InPageEdit, IWikiPage } from '@inpageedit/core'
 import { useText } from 'jsx-dom'
+import en from './locales/en.json'
+import ja from './locales/ja.json'
+import zhHans from './locales/zh-hans.json'
+import zhHant from './locales/zh-hant.json'
 
 declare module '@inpageedit/core' {
   interface InPageEdit {
@@ -65,14 +69,15 @@ export class PluginQuickDelete {
 
   constructor(public ctx: InPageEdit) {
     ctx.set('quickDelete', this)
+    void ctx.i18n.define('quickDelete', { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
     // 0.19 stored it as `quickDelete.reason`: the namespace and key are kept for the migration
     this.prefs = ctx.preferences.define('quickDelete', {
       schema: createPreferences(ctx.Schema),
       form: {
         category: 'editor',
-        title: 'Quick delete options',
+        title: '.preferencesTitle',
         fields: [
-          { key: 'reason', type: 'text', label: 'Default delete reason for quick delete' },
+          { key: 'reason', type: 'text', label: '.defaultReason' },
         ],
       },
     })
@@ -99,7 +104,7 @@ export class PluginQuickDelete {
     })
 
     const modal = this.ctx.modal.show({
-      title: 'Batch Delete',
+      title: this.ctx.$('.title'),
       sizeClass: 'dialog',
     })
 
@@ -108,7 +113,7 @@ export class PluginQuickDelete {
         name="titles"
         id="titles"
         rows={10}
-        placeholder="Enter the titles of the pages you want to delete, one per line."
+        placeholder={this.ctx.$('.titlesHint')}
       >
         {payload.titles!.join('\n')}
         {'\n'}
@@ -121,24 +126,24 @@ export class PluginQuickDelete {
       >
         <div className="ipe-input-box">
           <label htmlFor="titles">
-            Enter the titles of the pages you want to delete, one per line.
+            {this.ctx.$('.titlesHint')}
           </label>
           {textarea}
         </div>
         <div className="ipe-input-box">
-          <label htmlFor="reason">Reason</label>
+          <label htmlFor="reason">{this.ctx.$('std.reason')}</label>
           <input
             type="text"
             name="reason"
             id="reason"
             value={payload.deleteReason}
-            placeholder="Enter the reason for deletion."
+            placeholder={this.ctx.$('.reasonHint')}
           />
         </div>
         <div className="ipe-input-box">
           <label className="ipe-checkbox">
             <input type="checkbox" id="deletetalk" name="deletetalk" />
-            <span>Delete talk pages, if exists</span>
+            <span>{this.ctx.$('.deleteTalk')}</span>
           </label>
         </div>
       </form>
@@ -148,13 +153,13 @@ export class PluginQuickDelete {
 
     modal.setButtons([
       {
-        label: 'Cancel',
+        label: this.ctx.$('std.cancel'),
         method: () => {
           modal.close()
         },
       },
       {
-        label: 'Delete',
+        label: this.ctx.$('.delete'),
         className: 'ipe-is-danger',
         method: async () => {
           const formData = new FormData(form)
@@ -185,14 +190,14 @@ export class PluginQuickDelete {
           let abortRequested = false
 
           const overlay = this.ctx.modal.show({
-            title: 'Deleting...',
+            title: this.ctx.$('.deleting'),
             closeIcon: false,
             outSideClose: false,
             sizeClass: 'dialog',
             buttons: [
               {
                 id: 'abort-delete-button',
-                label: 'Cancel',
+                label: this.ctx.$('std.cancel'),
                 className: 'ipe-is-danger ipe-is-text',
                 method: () => {
                   abortRequested = true
@@ -207,7 +212,7 @@ export class PluginQuickDelete {
           const [failedText, setFailedText] = useText('0')
           const [pendingText, setPendingText] = useText(total.toString())
           const [hintText, setHintText] = useText(
-            'Cancel will stop subsequent deletions (effective after the current request finishes).'
+            this.ctx.$('.cancelHint')
           )
 
           const logsUl = (
@@ -243,11 +248,11 @@ export class PluginQuickDelete {
             >
               <div>
                 <div>
-                  Progress <strong>{progressText}</strong> /{' '}
-                  <strong>{total}</strong> (remaining <strong>{pendingText}</strong>)
+                  {this.ctx.$('.progress')} <strong>{progressText}</strong> /{' '}
+                  <strong>{total}</strong> ({this.ctx.$('.remaining')} <strong>{pendingText}</strong>)
                 </div>
                 <div style="margin-top: 0.25rem;">
-                  Current: <code>{currentTitleText}</code>
+                  {this.ctx.$('.current')}: <code>{currentTitleText}</code>
                 </div>
                 <div style="margin-top: 0.25rem; color: var(--ipe-color-muted);">
                   {hintText}
@@ -255,13 +260,13 @@ export class PluginQuickDelete {
               </div>
               <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
                 <div>
-                   Success:{' '}
+                   {this.ctx.$('std.success')}:{' '}
                   <strong style="color: var(--ipe-color-success);">
                     {successText}
                   </strong>
                 </div>
                 <div>
-                   Failed:{' '}
+                   {this.ctx.$('std.failed')}:{' '}
                   <strong style="color: var(--ipe-color-danger);">
                     {failedText}
                   </strong>
@@ -269,7 +274,7 @@ export class PluginQuickDelete {
               </div>
               <div>
                 <div style="color: var(--ipe-color-muted);">
-                   Log (appended in time order):
+                   {this.ctx.$('.log')}:
                 </div>
                 {logsUl}
               </div>
@@ -307,7 +312,7 @@ export class PluginQuickDelete {
                 await sleepWithAbort(1000, abortController.signal)
               } catch (e) {
                 // Allow immediate cancel during the delay between requests
-                appendLog('info', 'Cancelled', 'Delay interrupted; stopping subsequent deletions.')
+                appendLog('info', this.ctx.$('.cancelled'), this.ctx.$('.delayInterrupted'))
                 break
               }
             }
@@ -323,12 +328,12 @@ export class PluginQuickDelete {
 
           modal.setLoadingState(false)
 
-          overlay.setTitle('Deletion Result')
+          overlay.setTitle(this.ctx.$('.result'))
           overlay.removeButton('abort-delete-button')
 
           if (abortRequested) {
             setHintText(
-              'Cancelled: subsequent deletions stopped (effective after the current request finishes).'
+              this.ctx.$('.stopped')
             )
           }
 
@@ -339,19 +344,19 @@ export class PluginQuickDelete {
             >
               <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
                 <div>
-                   Deleted:{' '}
+                   {this.ctx.$('.deleted')}:{' '}
                   <strong style="color: var(--ipe-color-success);">
                     {succeeded.length}
                   </strong>
                 </div>
                 <div>
-                   Failed:{' '}
+                   {this.ctx.$('std.failed')}:{' '}
                   <strong style="color: var(--ipe-color-danger);">
                     {failed.length}
                   </strong>
                 </div>
                 <div>
-                   Unprocessed:{' '}
+                   {this.ctx.$('.unprocessed')}:{' '}
                   <strong style="color: var(--ipe-color-warning);">
                     {unprocessed.length}
                   </strong>
@@ -360,13 +365,13 @@ export class PluginQuickDelete {
 
               {(failed.length || unprocessed.length) && (
                 <div style="color: var(--ipe-color-muted);">
-                   Titles for <strong>failed + unprocessed</strong> items have been refilled into the input. Click Delete to retry.
+                   {this.ctx.$('.retryPrefix')} <strong>{this.ctx.$('.retryItems')}</strong> {this.ctx.$('.retrySuffix')}
                 </div>
               )}
 
               {failed.length ? (
                 <div>
-                  <div style="color: var(--ipe-color-danger);">Failure details:</div>
+                  <div style="color: var(--ipe-color-danger);">{this.ctx.$('.failureDetails')}:</div>
                   <ul style={{ margin: '0.25rem 0 0 1.25rem' }}>
                     {failed.map(({ title, error }) => (
                       <li key={title}>
@@ -383,7 +388,7 @@ export class PluginQuickDelete {
               {unprocessed.length ? (
                 <div>
                   <div style="color: var(--ipe-color-warning);">
-                    Unprocessed (usually due to cancellation):
+                    {this.ctx.$('.unprocessedDetails')}:
                   </div>
                   <ul style={{ margin: '0.25rem 0 0 1.25rem' }}>
                     {unprocessed.map((t) => (
@@ -399,7 +404,7 @@ export class PluginQuickDelete {
 
           overlay.setButtons([
             {
-              label: 'OK',
+              label: this.ctx.$('std.ok'),
               className: 'ipe-is-primary',
               method: () => {
                 overlay.close()
@@ -465,7 +470,7 @@ export class PluginQuickDelete {
         </svg>
       ) as HTMLElement,
       disabled: !userHasRight,
-      tooltip: userHasRight ? 'Batch Delete' : 'No permission',
+      tooltip: () => this.ctx.$(userHasRight ? '.title' : '.noPermission'),
       onClick: () => {
         this.showModal({
           titles: title && pageCanDelete ? [title.getPrefixedText()] : [],
