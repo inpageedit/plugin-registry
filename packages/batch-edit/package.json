@@ -1,0 +1,49 @@
+{
+  "name": "ipe-plugin-batch-edit",
+  "description": "Review and apply literal text replacements to selected articles.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Hoshi4mi",
+    "url": "https://github.com/lovelyCARDINAL"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "$ipe": {
+    "name": "Quick Batch Edit",
+    "categories": [
+      "editor"
+    ],
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "main_export": "default",
+      "styles": [
+        "dist/style.css"
+      ]
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0"
+  }
+}
