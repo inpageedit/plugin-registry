@@ -1,5 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
-import { moveOne, parsePairs, pause, PlanError, prepare, type Row } from './move.js'
+import { moveOne, parsePairs, PlanError, prepare, runMoves, type Row } from './move.js'
 import en from './locales/en.json'
 import zhHans from './locales/zh-hans.json'
 import zhHant from './locales/zh-hant.json'
@@ -12,7 +12,10 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
-      schema: ctx.Schema.object({ interval: ctx.Schema.natural().max(60).default(3) }),
+      schema: ctx.Schema.object({
+        // -2 … -5 opt into 2 … 5 workers; non-negative values are a serial delay in seconds.
+        interval: ctx.Schema.union([ctx.Schema.natural().max(60), -2, -3, -4, -5]).default(3),
+      }),
       form: { category: 'editor', title: '.title', fields: [{ key: 'interval', type: 'number', label: '.interval' }] },
     })
     const t = (key: keyof typeof en, params: { detail?: string; count?: number } = {}) => ctx.$(`${id}.${key}`, params)
@@ -128,26 +131,23 @@ export default {
           const interval = prefs.get('interval')
           writing = busy = true
           render()
-          let count = 0
           try {
-            for (const row of rows) {
-              if (count && !await pause(interval, controller.signal)) return
-              if (!current()) return
-              status.textContent = t('moving', { detail: row.from, count })
-              try {
-                if (!await moveOne(ctx.api, row, viewer.name, summary, current)) return
-              } catch (error) {
-                if (current()) {
-                  status.textContent = error instanceof PlanError
-                    ? `${t(error.code, { detail: error.detail })} ${t('done', { count })}`
-                    : t('stopped', { detail: row.from, count })
-                }
-                return
-              }
-              count++
-              ;(mapping.children[count - 1] as HTMLElement).append(` — ${t('moved')}`)
-            }
-            if (current()) status.textContent = t('done', { count })
+            const { count, failure } = await runMoves(
+              rows, interval, controller.signal, current,
+              ({ row, index }, canSend) => {
+                status.textContent = t('moving', { detail: row.from })
+                return moveOne(ctx.api, row, viewer.name, summary, canSend)
+              },
+              (index, result) => {
+                if (current()) mapping.children[index]?.append(` — ${t(result)}`)
+              },
+            )
+            if (!current()) return
+            status.textContent = failure
+              ? failure.error instanceof PlanError
+                ? `${t(failure.error.code, { detail: failure.error.detail })} ${t('done', { count })}`
+                : t('stopped', { detail: failure.title, count })
+              : t('done', { count })
           } finally {
             plan = undefined
             writing = busy = false

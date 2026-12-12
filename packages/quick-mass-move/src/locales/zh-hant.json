@@ -1,6 +1,6 @@
 {
   "title": "快速批次移動",
-  "interval": "移動間隔（秒，0–60 的整數）",
+  "interval": "移動間隔（秒）",
   "instructions": "每行一對標題，用 Tab 或兩側帶空格的「 → 」或「 -> 」分隔，最多 {count} 對。不支援檔案和 MediaWiki 頁面。",
   "pairs": "舊標題與新標題",
   "reason": "移動理由",
@@ -17,8 +17,10 @@
   "destination": "目標頁已存在、無效或不可寫：{detail}",
   "changed": "來源頁在預檢後已變更：{detail}",
   "failed": "無法預檢此批次，未移動任何頁面。",
-  "moving": "正在移動 {detail}，已確認 {count} 項…",
+  "moving": "正在移動 {detail}…",
   "moved": "已移動",
   "done": "已確認移動 {count} 項。",
-  "stopped": "在 {detail} 停止；之前已確認移動 {count} 項。請先核對該頁再重試。"
+  "stopped": "在 {detail} 停止；共確認移動 {count} 項。請先核對結果未確認的頁面。",
+  "notMoved": "未移動",
+  "unconfirmed": "結果未確認"
 }

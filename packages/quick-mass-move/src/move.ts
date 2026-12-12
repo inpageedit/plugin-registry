@@ -118,3 +118,40 @@ export function pause(seconds: number, signal: AbortSignal): Promise<boolean> {
     signal.addEventListener('abort', cancel, { once: true })
   })
 }
+
+export async function runMoves(
+  rows: readonly Row[],
+  interval: number,
+  signal: AbortSignal,
+  current: () => boolean,
+  tryMove: (entry: { row: Row; index: number }, canSend: () => boolean) => Promise<boolean>,
+  mark: (index: number, result: 'moved' | 'notMoved' | 'unconfirmed') => void,
+) {
+  // Reject unexpected settings defensively; keep the regular workflow strictly serial.
+  const workers = Number.isInteger(interval) && interval >= -5 && interval <= -2 ? -interval : 1
+  let next = 0
+  let count = 0
+  let failure: { title: string; error: unknown } | undefined
+  const canSend = () => !failure && !signal.aborted && current()
+  async function work() {
+    while (canSend() && next < rows.length) {
+      const index = next++
+      const row = rows[index]!
+      if (workers === 1 && index > 0 && !await pause(Math.max(0, interval), signal)) return
+      if (!canSend()) return
+      let moved: boolean
+      try {
+        moved = await tryMove({ row, index }, canSend)
+      } catch (error) {
+        failure ??= { title: row.from, error }
+        mark(index, error instanceof PlanError ? 'notMoved' : 'unconfirmed')
+        return
+      }
+      if (!moved) return
+      count++
+      mark(index, 'moved')
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(workers, rows.length) }, () => work()))
+  return { count, failure }
+}

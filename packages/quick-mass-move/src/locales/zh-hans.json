@@ -1,6 +1,6 @@
 {
   "title": "快速批量移动",
-  "interval": "移动间隔（秒，0–60 的整数）",
+  "interval": "移动间隔（秒）",
   "instructions": "每行一对标题，用 Tab 或两侧带空格的「 → 」或「 -> 」分隔，最多 {count} 对。不支持文件和 MediaWiki 页面。",
   "pairs": "旧标题与新标题",
   "reason": "移动理由",
@@ -17,8 +17,10 @@
   "destination": "目标页已存在、无效或不可写：{detail}",
   "changed": "来源页在预检后已变更：{detail}",
   "failed": "无法预检此批次，未移动任何页面。",
-  "moving": "正在移动 {detail}，已确认 {count} 项…",
+  "moving": "正在移动 {detail}…",
   "moved": "已移动",
   "done": "已确认移动 {count} 项。",
-  "stopped": "在 {detail} 停止；之前已确认移动 {count} 项。请先核对该页再重试。"
+  "stopped": "在 {detail} 停止；共确认移动 {count} 项。请先核对结果未确认的页面。",
+  "notMoved": "未移动",
+  "unconfirmed": "结果未确认"
 }

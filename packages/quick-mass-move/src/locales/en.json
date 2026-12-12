@@ -1,6 +1,6 @@
 {
   "title": "Quick Batch Move",
-  "interval": "Interval between moves (whole seconds, 0–60)",
+  "interval": "Interval between moves (whole seconds)",
   "instructions": "Enter up to {count} pairs, one per line, separated by a tab or a spaced arrow ( → or -> ). Files and MediaWiki pages are not supported.",
   "pairs": "Old and new title pairs",
   "reason": "Move reason",
@@ -17,8 +17,10 @@
   "destination": "Destination exists, is invalid or is not writable: {detail}",
   "changed": "Source changed since preview: {detail}",
   "failed": "Could not verify this batch. Nothing was moved.",
-  "moving": "Moving {detail}; {count} confirmed…",
+  "moving": "Moving {detail}…",
   "moved": "Moved",
   "done": "Confirmed {count} moves.",
-  "stopped": "Stopped at {detail}; {count} earlier moves confirmed. Check the page before trying again."
+  "stopped": "Stopped at {detail}; {count} moves confirmed. Check unconfirmed pages before trying again.",
+  "notMoved": "Not moved",
+  "unconfirmed": "Outcome unconfirmed"
 }
