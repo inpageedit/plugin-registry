@@ -53,7 +53,6 @@ export default {
       const EDGE = 8
       function place() {
         const rect = button.getBoundingClientRect()
-        popover.style.right = `${Math.max(EDGE, innerWidth - rect.right)}px`
         const below = innerHeight - rect.bottom - GAP - EDGE
         const above = rect.top - GAP - EDGE
         popover.style.maxBlockSize = ''
@@ -63,6 +62,15 @@ export default {
         if (height > room) popover.style.maxBlockSize = `${room}px`
         const top = up ? rect.top - GAP - Math.min(height, room) : rect.bottom + GAP
         popover.style.top = `${Math.min(Math.max(EDGE, top), Math.max(EDGE, innerHeight - EDGE - Math.min(height, room)))}px`
+        // Align the panel's end with the button, but keep it inside both viewport edges (RTL, left anchors).
+        const width = popover.offsetWidth
+        const left = Math.min(rect.right - width, innerWidth - EDGE - width)
+        popover.style.left = `${Math.max(EDGE, left)}px`
+      }
+      // Scrolling inside the notice must not re-measure it; outside scrolls may move the anchor.
+      function onScroll(event: Event) {
+        if (event.target instanceof Node && popover.contains(event.target)) return
+        place()
       }
       // IPE's modal closes on Escape too; the first Escape belongs to the open notice only.
       function onKeydown(event: KeyboardEvent) {
@@ -76,14 +84,14 @@ export default {
       function unlisten() {
         stopTimer()
         removeEventListener('resize', place)
-        removeEventListener('scroll', place, true)
+        removeEventListener('scroll', onScroll, true)
         removeEventListener('keydown', onKeydown, true)
       }
       popover.addEventListener('toggle', (event) => {
         if ((event as ToggleEvent).newState !== 'open') return unlisten()
         place()
         addEventListener('resize', place)
-        addEventListener('scroll', place, true)
+        addEventListener('scroll', onScroll, true)
         addEventListener('keydown', onKeydown, true)
       })
       // Reading the notice (hover, focus, scroll) keeps it open.
