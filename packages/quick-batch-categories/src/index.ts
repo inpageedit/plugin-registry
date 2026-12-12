@@ -7,7 +7,6 @@ import zhHant from './locales/zh-hant.json'
 import './style.css'
 
 const id = 'quick-batch-categories'
-const limit = 20
 const operations = ['add', 'move', 'remove'] as const
 
 export default {
@@ -30,11 +29,12 @@ export default {
     const normalize: NormalizeCategory = input => categoryTitle(input)
     let active = true
     let opened = false
+    let writing = false
     ctx.effect(() => () => { active = false })
     ctx.toolbox.addButton({
       id, icon: '📂', tooltip: () => t('title'),
       async onClick() {
-        if (!await ready || !active || opened) return
+        if (!await ready || !active || opened || writing) return
         const currentTitle = ctx.currentPage.wikiTitle
         if (currentTitle?.getNamespaceId() !== 14) return
         const source = normalize(currentTitle.getPrefixedText())
@@ -45,6 +45,7 @@ export default {
           return
         }
 
+        const selectionLimit = () => ctx.wiki.hasRight('apihighlimits') ? 500 : 50
         const wrapper = document.createElement('div')
         wrapper.className = 'ipe-quick-batch-categories'
         const mode = document.createElement('select')
@@ -55,7 +56,7 @@ export default {
         targetInput.placeholder = t('target')
         targetInput.setAttribute('aria-label', t('target'))
         const note = document.createElement('p')
-        note.textContent = t('hint', { count: limit, title: source.text })
+        note.textContent = t('hint', { count: selectionLimit(), title: source.text })
         const status = document.createElement('p')
         status.setAttribute('role', 'status')
         status.setAttribute('aria-live', 'polite')
@@ -132,6 +133,7 @@ export default {
               checkbox.type = 'checkbox'
               boxes.set(member.pageid, checkbox)
               checkbox.addEventListener('change', () => {
+                const limit = selectionLimit()
                 if (checkbox.checked && selected.size >= limit) {
                   checkbox.checked = false
                   status.textContent = t('limit', { count: limit })
@@ -166,6 +168,11 @@ export default {
 
         async function prepare() {
           if (!current() || busy || planned || !selected.size) return
+          const limit = selectionLimit()
+          if (selected.size > limit) {
+            status.textContent = t('limit', { count: limit })
+            return
+          }
           const operation = mode.value as CategoryOperation
           const target = operation === 'remove' ? undefined : categoryTitle(targetInput.value, true)
           if (operation !== 'remove' && (!target || target.key === source!.key)) {
@@ -212,10 +219,16 @@ export default {
         }
 
         async function submit() {
-          if (!current() || busy || !planned) return
+          if (!current() || busy || writing || !planned) return
+          const limit = selectionLimit()
+          if (planned.rows.length > limit) {
+            status.textContent = t('limit', { count: limit })
+            return
+          }
           const { rows, summary } = planned
           planned = undefined
-          busy = true
+          // Closing the modal stops the loop, but its final request must settle before reopening.
+          writing = busy = true
           status.textContent = t('saving')
           results.replaceChildren()
           render()
@@ -236,7 +249,7 @@ export default {
             }
             if (current()) status.textContent = t('done', { count: confirmed })
           } finally {
-            busy = false
+            writing = busy = false
             for (const [pageid, box] of boxes) box.checked = selected.has(pageid)
             render()
           }
