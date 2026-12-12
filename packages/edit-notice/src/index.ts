@@ -47,24 +47,44 @@ export default {
       popover.style.color = page.color
       popover.style.colorScheme = page.scheme
 
-      // The popover sits in the top layer, so place it under the button by hand.
+      // The popover sits in the top layer, so place it by hand: below the button, or above it
+      // when the room below is short, and never past the viewport.
+      const GAP = 6
+      const EDGE = 8
       function place() {
         const rect = button.getBoundingClientRect()
-        popover.style.top = `${rect.bottom + 6}px`
-        popover.style.right = `${Math.max(8, innerWidth - rect.right)}px`
+        popover.style.right = `${Math.max(EDGE, innerWidth - rect.right)}px`
+        const below = innerHeight - rect.bottom - GAP - EDGE
+        const above = rect.top - GAP - EDGE
+        popover.style.maxBlockSize = ''
+        const height = popover.offsetHeight
+        const up = height > below && above > below
+        const room = Math.max(0, up ? above : below)
+        if (height > room) popover.style.maxBlockSize = `${room}px`
+        const top = up ? rect.top - GAP - Math.min(height, room) : rect.bottom + GAP
+        popover.style.top = `${Math.min(Math.max(EDGE, top), Math.max(EDGE, innerHeight - EDGE - Math.min(height, room)))}px`
+      }
+      // IPE's modal closes on Escape too; the first Escape belongs to the open notice only.
+      function onKeydown(event: KeyboardEvent) {
+        if (event.key !== 'Escape' || !popover.matches(':popover-open')) return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        popover.hidePopover()
       }
       let timer: ReturnType<typeof setTimeout> | undefined
       const stopTimer = () => clearTimeout(timer)
-      popover.addEventListener('beforetoggle', (event) => {
-        if ((event as ToggleEvent).newState === 'open') {
-          place()
-          addEventListener('resize', place)
-          addEventListener('scroll', place, true)
-        } else {
-          stopTimer()
-          removeEventListener('resize', place)
-          removeEventListener('scroll', place, true)
-        }
+      function unlisten() {
+        stopTimer()
+        removeEventListener('resize', place)
+        removeEventListener('scroll', place, true)
+        removeEventListener('keydown', onKeydown, true)
+      }
+      popover.addEventListener('toggle', (event) => {
+        if ((event as ToggleEvent).newState !== 'open') return unlisten()
+        place()
+        addEventListener('resize', place)
+        addEventListener('scroll', place, true)
+        addEventListener('keydown', onKeydown, true)
       })
       // Reading the notice (hover, focus, scroll) keeps it open.
       for (const type of ['pointerenter', 'focusin', 'wheel', 'touchstart']) {
@@ -76,7 +96,8 @@ export default {
         popover.showPopover()
         timer = setTimeout(() => popover.hidePopover(), AUTO_HIDE_MS)
       })
-      return wrap
+      // Removing an open popover fires no toggle event, so unmounting cleans up by itself.
+      return { wrap, dispose: unlisten }
     }
 
     function pageColors() {
@@ -130,7 +151,12 @@ export default {
         const content = renderNotice(html, session.id)
         if (!content) return
 
-        entry.unmount = ctx.mount(slots.tabActions, noticeButton(content))
+        const notice = noticeButton(content)
+        const unmount = ctx.mount(slots.tabActions, notice.wrap)
+        entry.unmount = () => {
+          notice.dispose()
+          unmount()
+        }
       })().catch((error: unknown) => {
         if (!signal.aborted) ctx.logger.warn('Could not load edit notices', error)
       }).finally(() => {
