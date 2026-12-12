@@ -1,0 +1,207 @@
+import type { InPageEdit } from '@inpageedit/core'
+import en from './locales/en.json'
+import ja from './locales/ja.json'
+import zhHans from './locales/zh-hans.json'
+import zhHant from './locales/zh-hant.json'
+
+const namespace = 'quick-thank'
+const limit = 10
+type Revision = {
+  revid: number
+  parentid?: number
+  user?: string
+  userid?: number
+  comment?: string
+  timestamp?: string
+}
+
+export default {
+  name: namespace,
+  inject: ['toolbox', 'currentPage', 'quickDiffUI', 'wiki', 'api', 'modal', 'i18n'],
+  apply(ctx: InPageEdit) {
+    const ready = ctx.i18n.define(namespace, { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
+      .then(() => true, () => false)
+    const t = (key: keyof typeof en, values: { count?: number; revision?: number } = {}) =>
+      ctx.$(`${namespace}.${key}`, values)
+    const thanked = new Set<string>()
+    const pending = new Set<string>()
+    let active = true
+    let opened = false
+    ctx.effect(() => () => { active = false })
+    ctx.toolbox.addButton({
+      id: namespace,
+      icon: '🙏',
+      tooltip: () => t('title'),
+      async onClick() {
+        if (!await ready || !active || opened) return
+        const { id: viewerId, name: viewerName } = ctx.wiki.userInfo
+        if (!viewerId || !viewerName) {
+          ctx.modal.notify('info', { title: t('forbidden'), closeAfter: 3000 })
+          return
+        }
+        const form = document.createElement('form')
+        const input = document.createElement('input')
+        input.required = true
+        input.setAttribute('aria-label', t('page'))
+        input.placeholder = t('page')
+        input.value = ctx.currentPage.wikiTitle?.getPrefixedText() || ''
+        const query = document.createElement('button')
+        query.type = 'submit'
+        query.textContent = t('query')
+        const status = document.createElement('p')
+        status.setAttribute('role', 'status')
+        const list = document.createElement('ul')
+        const controls = document.createElement('div')
+        form.append(input, ' ', query, status, list, controls)
+        const modal = ctx.modal.show({ title: t('title'), content: form, center: true })
+        opened = true
+        let closed = false
+        let busy = false
+        let confirmRows: Revision[] | undefined
+        let revisions: Revision[] = []
+        const close = () => {
+          if (closed) return
+          closed = true
+          opened = false
+        }
+        modal.on(modal.Event.Close, close)
+        modal.on(modal.Event.Destroy, close)
+
+        const current = () => active && !closed && ctx.wiki.userInfo.id === viewerId &&
+          ctx.wiki.userInfo.name === viewerName
+        const key = (revision: Revision) => `${viewerId}:${revision.revid}`
+        const eligible = (rev: Revision) => !!rev.user && !!rev.userid &&
+          rev.userid !== viewerId && rev.user !== viewerName && !thanked.has(key(rev))
+        const button = (label: string, action: () => void, disabled = false) => {
+          const element = document.createElement('button')
+          element.type = 'button'
+          element.textContent = label
+          element.disabled = disabled
+          element.addEventListener('click', action)
+          return element
+        }
+        const render = () => {
+          if (!current()) return
+          query.disabled = input.disabled = busy || !!confirmRows
+          list.replaceChildren()
+          controls.replaceChildren()
+          for (const rev of revisions) {
+            const row = document.createElement('li')
+            const text = document.createElement('span')
+            text.textContent = [`#${rev.revid}`, rev.user, rev.comment].filter(Boolean).join(' · ')
+            text.title = rev.timestamp || ''
+            row.append(text, ' ')
+            if (rev.parentid) {
+              row.append(button(t('diff'), () => {
+                if (current()) ctx.quickDiffUI.open({ fromrev: rev.parentid, torev: rev.revid })
+              }), ' ')
+            }
+            if (thanked.has(key(rev))) row.append(t('done'))
+            else if (eligible(rev)) row.append(button(t('thank'), () => void send([rev]), busy || !!confirmRows))
+            list.append(row)
+          }
+          if (confirmRows) {
+            const snapshot = confirmRows
+            controls.append(t('confirm', { count: snapshot.length }), ' ',
+              button(t('send'), () => void send(snapshot)), ' ',
+              button(t('cancel'), () => { confirmRows = undefined; render() }))
+          } else {
+            const candidates = revisions.filter(eligible)
+            if (candidates.length) controls.append(button(t('all'), () => {
+              if (!current() || busy) return
+              confirmRows = candidates
+              render()
+            }, busy))
+          }
+        }
+
+        async function send(rows: Revision[]) {
+          if (busy || !current()) return
+          busy = true
+          confirmRows = undefined
+          status.textContent = t('loading')
+          render()
+          let confirmed = 0
+          try {
+            for (const revision of rows) {
+              if (!current()) break
+              const id = key(revision)
+              if (!eligible(revision) || pending.has(id)) continue
+              pending.add(id)
+              try {
+                const { data } = await ctx.api.postWithToken<{ result?: { success?: number } }>('csrf', {
+                  action: 'thank',
+                  rev: revision.revid,
+                  source: 'diff',
+                  assert: 'user',
+                  assertuser: viewerName,
+                }, { shouldRetry: () => false })
+                if (data?.result?.success !== 1) throw new Error('Missing Thanks result')
+                thanked.add(id)
+                confirmed++
+              } catch {
+                // Stop at an unconfirmed send, without exposing a server error or replaying it.
+                if (current()) {
+                  status.textContent = rows.length > 1
+                    ? t('batchStopped', { count: confirmed, revision: revision.revid })
+                    : t('failed')
+                }
+                return
+              } finally {
+                pending.delete(id)
+              }
+            }
+            if (current()) status.textContent = ''
+          } finally {
+            busy = false
+            render()
+          }
+        }
+
+        async function load() {
+          const title = input.value.trim()
+          if (busy || confirmRows || !current() || !title) return
+          if (title.includes('|')) {
+            revisions = []
+            status.textContent = t('failed')
+            render()
+            return
+          }
+          busy = true
+          revisions = []
+          status.textContent = t('loading')
+          render()
+          try {
+            const { data } = await ctx.api.get<{ query?: { pages?: { revisions?: Revision[] }[] } }>({
+              action: 'query', prop: 'revisions', titles: title,
+              rvprop: 'ids|user|userid|comment|timestamp', rvlimit: limit, formatversion: 2,
+            })
+            if (!current()) return
+            const unique = new Map<number, Revision>()
+            for (const rev of data?.query?.pages?.[0]?.revisions?.slice(0, limit) ?? []) {
+              if (Number.isSafeInteger(rev.revid) && rev.revid > 0) unique.set(rev.revid, rev)
+            }
+            revisions = [...unique.values()]
+            status.textContent = revisions.some(eligible) ? '' : t('empty')
+          } catch {
+            if (current()) status.textContent = t('failed')
+          } finally {
+            busy = false
+            render()
+          }
+        }
+
+        input.addEventListener('input', () => {
+          revisions = []
+          status.textContent = ''
+          render()
+        })
+        form.addEventListener('submit', (event) => {
+          event.preventDefault()
+          void load()
+        })
+        if (input.value) void load()
+      },
+    })
+  },
+}
