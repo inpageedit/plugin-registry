@@ -28,11 +28,29 @@
             },
             "categories": {
               "type": "array",
-              "description": "Plugin categories for filtering and organization",
+              "description": "Plugin categories, most relevant first; the registry's `category` is the first one. Known values: editor, toolbox, administration, theme, fun (`skin` is treated as theme). Other values show as their raw key and filter as \"other\".",
               "items": {
                 "type": "string"
               },
               "default": []
+            },
+            "i18n": {
+              "type": "object",
+              "description": "Localized display name and description, keyed by locale code (e.g. 'zh-hans', 'zh-hant', 'ja'). The plugin market uses the first locale of the current language chain that has the field, else `name` / `description`.",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Localized display name"
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Localized description"
+                  }
+                }
+              }
             },
             "loader": {
               "type": "object",
