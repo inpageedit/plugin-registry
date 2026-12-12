@@ -1,8 +1,4 @@
-// Inputs, checkboxes and buttons use IPE's own styles (.ipe-input-box,
-// .ipe-checkbox, .ipe-modal-btn): only layout and plugin-specific parts here
-/* The modal body is a flex column so the panel can fill it: on phones the dialog
-   is 100dvh, and the list then takes the leftover height with the toolbar and
-   options sitting at the bottom instead of leaving a gap under them */
+// Inputs, checkboxes and buttons use IPE's own styles: only layout and plugin-specific parts here
 .ipe-modal-modal__window.ipe-quick-cat-modal .ipe-modal-modal__content {
   display:flex; flex-direction:column;
 }
@@ -16,12 +12,23 @@
 .ipe-quick-cat__toolbar { display:flex; align-items:center; gap:10px; }
 .ipe-quick-cat__selected-count { flex:1; font-size:13px; color:var(--ipe-color-muted); }
 .ipe-quick-cat__delete-selected, .ipe-quick-cat__add-row { flex:none; }
-.ipe-quick-cat__list { flex:1; min-height:140px; display:flex; flex-direction:column; gap:6px; overflow-y:auto; }
+.ipe-quick-cat__list {
+  position:relative; flex:1; min-height:140px; padding-block:6px;
+  display:flex; flex-direction:column; gap:6px; overflow-y:auto;
+}
 .ipe-quick-cat__empty { margin:auto; color:var(--ipe-color-muted); text-align:center; padding:2em 0; }
-.ipe-quick-cat__row { display:flex; align-items:center; gap:8px; }
+.ipe-quick-cat__row { display:flex; align-items:center; gap:8px; transition:opacity .12s ease; }
 .ipe-quick-cat__row.is-dragging { opacity:.4; }
-.ipe-quick-cat__row.is-drop-before { box-shadow:0 -2px 0 0 var(--ipe-color-primary); }
-.ipe-quick-cat__row.is-drop-after { box-shadow:0 2px 0 0 var(--ipe-color-primary); }
+.ipe-quick-cat__drop-line {
+  position:absolute; top:0; left:0; right:0; height:2px; border-radius:2px;
+  background:var(--ipe-color-primary);
+  box-shadow:0 0 6px var(--ipe-color-primary-soft);
+  pointer-events:none;
+  transition:transform .12s ease, opacity .12s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ipe-quick-cat__row, .ipe-quick-cat__drop-line { transition:none; }
+}
 .ipe-quick-cat__grip {
   flex:none; cursor:grab; user-select:none; touch-action:none; -webkit-touch-callout:none;
   font-size:1.05rem; line-height:1;
@@ -31,8 +38,8 @@
 .ipe-quick-cat__namewrap { position:relative; flex:2; min-width:0; display:flex; }
 .ipe-quick-cat__name { flex:1; min-width:0; }
 .ipe-quick-cat__sortkey { flex:1.2; min-width:0; }
-/* Icon-only: the base button's padding and depth margin would misplace the icon.
-   Three classes so this wins over .ipe-modal-btn.ipe-is-small whatever the order */
+/* Icon-only: the base button's padding would misplace the icon. Three classes so
+   this wins over .ipe-modal-btn.ipe-is-small whatever the order */
 .ipe-modal-btn.ipe-is-small.ipe-quick-cat__remove,
 .ipe-modal-btn.ipe-is-small.ipe-quick-cat__ds-info {
   flex:none; width:24px; height:24px; padding:0; margin:0;
