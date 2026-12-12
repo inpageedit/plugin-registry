@@ -214,15 +214,21 @@ pnpm run clean
 
 某一行取不到任何插件，或 `%ANY_PACKAGE_ELSE%` 出现不止一次时，构建失败。
 
+### 认证标记
+
+插件市场中的「已认证」标记由 `verified.txt` 决定：每行写一个插件 id，注释以 `#` 开头。只有名单里的插件在注册表中带 `verified: true`；插件作者不能在 `package.json` 中自己声明。新插件合并时默认不在名单内，维护者确认后再加。
+
+加入名单的标准：维护者审过代码，有人维护，没有已知问题。名单里的 id 找不到对应插件时构建失败。
+
 ### 注册表字段说明
 
 生成的 `registry.v2.json` 格式由 InPageEdit 1.0 插件市场定义（`scripts/utils/MarketSchema.ts` 是它的副本），字段说明见 [registry v2 字段参考](https://www.ipe.wiki/development/migration-1.0#registry-v2-fields)。关键字段：
 
-| 字段               | 说明                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
-| `manifest_version` | 固定为 2                                                              |
-| `base_url`         | 插件文件的基础路径，`./v2/`                                            |
-| `generated_at`     | 构建时间（ISO 8601），构建时自动写入                                  |
+| 字段               | 说明                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `manifest_version` | 固定为 2                                                                                                      |
+| `base_url`         | 插件文件的基础路径，`./v2/`                                                                                   |
+| `generated_at`     | 构建时间（ISO 8601），构建时自动写入                                                                          |
 | `packages`         | 插件数组；每项的 `source` 为 `{ "type": "files", "loader": {...} }`，并带 `package_name`、`peer_dependencies` |
 
 ## 📄 许可证
