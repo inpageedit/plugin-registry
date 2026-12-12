@@ -1,6 +1,6 @@
 {
   "title": "快速批量编辑",
-  "interval": "编辑间隔（秒，0–60 的整数）",
+  "interval": "编辑间隔（秒）",
   "permission": "请登录有编辑权限的账号。",
   "hint": "最多粘贴 {count} 个已有条目，先预览再保存。",
   "pages": "条目标题（每行一个）",
@@ -25,7 +25,7 @@
   "stopped": "在 {title} 停止，已确认保存 {count} 项。重试前请检查该页。",
   "done": "已确认保存 {count} 项。",
   "stop": "停止",
-  "stopping": "当前请求结束后停止…",
+  "stopping": "已发出的请求结束后停止…",
   "previewStopped": "预览已停止，已检查 {count}/{total} 页。只能保存已预览的改动。",
   "saveStopped": "已停止，确认保存 {count} 项。",
   "notSent": "未发送",

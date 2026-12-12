@@ -1,6 +1,6 @@
 {
   "title": "Quick Batch Edit",
-  "interval": "Edit interval (whole seconds, 0–60)",
+  "interval": "Edit interval (seconds)",
   "permission": "Sign in with editing permissions to continue.",
   "hint": "Paste up to {count} existing article titles. Check each change before saving.",
   "pages": "Article titles (one per line)",
@@ -25,7 +25,7 @@
   "stopped": "Stopped at {title}. Confirmed {count} edits. Check that page before trying again.",
   "done": "Confirmed {count} edits.",
   "stop": "Stop",
-  "stopping": "Stopping after the current request…",
+  "stopping": "Stopping after the in-flight requests…",
   "previewStopped": "Preview stopped after checking {count}/{total} pages. Only reviewed changes can be saved.",
   "saveStopped": "Stopped. Confirmed {count} edits.",
   "notSent": "Not sent",
