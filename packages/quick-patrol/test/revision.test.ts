@@ -63,3 +63,23 @@ test('ignores unrelated warnings but rejects warnings from recentchanges', async
     }), target, () => true), expected)
   }
 })
+
+test('compares own-revision identity safely when autopatrol is unavailable', async () => {
+  const target = { revid: 11, title: 'Example', timestamp: '2026-12-12T00:00:00Z' }
+  for (const [viewer, author, expected] of [
+    [{ id: 42, name: 'Me' }, { userid: 42, user: 'Old name' }, false],
+    [{ id: 42, name: 'Me' }, { userid: 100 }, true],
+    [{ id: 42, name: 'Me' }, { userid: 0 }, true],
+    [{ id: 42, name: 'Me' }, { userhidden: true }, false],
+    [{ id: 0, name: '192.0.2.1' }, { userid: 0, user: '192.0.2.1' }, false],
+    [{ id: 0, name: '192.0.2.1' }, { userid: 0, user: '192.0.2.2' }, true],
+    [{ id: 0, name: '' }, { userid: 0, user: '192.0.2.2' }, false],
+    [{ id: 0, name: '192.0.2.1' }, { userid: 0 }, false],
+    [{ id: 0, name: '' }, { userid: 100 }, true],
+  ] as const) {
+    assert.equal(await isUnpatrolled(async ({ rcprop }) => {
+      assert.match(String(rcprop), /\buserid\b/)
+      return { data: { query: { recentchanges: [{ revid: 11, unpatrolled: true, ...author }] } } }
+    }, target, () => true, viewer), expected)
+  }
+})
