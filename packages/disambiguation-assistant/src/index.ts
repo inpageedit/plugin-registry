@@ -1,0 +1,219 @@
+import type { InPageEdit } from '@inpageedit/core'
+import { applySelections, linkCandidates, plainLinks } from './links.js'
+import { existingTargets, listBacklinks, loadSource, type Backlink, type Cursor } from './wiki.js'
+import en from './locales/en.json'
+import zhHans from './locales/zh-hans.json'
+import zhHant from './locales/zh-hant.json'
+import './style.css'
+
+const id = 'disambiguation-assistant'
+const maxLinks = 25
+
+export default {
+  name: id,
+  inject: ['toolbox', 'quickEditUI'],
+  apply(ctx: InPageEdit) {
+    const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
+    const t = (key: keyof typeof en, params: { title?: string; count?: number } = {}) => ctx.$(`${id}.${key}`, params)
+    const normalize = (raw: string) => {
+      const text = raw.trim()
+      if (!text || /[\x00-\x1f\x7f#<>[\]{}|]|%[\da-f]{2}|&(?:#|\w+;)/i.test(text) || text.startsWith(':')) return
+      try {
+        const title = ctx.wikiTitle.newTitle(text)
+        if (title.getNamespaceId() === 0) return title.getPrefixedText()
+      } catch { /* invalid title */ }
+    }
+    let enabled = true
+    let opened = false
+    ctx.effect(() => () => { enabled = false })
+    ctx.toolbox.addButton({
+      id, icon: '🔗', tooltip: () => t('title'),
+      async onClick() {
+        if (!await ready || !enabled || opened) return
+        const { wikiTitle, url } = ctx.currentPage
+        const initial = wikiTitle?.isSpecial('Whatlinkshere')
+          ? url.searchParams.get('target') ?? wikiTitle.getMainText().split('/').slice(1).join('/')
+          : wikiTitle?.getNamespaceId() === 0 ? wikiTitle.getPrefixedText() : ''
+        const form = document.createElement('form')
+        form.className = 'ipe-disambiguation-assistant'
+        const input = document.createElement('input')
+        input.type = 'text'
+        input.value = initial ?? ''
+        input.setAttribute('aria-label', t('page'))
+        input.placeholder = t('page')
+        const queryButton = document.createElement('button')
+        queryButton.type = 'submit'
+        queryButton.textContent = t('find')
+        const status = document.createElement('p')
+        status.setAttribute('role', 'status')
+        const panel = document.createElement('section')
+        form.append(input, ' ', queryButton, status, panel)
+        const modal = ctx.modal.show({ title: t('title'), content: form, center: true })
+        opened = true
+        let closed = false
+        let busy = false
+        let dab: Awaited<ReturnType<typeof loadSource>>
+        let choices: string[] = []
+        let pages: Backlink[] = []
+        let cursor: Cursor | undefined
+        const cursors = new Set<string>()
+        const close = () => { closed = true; opened = false }
+        modal.on(modal.Event.Close, close)
+        modal.on(modal.Event.Destroy, close)
+        const active = () => enabled && !closed
+
+        const addButton = (parent: HTMLElement, key: keyof typeof en, callback: () => void) => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = t(key)
+          button.addEventListener('click', callback)
+          parent.append(button)
+          return button
+        }
+        const setBusy = (value: boolean) => {
+          busy = value
+          for (const el of form.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,button')) el.disabled = value
+        }
+
+        const renderBacklinks = () => {
+          const list = document.createElement('ul')
+          panel.replaceChildren(list)
+          for (const page of pages) {
+            const item = document.createElement('li')
+            const label = document.createElement('button')
+            label.type = 'button'
+            label.textContent = page.title
+            label.addEventListener('click', () => void review(page))
+            item.append(label)
+            list.append(item)
+          }
+          if (cursor) addButton(panel, 'more', () => void fetchBacklinks())
+        }
+
+        async function fetchBacklinks() {
+          if (!dab || busy || !active()) return
+          setBusy(true)
+          status.textContent = t('loading')
+          try {
+            const response = await listBacklinks(ctx.api, dab.pageid, cursor)
+            if (!active()) return
+            const known = new Set(pages.map(page => page.pageid))
+            pages.push(...response.pages.filter(page => page.pageid !== dab?.pageid && !known.has(page.pageid)))
+            cursor = response.cursor
+            if (cursor && cursors.has(cursor.blcontinue)) cursor = undefined
+            if (cursor) cursors.add(cursor.blcontinue)
+            status.textContent = pages.length ? t(dab.isDisambiguation ? 'pick' : 'manualPick', { title: dab.title }) : t('none')
+            renderBacklinks()
+          } catch {
+            if (active()) status.textContent = t('failed')
+          } finally { setBusy(false) }
+        }
+
+        form.addEventListener('submit', async event => {
+          event.preventDefault()
+          if (!active() || busy) return
+          const title = normalize(input.value)
+          if (!title) { status.textContent = t('invalid'); return }
+          setBusy(true)
+          status.textContent = t('loading')
+          panel.replaceChildren()
+          dab = undefined
+          pages = []
+          cursor = undefined
+          cursors.clear()
+          try {
+            const source = await loadSource(ctx.api, { title })
+            if (!active()) return
+            if (!source) { status.textContent = t('invalid'); return }
+            dab = source
+            choices = linkCandidates(dab.text, dab.title, normalize)
+          } catch {
+            if (active()) status.textContent = t('failed')
+          } finally { setBusy(false) }
+          if (dab) await fetchBacklinks()
+        })
+
+        async function review(page: Backlink) {
+          if (!dab || !active() || busy) return
+          setBusy(true)
+          status.textContent = t('loading')
+          try {
+            const source = await loadSource(ctx.api, { pageid: page.pageid })
+            if (!active()) return
+            if (!source || source.title !== page.title) { status.textContent = t('changed'); return }
+            const links = plainLinks(source.text).filter(link => normalize(link.target) === dab?.title)
+            if (!links.length || links.length > maxLinks) {
+              status.textContent = t(links.length ? 'tooMany' : 'noDirect', { title: source.title, count: maxLinks })
+              return
+            }
+            status.textContent = t('review', { title: source.title })
+            const list = document.createElement('ol')
+            const suggestions = document.createElement('datalist')
+            suggestions.id = `${id}-${modal.modalId}`
+            for (const choice of choices) {
+              const option = document.createElement('option')
+              option.value = choice
+              suggestions.append(option)
+            }
+            const rows = links.map(link => {
+              const row = document.createElement('li')
+              const context = document.createElement('p')
+              const excerpt = source.text.slice(Math.max(0, link.start - 55), link.start) + '【' +
+                source.text.slice(link.start, link.end) + '】' + source.text.slice(link.end, link.end + 55)
+              context.textContent = excerpt
+              const field = document.createElement('input')
+              field.type = 'text'
+              field.placeholder = t('target')
+              field.setAttribute('aria-label', t('target'))
+              field.setAttribute('list', suggestions.id)
+              row.append(context, field)
+              list.append(row)
+              return { link, field }
+            })
+            panel.replaceChildren(suggestions, list)
+            addButton(panel, 'back', () => {
+              if (!busy && active()) {
+                status.textContent = t('pick', { title: dab?.title })
+                renderBacklinks()
+              }
+            })
+            addButton(panel, 'draft', () => void handOff())
+            async function handOff() {
+              if (!source || !dab || busy || !active()) return
+              const selections = []
+              for (const { link, field } of rows) {
+                if (!field.value.trim()) continue
+                const target = normalize(field.value)
+                if (!target || target === dab.title) { status.textContent = t('badTarget'); return }
+                selections.push({ link, target })
+              }
+              if (!selections.length) { status.textContent = t('choose'); return }
+              setBusy(true)
+              try {
+                const titles = selections.map(row => row.target)
+                const valid = await existingTargets(ctx.api, titles)
+                if (!active()) return
+                if (!valid || titles.some(title => !valid.has(title))) { status.textContent = t('badTarget'); return }
+                const view = await ctx.quickEditUI.open({ pageId: source.pageid })
+                if (!active()) return
+                if (!view || view.session.revision?.id !== source.revid ||
+                    view.session.originalText !== source.text || view.getText() !== source.text) {
+                  status.textContent = t('changed')
+                  return
+                }
+                view.setText(applySelections(source.text, selections))
+                if (view.getSummary() === view.session.defaults.summary) view.setSummary(t('summary', { title: dab.title }))
+                modal.close()
+                view.activateTab('diff')
+              } catch {
+                if (active()) status.textContent = t('failed')
+              } finally { setBusy(false) }
+            }
+          } catch {
+            if (active()) status.textContent = t('failed')
+          } finally { setBusy(false) }
+        }
+      },
+    })
+  },
+}
