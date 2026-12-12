@@ -743,10 +743,8 @@
       // A plugin counts under every category it lists; unknown values count as Other
       const categoryKeys = (pkg) => {
         const raw = pkg.categories?.length ? pkg.categories : pkg.category ? [pkg.category] : []
-        const keys = raw.map((value) => {
-          const key = CATEGORY_ALIASES[value] || value
-          return CATEGORIES[key] ? key : OTHER
-        })
+        // Each known category it lists; "other" only when it lists none (same as the IPE market)
+        const keys = raw.map((value) => CATEGORY_ALIASES[value] || value).filter((key) => CATEGORIES[key])
         return keys.length ? [...new Set(keys)] : [OTHER]
       }
       const categoryOf = (key) => (key === OTHER ? OTHER_CATEGORY : CATEGORIES[key])
