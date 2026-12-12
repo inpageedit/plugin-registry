@@ -4,6 +4,7 @@ import { expectedCategories, planCategoryPatch, sameCategories,
 
 export interface Member {
   pageid: number
+  ns?: number
   title: string
 }
 
@@ -16,7 +17,7 @@ export async function listMembers(api: Api, category: CategoryTitle, cursor?: Co
     cmlimit: 50, formatversion: 2, ...cursor,
   })
   if (!Array.isArray(data?.query?.categorymembers)) throw new Error('Invalid categorymembers response')
-  return { members: data.query.categorymembers, cursor: data.continue }
+  return { members: data.query.categorymembers.filter(member => member.ns !== 10), cursor: data.continue }
 }
 
 export async function existingCategory(api: Api, target: CategoryTitle): Promise<boolean> {
@@ -79,7 +80,7 @@ export async function saveMember(api: Api, row: PlannedEdit, viewer: string, sum
   if (data?.edit?.result !== 'Success') throw new Error('Edit not confirmed')
 }
 
-/** Wait only between confirmed saves; closing the modal cancels queued work. */
+/** Wait only between confirmed saves; stopping the batch cancels queued work. */
 export function waitForEditInterval(seconds: number, signal: AbortSignal): Promise<boolean> {
   if (signal.aborted || !seconds) return Promise.resolve(!signal.aborted)
   return new Promise(resolve => {

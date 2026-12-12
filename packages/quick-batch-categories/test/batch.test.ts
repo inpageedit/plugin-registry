@@ -34,7 +34,7 @@ function mock(body: string, categories: string[][], overrides = {}) {
     async get(params: Record<string, unknown>) {
       requests.push({ kind: 'get', params })
       if (params.list === 'categorymembers') return {
-        data: { query: { categorymembers: [member] }, continue: { continue: '-||', cmcontinue: 'abc' } },
+        data: { query: { categorymembers: [member, { title: 'Template:Example', pageid: 13, ns: 10 }] }, continue: { continue: '-||', cmcontinue: 'abc' } },
       }
       return { data: { curtimestamp: '2026-12-12T00:00:00Z', query: { pages: [{
         ...member, ns: 0, actions: { edit: true }, ...overrides,
@@ -90,7 +90,7 @@ test('permissions, redirects, moved titles, templates and closing the modal prev
   assert.equal(requests.length, 1)
 })
 
-test('member paging forwards the server continuation without changing the current category', async () => {
+test('member paging forwards continuation and filters templates', async () => {
   const { api, requests } = mock('', [])
   const page = await listMembers(api, source)
   assert.deepEqual(page.members, [member])
@@ -99,7 +99,7 @@ test('member paging forwards the server continuation without changing the curren
   assert.equal(requests[1].params.cmcontinue, 'abc')
 })
 
-test('edit delay can be disabled and closing the modal cancels the waiting request', async () => {
+test('edit delay can be disabled and stopping the batch cancels the wait', async () => {
   const controller = new AbortController()
   assert.equal(await waitForEditInterval(0, controller.signal), true)
   const pending = waitForEditInterval(60, controller.signal)

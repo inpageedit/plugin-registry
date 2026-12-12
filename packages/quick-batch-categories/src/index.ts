@@ -23,7 +23,7 @@ export default {
       },
     })
     if (ctx.currentPage.wikiTitle?.getNamespaceId() !== 14) return
-    const t = (key: keyof typeof en, params: { count?: number; title?: string } = {}) => ctx.$(`${id}.${key}`, params)
+    const t = (key: keyof typeof en, params: { count?: number; total?: number; title?: string } = {}) => ctx.$(`${id}.${key}`, params)
     const categoryTitle = (input: string, allowBare = false) => {
       const raw = input.trim()
       if (!raw || raw.startsWith(':') || /[\x00-\x1f\x7f#<>[\]{}|]|%[\da-f]{2}|&(?:#|\w+;)/i.test(raw)) return
@@ -92,11 +92,19 @@ export default {
           status.textContent = ''
           render()
         })
-        buttons.append(load, preview, apply, cancel)
+        const stop = button(t('stop'), () => {
+          if (!work || work.signal.aborted) return
+          work.abort()
+          status.textContent = t('stopping')
+          render()
+        })
+        buttons.append(load, preview, apply, cancel, stop)
         wrapper.append(note, mode, ' ', targetInput, status, membersList, results, buttons)
         const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true })
         opened = true
         const controller = dialog = new AbortController()
+        let work: AbortController | undefined
+        controller.signal.addEventListener('abort', () => work?.abort(), { once: true })
         const close = () => {
           if (controller.signal.aborted) return
           controller.abort()
@@ -109,10 +117,11 @@ export default {
         const boxes = new Map<number, HTMLInputElement>()
         const selected = new Map<number, Member>()
         const cursors = new Set<string>()
+        const removed = new Set<number>()
         let cursor: { continue: string; cmcontinue: string } | undefined
         let exhausted = false
         let busy = false
-        let planned: { rows: PlannedEdit[]; summary: string } | undefined
+        let planned: { rows: PlannedEdit[]; summary: string; operation: CategoryOperation } | undefined
         mode.addEventListener('change', render)
 
         function render() {
@@ -128,6 +137,8 @@ export default {
           preview.hidden = reviewing
           apply.disabled = busy
           apply.hidden = cancel.hidden = !reviewing
+          stop.hidden = !work
+          stop.disabled = !!work?.signal.aborted
         }
 
         async function loadMore() {
@@ -139,7 +150,7 @@ export default {
             const response = await listMembers(ctx.api, source!, cursor)
             if (!current()) return
             for (const member of response.members) {
-              if (!member.pageid || !member.title || boxes.has(member.pageid)) continue
+              if (!member.pageid || !member.title || boxes.has(member.pageid) || removed.has(member.pageid)) continue
               const li = document.createElement('li')
               const label = document.createElement('label')
               const checkbox = document.createElement('input')
@@ -193,39 +204,50 @@ export default {
             return
           }
           results.replaceChildren()
-          status.textContent = t('checking')
+          const job = work = new AbortController()
+          const running = () => current() && !job.signal.aborted
+          const total = selected.size
+          let checked = 0
+          status.textContent = t('checking', { count: checked, total })
           busy = true
           render()
           try {
             if (target && !await existingCategory(ctx.api, target)) {
-              if (current()) status.textContent = t('invalidTarget')
+              if (running()) status.textContent = t('invalidTarget')
               return
             }
             const rows: PlannedEdit[] = []
             for (const member of selected.values()) {
-              if (!current()) return
+              if (!running()) return
               try {
-                const change = await previewMember(ctx.api, member, operation, source!, target, normalize, current)
-                if (!current()) return
+                const change = await previewMember(ctx.api, member, operation, source!, target, normalize, running)
+                if (!running()) return
                 if (change) {
                   rows.push(change)
                   addResult(member.title, `${change.before || '∅'} → ${change.after || '∅'}`)
                 } else addResult(member.title, t('skipped'))
               } catch {
-                if (current()) addResult(member.title, t('checkFailed'))
+                if (!running()) return
+                addResult(member.title, t('checkFailed'))
               }
+              status.textContent = t('checking', { count: ++checked, total })
             }
-            if (!current()) return
+            if (!running()) return
             if (rows.length) {
               const summary = operation === 'remove' ? t('summaryRemove', { title: source!.text })
                 : operation === 'move' ? t('summaryMove', { title: `${source!.text} → ${target!.text}` })
                 : t('summaryAdd', { title: target!.text })
-              planned = { rows, summary }
+              planned = { rows, summary, operation }
             }
             status.textContent = rows.length ? t('confirm', { count: rows.length }) : t('nothing')
           } catch {
-            if (current()) status.textContent = t('loadFailed')
+            if (running()) status.textContent = t('loadFailed')
           } finally {
+            if (current() && job.signal.aborted) {
+              results.replaceChildren()
+              status.textContent = t('previewStopped')
+            }
+            work = undefined
             busy = false
             render()
           }
@@ -238,19 +260,21 @@ export default {
             status.textContent = t('limit', { count: limit })
             return
           }
-          const { rows, summary } = planned
+          const { rows, summary, operation } = planned
           const interval = prefs.get('editInterval')
           planned = undefined
           // Closing the modal stops the loop, but its final request must settle before reopening.
           writing = busy = true
-          status.textContent = t('saving')
+          const job = work = new AbortController()
+          const total = rows.length
+          let confirmed = 0
+          status.textContent = t('saving', { count: confirmed, total })
           results.replaceChildren()
           render()
-          let confirmed = 0
           try {
             for (const row of rows) {
-              if (confirmed && !await waitForEditInterval(interval, controller.signal)) return
-              if (!current()) return
+              if (confirmed && !await waitForEditInterval(interval, job.signal)) break
+              if (!current() || job.signal.aborted) break
               try {
                 await saveMember(ctx.api, row, viewer, summary)
               } catch {
@@ -259,11 +283,24 @@ export default {
               }
               if (!current()) return
               confirmed++
-              selected.delete(row.page.pageid)
-              addResult(row.page.title, t('saved'))
+              const { pageid, title } = row.page
+              selected.delete(pageid)
+              if (operation !== 'add') {
+                removed.add(pageid)
+                boxes.get(pageid)?.closest('li')?.remove()
+                boxes.delete(pageid)
+              }
+              addResult(title, t('saved'))
+              if (job.signal.aborted) break
+              status.textContent = t('saving', { count: confirmed, total })
             }
-            if (current()) status.textContent = t('done', { count: confirmed })
+            if (current()) {
+              status.textContent = confirmed === total
+                ? t('done', { count: confirmed })
+                : t('saveStopped', { count: confirmed, total })
+            }
           } finally {
+            work = undefined
             writing = busy = false
             for (const [pageid, box] of boxes) box.checked = selected.has(pageid)
             render()
