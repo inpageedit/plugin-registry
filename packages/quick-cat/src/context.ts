@@ -10,6 +10,8 @@ export const PLUGIN_NAME = 'quick-cat'
 // and the 0.19 → 1.0 settings migration maps `quickCat.*` keys to it
 export const NAMESPACE = 'quickCat'
 
+export const DEFAULT_SUMMARY = '[IPE-NEXT] Quick Cat'
+
 // Messages the shared `std` dictionary already has; the rest live in quickCat.*
 const STD_KEYS: Record<string, string> = {
   cancel: 'std.cancel',
