@@ -7,6 +7,8 @@ FlaggedRevs, but not generic edit-page banners or permission warnings.
 
 Where that metadata action is unavailable, the plugin queries the namespace
 and the applicable page and ancestor messages using MediaWiki's title rules.
+Long lookups use read-only POST, and deep hierarchies are queried in batches
+with continuation support.
 It renders these in one fallback parse in the target page's context, retaining
 the standard notice classes. This path cannot obtain extension notices.
 If the server confirms that VisualEditor is absent, the plugin skips subsequent

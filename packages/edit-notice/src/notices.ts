@@ -68,14 +68,41 @@ async function loadNative(ctx: InPageEdit, { title, oldid, section }: NoticeTarg
     .join('\n')
 }
 
+interface AllMessagesResponse {
+  query?: { allmessages?: NoticeMessage[] }
+  continue?: { amfrom?: string; continue?: string }
+}
+
+async function getMessages(ctx: InPageEdit, keys: string[], signal: AbortSignal) {
+  const messages = new Map<string, NoticeMessage>()
+  // Stay within the ordinary API multivalue limit without assuming apihighlimits.
+  for (let i = 0; i < keys.length; i += 50) {
+    const ammessages = keys.slice(i, i + 50).join('|')
+    const seen = new Set<string>()
+    let next: AllMessagesResponse['continue']
+    do {
+      if (signal.aborted) return messages
+      const params = { action: 'query', meta: 'allmessages', ammessages, ...next }
+      // Preserve GET for normal pages; repeated long ancestor titles can make the URL too long.
+      const isLong = new URLSearchParams(params).toString().length > 3_000
+      const response = isLong
+        ? await ctx.api.post<AllMessagesResponse>(params, { signal })
+        : await ctx.api.get<AllMessagesResponse>(params, { signal })
+      for (const message of response.data.query?.allmessages ?? []) {
+        messages.set(message.name, message)
+      }
+      next = response.data.continue
+      if (!next?.amfrom) break
+      if (seen.has(next.amfrom)) throw new Error('Repeated allmessages continuation')
+      seen.add(next.amfrom)
+    } while (next)
+  }
+  return messages
+}
+
 async function loadFallback(ctx: InPageEdit, { title, ns }: NoticeTarget, signal: AbortSignal) {
   const keys = editNoticeKeys(title, ns, !!ctx.wiki.namespaces[ns]?.subpages)
-  const { data } = await ctx.api.get<{ query?: { allmessages?: NoticeMessage[] } }>({
-    action: 'query',
-    meta: 'allmessages',
-    ammessages: [...keys.keys()].join('|'),
-  }, { signal })
-  const messages = new Map(data.query?.allmessages?.map((message) => [message.name, message]))
+  const messages = await getMessages(ctx, [...keys.keys()], signal)
   const blocks: string[] = []
   for (const [key, scope] of keys) {
     const message = messages.get(key)
