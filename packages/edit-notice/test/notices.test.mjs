@@ -70,3 +70,54 @@ test('repeated continuation fails without parsing partial results', async () => 
   )
   assert.equal(requests.some(({ action }) => action === 'parse'), false)
 })
+
+function wikiWithVeError(error) {
+  const probes = []
+  const load = createNoticeLoader({
+    wiki: { namespaces: {} },
+    api: {
+      async get(params) {
+        if (params.action === 'visualeditor') {
+          probes.push(params)
+          throw error
+        }
+        return { data: { query: { allmessages: [] } } }
+      },
+    },
+  })
+  const open = (title) => load({ title, ns: 0 }, new AbortController().signal)
+  return { open, probes }
+}
+
+test('structured modern missing-action error skips later VE probes', async () => {
+  const { open, probes } = wikiWithVeError({
+    code: 'badvalue',
+    firstError: { params: [{ plaintext: 'action' }, { plaintext: 'visualeditor' }] },
+  })
+  await open('First')
+  await open('Second')
+  assert.equal(probes.length, 1)
+  assert.equal(probes[0].errorformat, 'raw')
+})
+
+test('legacy badvalue text also identifies an unavailable VE action', async () => {
+  const { open, probes } = wikiWithVeError({
+    code: 'badvalue',
+    message: 'Unrecognized value for parameter "action": visualeditor.',
+  })
+  await open('First')
+  await open('Second')
+  assert.equal(probes.length, 1)
+})
+
+test('a bad section or old revision does not disable VE', async () => {
+  for (const parameter of ['section', 'oldid']) {
+    const { open, probes } = wikiWithVeError({
+      code: 'badvalue',
+      firstError: { params: [{ plaintext: parameter }, { plaintext: '2' }] },
+    })
+    await open('First')
+    await open('Second')
+    assert.equal(probes.length, 2)
+  }
+})

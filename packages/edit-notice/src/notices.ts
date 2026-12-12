@@ -43,6 +43,24 @@ function noticeClass(key: string) {
 
 const metadataFallbackErrors = new Set(['unknown_action', 'badvalue', 'unrecognizedvalue'])
 
+interface MetadataError {
+  code?: string
+  message?: string
+  firstError?: { params?: { plaintext?: string }[] }
+}
+
+function isMissingVisualEditor(error: MetadataError | null) {
+  if (error?.code === 'unknown_action') return true
+  if (error?.code !== 'badvalue' && error?.code !== 'unrecognizedvalue') return false
+  const params = error.firstError?.params
+  const [parameter, value] = Array.isArray(params) ? params : []
+  if (parameter || value) {
+    return parameter?.plaintext === 'action' && value?.plaintext === 'visualeditor'
+  }
+  // Older APIs or proxies may still answer in the backwards-compatible format.
+  return /\bparameter\s+["']action["']\s*:\s*["']?visualeditor\b/i.test(error.message ?? '')
+}
+
 function isEditNotice(key: string, html: string) {
   if (/^editnotice-\d+(?:-|$)/.test(key) || key === 'flaggedrevs_editnotice') return true
   // Hooks can use their own keys; only include other notices explicitly marked as edit notices.
@@ -56,6 +74,7 @@ async function loadNative(ctx: InPageEdit, { title, oldid, section }: NoticeTarg
   const { data } = await ctx.api.get<{ visualeditor?: { notices?: Record<string, string> } }>({
     action: 'visualeditor',
     paction: 'metadata',
+    errorformat: 'raw',
     page: title,
     ...(oldid === undefined ? {} : { oldid }),
     ...(section === undefined ? {} : { section }),
@@ -141,9 +160,9 @@ export function createNoticeLoader(ctx: InPageEdit) {
         const native = await loadNative(ctx, target, signal)
         if (native !== undefined) return native
       } catch (error) {
-        const code = String((error as { code?: string } | null)?.code)
-        if (signal.aborted || !metadataFallbackErrors.has(code)) throw error
-        if (code === 'unknown_action') metadataUnavailable = true
+        const apiError = error as MetadataError | null
+        if (signal.aborted || !metadataFallbackErrors.has(apiError?.code ?? '')) throw error
+        if (isMissingVisualEditor(apiError)) metadataUnavailable = true
       }
     }
 

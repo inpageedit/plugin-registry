@@ -38,13 +38,29 @@ export function renderNotice(html: string, id: number) {
   }
   if (!safe.textContent?.trim() && !safe.querySelector('img[src]')) return
 
+  for (const link of safe.querySelectorAll('a[href]')) {
+    const href = link.getAttribute('href')?.trim()
+    if (!href || href.startsWith('#')) continue
+    link.setAttribute('target', '_blank')
+    const rel = new Set((link.getAttribute('rel') ?? '').split(/\s+/).filter(Boolean))
+    rel.add('noopener').add('noreferrer')
+    link.setAttribute('rel', [...rel].join(' '))
+  }
+
   const content = document.createElement('div')
   content.className = 'ipe-edit-notice__content'
   content.id = `ipe-edit-notice-${id}`
-  const body = document.createElement('div')
-  body.className = 'mw-parser-output'
-  body.append(safe)
-  content.append(body)
+  const wrapped = safe.childElementCount === 1
+    && safe.firstElementChild?.classList.contains('mw-parser-output')
+    && !Array.from(safe.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
+  if (wrapped) {
+    content.append(safe)
+  } else {
+    const body = document.createElement('div')
+    body.className = 'mw-parser-output'
+    body.append(safe)
+    content.append(body)
+  }
 
   const css = [...styles.values()].map((text) => scopedRules(text, content.id)).join('\n')
   if (css.trim()) {
