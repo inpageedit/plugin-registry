@@ -314,8 +314,8 @@ importers:
   packages/quick-patrol:
     dependencies:
       '@inpageedit/core':
-        specifier: ^1.0.0-rc.1
-        version: 1.0.0-rc.1
+        specifier: ^1.0.0
+        version: 1.0.0
 
   packages/retro-ads:
     dependencies:
@@ -669,14 +669,23 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@inpageedit/core@1.0.0':
+    resolution: {integrity: sha512-xLSqhhFQQY+I32s7OPynLfGuftHyDIVDx1v0YxLKWjCP5WWY4Ehi2+917D+RZXlE41FkeV5EigyhCoLHqG1gCA==}
+
   '@inpageedit/core@1.0.0-rc.1':
     resolution: {integrity: sha512-qrLu9EGLc/bxOT6r/uLtX/W5IWOaXdJf1COgg/Z4eRpf2itmgmVx2xnAUsZk9HqrdUkWrmRC8m+ksoTn8Fsr8Q==}
+
+  '@inpageedit/engine@1.0.0':
+    resolution: {integrity: sha512-SkXFKWHwivvxmNp08c5iAePENPCx/TLdeJURyf7gtd7lyWsIksEGoWFx3Btv0oIt5fAXHApy7ZxR+bG7P3csnA==}
 
   '@inpageedit/engine@1.0.0-rc.1':
     resolution: {integrity: sha512-5isOA2n260dkZe70SPbb9yy9iEuO+DftuqrTRpx61VIMGlcA4yfrfZ1NhlnukFYIZj81yz6LZX0P/LXBF7N7gg==}
 
   '@inpageedit/logger@0.2.0':
     resolution: {integrity: sha512-3eGnDt97nXDvMrrE3LnyWEwawvnWpHGR0F22yLF+bl4lTzFeTlDl0FjjoGkXsnvFONAgFaXQU708xNm9rCkqZg==}
+
+  '@inpageedit/modal@2.0.0':
+    resolution: {integrity: sha512-ciAuk6rZ74YwQq8Rr0V3GhGNqXDGlwPlvuKpr97RBChrgrIODNK/6FoAc/2Y/c7jz3aCaxF03ZalF7NFf/wrsw==}
 
   '@inpageedit/modal@2.0.0-rc.1':
     resolution: {integrity: sha512-d4xcTz7G5smprTsUAqBcWMYrjx+W9GWt5hyHXh7Md4znl+FEhnRXaWua/YsX5n8LoUCFjyKN8lQNVXaA3s119w==}
@@ -2265,6 +2274,14 @@ snapshots:
   '@esbuild/win32-x64@0.28.1':
     optional: true
 
+  '@inpageedit/core@1.0.0':
+    dependencies:
+      '@inpageedit/engine': 1.0.0
+      '@inpageedit/modal': 2.0.0
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      cosmokit: 1.8.1
+      solid-js: 2.0.5
+
   '@inpageedit/core@1.0.0-rc.1':
     dependencies:
       '@inpageedit/engine': 1.0.0-rc.1
@@ -2272,6 +2289,13 @@ snapshots:
       '@solidjs/web': 2.0.5(solid-js@2.0.5)
       cosmokit: 1.8.1
       solid-js: 2.0.5
+
+  '@inpageedit/engine@1.0.0':
+    dependencies:
+      '@cordisjs/core': 3.18.1
+      '@inpageedit/logger': 0.2.0
+      schemastery: 3.18.0
+      wiki-saikou: 7.8.1
 
   '@inpageedit/engine@1.0.0-rc.1':
     dependencies:
@@ -2281,6 +2305,8 @@ snapshots:
       wiki-saikou: 7.8.1
 
   '@inpageedit/logger@0.2.0': {}
+
+  '@inpageedit/modal@2.0.0': {}
 
   '@inpageedit/modal@2.0.0-rc.1': {}
 

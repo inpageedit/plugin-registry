@@ -15,6 +15,8 @@ interface RecentChangesResponse {
     query?: {
       recentchanges?: Array<{
         revid?: number
+        userid?: number
+        user?: string
         unpatrolled?: boolean | ''
         patrolled?: boolean | ''
         autopatrolled?: boolean | ''
@@ -33,7 +35,8 @@ function hasRecentChangesWarning(warnings: unknown): boolean {
 export async function isUnpatrolled(
   get: (params: Record<string, string | number>) => Promise<RecentChangesResponse>,
   target: { revid: number; title: string; timestamp: string },
-  current: () => boolean
+  current: () => boolean,
+  viewerWithoutAutopatrol?: { id: number; name: string }
 ): Promise<boolean> {
   const seen = new Set<string>()
   let next: { continue?: string; rccontinue?: string } = {}
@@ -47,13 +50,22 @@ export async function isUnpatrolled(
       rcdir: 'older',
       rctype: 'edit|new',
       rcshow: 'unpatrolled',
-      rcprop: 'ids|patrolled',
+      rcprop: viewerWithoutAutopatrol ? 'ids|patrolled|userid|user' : 'ids|patrolled',
       rclimit: 50,
       ...next,
     })
     if (!current() || hasRecentChangesWarning(data?.warnings)) return false
     const match = data?.query?.recentchanges?.find((entry) => entry.revid === target.revid)
     if (match) {
+      // MediaWiki disallows self-patrol without autopatrol. User IDs distinguish registered
+      // (including temporary) accounts; only anonymous identities need a name comparison.
+      if (viewerWithoutAutopatrol) {
+        const { id, name } = viewerWithoutAutopatrol
+        if (!Number.isSafeInteger(id) || id < 0 || !Number.isSafeInteger(match.userid)) return false
+        if (id === match.userid && (id !== 0 || !name || !match.user || name === match.user)) {
+          return false
+        }
+      }
       const unmarked = (flag: boolean | '' | undefined) => flag === undefined || flag === false
       // Unmarked is not necessarily patrollable (e.g. on new-page-only patrol wikis).
       return (match.unpatrolled === true || match.unpatrolled === '') &&

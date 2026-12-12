@@ -18,119 +18,112 @@ export default {
     const mounted = new Map<CustomIPEModal, {
       release: () => void
       revid?: number
-      button?: HTMLButtonElement
+      request?: object
     }>()
     const pending = new Set<number>()
     const completed = new Set<number>()
     const buttonId = (modal: CustomIPEModal) => `${namespace}-${modal.modalId}`
+    const removeButton = (modal: CustomIPEModal) => {
+      modal.removeButton(buttonId(modal))
+      if (!modal.get$buttons('leftButtons').childElementCount &&
+          !modal.get$buttons('rightButtons').childElementCount) {
+        modal.get$buttons().style.display = 'none'
+      }
+    }
 
     let active = true
     ctx.effect(() => () => {
       active = false
       for (const [modal, { release }] of mounted) {
-        modal.removeButton(buttonId(modal))
+        removeButton(modal)
         release()
       }
       mounted.clear()
     })
 
     ctx.on('quick-diff-ui/loaded', ({ modal, options, compare }) => {
-      const id = buttonId(modal)
-      const existing = mounted.get(modal)
-      if (existing) {
-        modal.removeButton(id)
-        existing.button = undefined
+      let entry = mounted.get(modal)
+      if (entry) {
+        entry.request = undefined
+        entry.revid = undefined
+        removeButton(modal)
       }
       const revid = patrolRevision(options, compare.torevid)
       const { totitle: title, totimestamp: timestamp } = compare
       if (!revid || !title || !timestamp || completed.has(revid) ||
           !ctx.wiki.hasRight('patrol') || modal.isDestroyed) return
 
-      if (!existing) {
+      if (!entry) {
         const release = modal.on(modal.Event.Destroy, () => {
           mounted.delete(modal)
           release()
         })
-        mounted.set(modal, { release })
+        entry = { release }
+        mounted.set(modal, entry)
       }
-      const entry = mounted.get(modal)!
-      let verified = false
+      const request = entry.request = {}
+      // Quick Diff replaces its content as soon as navigation starts, before the next loaded event.
+      const content = modal.get$content().firstElementChild
+      const viewer = ctx.wiki.userInfo
+      const canAutopatrol = ctx.wiki.hasRight('autopatrol')
+      const current = () => active && !modal.isDestroyed && !!content &&
+        mounted.get(modal)?.request === request && modal.get$content().firstElementChild === content &&
+        !completed.has(revid) && ctx.wiki.hasRight('patrol') &&
+        ctx.wiki.hasRight('autopatrol') === canAutopatrol &&
+        ctx.wiki.userInfo.id === viewer.id && ctx.wiki.userInfo.name === viewer.name
 
-      modal.addButton({
-        id,
-        label: '',
-        side: 'left',
-        closeAfter: false,
-        async method() {
-          const button = this
-          if (!verified || !active || modal.isDestroyed || !button.isConnected ||
-              pending.has(revid) || completed.has(revid) || !ctx.wiki.hasRight('patrol')) return
-          pending.add(revid)
-          if ('disabled' in button) button.disabled = true
-          button.textContent = t('working')
-          try {
-            const { data } = await ctx.api.postWithToken<{ patrol?: { rcid?: number } }>('patrol', {
-              action: 'patrol',
-              revid,
-            })
-            if (!data?.patrol?.rcid) throw new Error('Missing patrol result')
-            completed.add(revid)
-            if (!active) return
-            for (const [view, item] of mounted) {
-              if (item.revid === revid && item.button?.isConnected) {
-                view.removeButton(item.button)
-                item.button = undefined
-              }
-            }
-            ctx.modal.notify('success', { title: t('success', revid), closeAfter: 3000 })
-          } catch {
-            if (!active) return
-            if (button.isConnected) {
-              button.textContent = t('patrol')
-              if ('disabled' in button) button.disabled = false
-            }
-            ctx.modal.notify('error', {
-              title: t('failed', revid),
-              content: t('failedHint'),
-              closeAfter: 5000,
-            })
-          } finally {
-            pending.delete(revid)
-          }
-        },
-      })
-
-      // Own footer button only. It stays hidden until the exact RC entry is confirmed.
-      // Navigating in the same modal removes its footer buttons before requesting the next diff.
-      const button = Array.from(modal.get$buttons('leftButtons').querySelectorAll('button'))
-        .find((el) => el.id === id)
-      if (!button) {
-        modal.removeButton(id)
-        return
-      }
-      entry.button = button
-      entry.revid = revid
-      button.hidden = true
-      button.style.display = 'none'
-      const current = () => active && !modal.isDestroyed && button.isConnected && !completed.has(revid)
       void Promise.all([
-        isUnpatrolled((params) => ctx.api.get(params), { revid, title, timestamp }, current),
+        isUnpatrolled((params) => ctx.api.get(params), { revid, title, timestamp }, current,
+          canAutopatrol ? undefined : viewer),
         ready,
-      ])
-        .then(([eligible, localized]) => {
-          if (!current()) return
-          if (!eligible || !localized || !ctx.wiki.hasRight('patrol')) {
-            modal.removeButton(button)
-            return
-          }
-          button.textContent = t('patrol')
-          verified = true
-          button.hidden = false
-          button.style.removeProperty('display')
+      ]).then(([eligible, localized]) => {
+        if (!eligible || !localized || !current()) return
+        entry.revid = revid
+        modal.addButton({
+          id: buttonId(modal),
+          label: t('patrol'),
+          side: 'left',
+          closeAfter: false,
+          async method() {
+            const button = this
+            if (!current() || !button.isConnected || pending.has(revid)) return
+            pending.add(revid)
+            if ('disabled' in button) button.disabled = true
+            button.textContent = t('working')
+            try {
+              const { data } = await ctx.api.postWithToken<{ patrol?: { rcid?: number } }>('patrol', {
+                action: 'patrol',
+                revid,
+              })
+              if (!data?.patrol?.rcid) throw new Error('Missing patrol result')
+              completed.add(revid)
+              if (!active) return
+              for (const [view, item] of mounted) {
+                if (item.revid === revid) {
+                  removeButton(view)
+                  item.revid = undefined
+                }
+              }
+              ctx.modal.notify('success', { title: t('success', revid), closeAfter: 3000 })
+            } catch {
+              if (!active) return
+              if (button.isConnected) {
+                button.textContent = t('patrol')
+                if ('disabled' in button) button.disabled = false
+              }
+              ctx.modal.notify('error', {
+                title: t('failed', revid),
+                content: t('failedHint'),
+                closeAfter: 5000,
+              })
+            } finally {
+              pending.delete(revid)
+            }
+          },
         })
-        .catch(() => {
-          if (current()) modal.removeButton(button)
-        })
+      }).catch(() => {
+        // No button was mounted unless eligibility and translation checks both succeeded.
+      })
     })
   },
 }
