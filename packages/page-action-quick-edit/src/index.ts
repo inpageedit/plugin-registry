@@ -1,17 +1,16 @@
 import './style.css'
 import type { InPageEdit, IWikiTitle } from '@inpageedit/core'
 import { editAnchors, editPlacement, mountActions } from './skin'
+import en from './locales/en.json'
+import ja from './locales/ja.json'
+import zhHans from './locales/zh-hans.json'
+import zhHant from './locales/zh-hant.json'
 
 const namespace = 'pageActionQuickEdit'
 type Page = InPageEdit['currentPage']
 type EditOptions = NonNullable<Parameters<InPageEdit['quickEditUI']['open']>[0]>
 
-const messages = {
-  en: { title: 'Page Action Quick Edit', quickEdit: 'Quick edit', editLead: 'Edit lead', showLead: 'Show Edit lead on the latest revision' },
-  ja: { title: 'ページ操作：クイック編集', quickEdit: 'クイック編集', editLead: '導入部を編集', showLead: '最新版で「導入部を編集」を表示する' },
-  'zh-hans': { title: '页面操作：快速编辑', quickEdit: '快速编辑', editLead: '编辑序言', showLead: '在最新版本显示「编辑序言」' },
-  'zh-hant': { title: '頁面操作：快速編輯', quickEdit: '快速編輯', editLead: '編輯序言', showLead: '在最新版本顯示「編輯序言」' },
-}
+const messages = { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant }
 
 const revisionParams = ['oldid', 'diff', 'diffonly', 'direction', 'veaction']
 const isRevision = (id: unknown): id is number => typeof id === 'number' && Number.isSafeInteger(id) && id > 0
@@ -91,11 +90,22 @@ export default {
     const initialUrl = documentUrl(ctx.currentPage.url)
     const msg = (key: keyof typeof messages.en) => ctx.$(`${namespace}.${key}`)
     const prefs = ctx.preferences.define(namespace, {
-      schema: ctx.Schema.object({ editLead: ctx.Schema.boolean().default(false) }),
+      schema: ctx.Schema.object({
+        editLead: ctx.Schema.boolean().default(false),
+        leadOnly: ctx.Schema.boolean().default(false),
+      }),
       form: {
         category: 'editor',
         title: '.title',
-        fields: [{ key: 'editLead', type: 'boolean', label: '.showLead' }],
+        fields: [
+          { key: 'editLead', type: 'boolean', label: '.showLead' },
+          {
+            key: 'leadOnly',
+            type: 'boolean',
+            label: '.showOnlyLead',
+            disabledWhen: { editLead: false },
+          },
+        ],
       },
     })
 
@@ -124,12 +134,15 @@ export default {
         break
       }
       if (!anchor || !native || !options) return clear()
-      const lead = prefs.get('editLead') && canEditLead(ctx, options, initialUrl)
+      const leadEnabled = prefs.get('editLead')
+      const quick = !(leadEnabled && prefs.get('leadOnly'))
+      const lead = leadEnabled && canEditLead(ctx, options, initialUrl)
+      if (!quick && !lead) return clear()
       const label = msg('quickEdit')
       const leadLabel = msg('editLead')
       const placement = editPlacement(anchor)
       const destination = placement.overflow ?? placement.reference
-      const key = JSON.stringify([anchor.href, options, lead, label, leadLabel])
+      const key = JSON.stringify([anchor.href, options, quick, lead, label, leadLabel])
       if (previousAnchor === anchor && previousPlacement === destination && previousKey === key &&
           buttons.every((item) => item.isConnected && item.parentElement ===
             (placement.overflow ?? placement.reference.parentElement))) return
@@ -140,6 +153,7 @@ export default {
         link.href = href
         link.textContent = text
         link.className = 'ipe-page-action-quick-edit'
+        if (section === 0) link.classList.add('ipe-page-action-edit-lead')
         if (anchor.classList.contains('cdx-button')) {
           link.classList.add('cdx-button', 'cdx-button--fake-button')
         }
@@ -154,7 +168,8 @@ export default {
         return link
       }
 
-      const links = [newLink(label, anchor.href)]
+      const links = []
+      if (quick) links.push(newLink(label, anchor.href))
       if (lead) links.push(newLink(leadLabel, native.getURL({ action: 'edit', section: '0' }).href, 0))
       buttons = mountActions(placement, links)
       previousAnchor = anchor

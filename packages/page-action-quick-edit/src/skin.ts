@@ -92,17 +92,18 @@ export function mountActions(
   links: HTMLAnchorElement[]
 ): HTMLElement[] {
   const { reference, nativeItem, layout, overflow } = placement
+  const isLead = (link: HTMLAnchorElement) => link.classList.contains('ipe-page-action-edit-lead')
   if (layout === 'inline') {
     if (nativeItem.classList.contains('page-tool-link')) {
-      for (const [index, link] of links.entries()) {
+      for (const link of links) {
         link.classList.add('page-tool-link', 'ipe-page-action-moeskin')
-        addIcon(link, link.textContent ?? '', index !== 0)
+        addIcon(link, link.textContent ?? '', isLead(link))
       }
     }
     reference.after(...links)
     return links
   }
-  const items = links.map((link, index) => {
+  const items = links.map((link) => {
     const item = document.createElement('li')
     for (const name of ['mw-list-item', 'vector-tab-noicon', 'toggle-list-item', 'page-actions-menu__list-item']) {
       if (nativeItem.classList.contains(name)) item.classList.add(name)
@@ -113,10 +114,10 @@ export function mountActions(
       link.classList.add('cdx-button', 'cdx-button--fake-button', 'cdx-button--fake-button--enabled',
         'cdx-button--weight-quiet', 'cdx-button--icon-only')
       link.classList.add(layout === 'citizen' ? 'citizen-cdx-button--size-large' : 'cdx-button--size-large')
-      addIcon(link, label, index !== 0)
+      addIcon(link, label, isLead(link))
     } else if (layout === 'timeless') {
       link.classList.add('ipe-page-action-timeless')
-      addIcon(link, link.textContent ?? '', index !== 0, true)
+      addIcon(link, link.textContent ?? '', isLead(link), true)
     } else if (document.body.classList.contains('skin-vector-2022')) {
       const label = document.createElement('span')
       label.textContent = link.textContent
