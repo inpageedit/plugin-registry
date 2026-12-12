@@ -1,9 +1,14 @@
 import type { InPageEdit } from '@inpageedit/core'
+import en from './locales/en.json'
+import ja from './locales/ja.json'
+import zhHans from './locales/zh-hans.json'
+import zhHant from './locales/zh-hant.json'
 
 export default {
   name: 'edit-any-page',
   inject: ['toolbox', 'quickEditUI'],
   apply(ctx: InPageEdit) {
+    void ctx.i18n.define('editAnyPage', { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const PencilBolt = () => {
       const i = document.createElement('i')
       i.classList.add('x-icon')
@@ -13,12 +18,12 @@ export default {
     ctx.toolbox.addButton({
       id: 'edit-any-page',
       icon: PencilBolt(),
-      tooltip: 'Edit any page',
+      tooltip: () => ctx.$('.title'),
       onClick: () => {
         const form = document.createElement('form')
         const input = document.createElement('input')
         input.type = 'text'
-        input.placeholder = 'Enter page name'
+        input.placeholder = ctx.$('.pageNameHint')
         input.value = ctx.currentPage.wikiTitle?.getPrefixedText() ?? ''
         input.style.width = '100%'
         form.appendChild(input)
@@ -30,7 +35,7 @@ export default {
         }
         const modal = ctx.modal.confirm(
           {
-            title: 'Edit any page',
+            title: ctx.$('.title'),
             content: form,
             center: true,
             className: 'in-page-edit',
