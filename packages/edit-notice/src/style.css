@@ -1,0 +1,15 @@
+.ipe-edit-notice > summary {
+  color: var(--ipe-color-primary, LinkText);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.ipe-edit-notice__content {
+  margin-block-start: 0.5em;
+  max-block-size: min(30vh, 18rem);
+  overflow: auto;
+}
+
+.ipe-edit-notice__content img {
+  max-inline-size: 100%;
+}
