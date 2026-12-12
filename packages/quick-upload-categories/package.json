@@ -38,7 +38,8 @@
       "main_export": "default"
     },
     "dev_loader": {
-      "entry": "src/index.ts"
+      "entry": "src/index.ts",
+      "styles": ["src/style.css"]
     }
   },
   "devDependencies": { "@inpageedit/core": "1.0.0-rc.1" },

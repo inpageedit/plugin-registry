@@ -1,11 +1,15 @@
 const spaces = /[ _]+/g
 
+function categoryPrefixEnd(value: string, aliases: readonly string[]): number {
+  const colon = value.indexOf(':')
+  return colon >= 0 &&
+    aliases.includes(value.slice(0, colon).replace(spaces, ' ').trim().toLowerCase())
+    ? colon + 1
+    : 0
+}
+
 export function categoryName(value: string, aliases: readonly string[]): string {
-  let name = value.replace(spaces, ' ').trim()
-  const colon = name.indexOf(':')
-  if (colon >= 0 && aliases.includes(name.slice(0, colon).trim().toLowerCase())) {
-    name = name.slice(colon + 1).trim()
-  }
+  const name = value.slice(categoryPrefixEnd(value, aliases)).replace(spaces, ' ').trim()
   if (!name || /[\u0000-\u001f\u007f#<>[\]|{}]/.test(name) || /^\.{1,2}(?:\/|$)/.test(name)) {
     return ''
   }
@@ -13,6 +17,26 @@ export function categoryName(value: string, aliases: readonly string[]): string 
     return ''
   }
   return name
+}
+
+export function categorySearch(value: string, aliases: readonly string[]) {
+  const end = categoryPrefixEnd(value, aliases)
+  const prefix = end ? value.slice(0, end) + (value.slice(end).match(/^\s*/)?.[0] ?? '') : ''
+  // The datalist also filters by the typed value; keep a recognized prefix on its options.
+  return { term: categoryName(value, aliases), prefix }
+}
+
+export function canAddCategories(state: {
+  status: string
+  retryable: boolean
+  overwrite?: boolean | string
+}): boolean {
+  return (
+    !state.overwrite &&
+    (state.status === 'queued' ||
+      state.status === 'paused' ||
+      (state.status === 'error' && state.retryable))
+  )
 }
 
 export function categoryKey(name: string, firstLetter: boolean): string {

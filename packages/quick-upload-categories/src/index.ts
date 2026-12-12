@@ -1,5 +1,11 @@
 import type { InPageEdit } from '@inpageedit/core'
-import { appendCategories, categoryKey, categoryName } from './categories.js'
+import {
+  appendCategories,
+  canAddCategories,
+  categoryKey,
+  categoryName,
+  categorySearch,
+} from './categories.js'
 import en from './locales/en.json'
 import zhHans from './locales/zh-hans.json'
 import zhHant from './locales/zh-hant.json'
@@ -14,10 +20,13 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(name, { en, 'zh-hans': zhHans, 'zh-hant': zhHant })
     ctx.on('quick-upload-ui/opened', (view) => {
-      // The registry's build-time types can predate a newly added core API.
+      // Both local and URL queue entries expose these methods. The registry builds against older types.
       const selection = (
         view as typeof view & {
-          editableSelection?: () => ReturnType<typeof view.items>
+          editableSelection?: () => readonly Pick<
+            ReturnType<typeof view.items>[number],
+            'state' | 'update'
+          >[]
         }
       ).editableSelection
       if (!selection) return
@@ -116,34 +125,35 @@ export default {
             clearTimeout(timer)
             const version = ++sequence
             suggestions.replaceChildren()
-            const term = categoryName(input.value, ['category'])
-            if (!term || signal.aborted) return
+            const value = input.value
+            if (!value.trim() || signal.aborted) return
             timer = setTimeout(() => {
-              void view.target.client
-                .get({
+              const search = async () => {
+                const aliases = value.includes(':') ? (await loadSiteInfo()).aliases : []
+                const { term, prefix } = categorySearch(value, aliases)
+                if (!term || signal.aborted || sequence !== version) return
+                const { data } = await view.target.client.get({
                   action: 'query',
                   list: 'allcategories',
                   acprefix: term,
                   aclimit: 10,
                 })
-                .then(({ data }) => {
-                  if (signal.aborted || sequence !== version) return
-                  suggestions.replaceChildren(
-                    ...(data?.query?.allcategories ?? []).flatMap(
-                      (row: { category?: string; '*'?: string }) => {
-                        const value = row.category ?? row['*']
-                        if (!value) return []
-                        const option = doc.createElement('option')
-                        option.value = value
-                        return [option]
-                      }
-                    )
+                if (signal.aborted || sequence !== version) return
+                suggestions.replaceChildren(
+                  ...(data?.query?.allcategories ?? []).flatMap(
+                    (row: { category?: string; '*'?: string }) => {
+                      const name = row.category ?? row['*']
+                      if (!name) return []
+                      const option = doc.createElement('option')
+                      option.value = prefix + name
+                      return [option]
+                    }
                   )
-                })
-                .catch(() => {
-                  if (!signal.aborted && sequence === version)
-                    status.textContent = t('searchFailed')
-                })
+                )
+              }
+              void search().catch(() => {
+                if (!signal.aborted && sequence === version) status.textContent = t('searchFailed')
+              })
             }, 250)
           },
           { signal }
@@ -188,13 +198,7 @@ export default {
           () => {
             let count = 0
             const chosen = [...names]
-            const files = selection().filter((item) => {
-              const state = item.state()
-              return (
-                !state.overwrite &&
-                (state.status === 'queued' || (state.status === 'error' && state.retryable))
-              )
-            })
+            const files = selection().filter((item) => canAddCategories(item.state()))
             if (!files.length) {
               status.textContent = t('noFiles')
               return
@@ -207,9 +211,9 @@ export default {
                 const editable = new Set(selection())
                 for (const item of files) {
                   if (!editable.has(item)) continue
-                  const { description, status: current, overwrite, retryable } = item.state()
-                  if (overwrite || !(current === 'queued' || (current === 'error' && retryable)))
-                    continue
+                  const state = item.state()
+                  if (!canAddCategories(state)) continue
+                  const { description } = state
                   const next = appendCategories(description, chosen, aliases, firstLetter)
                   if (next === description) continue
                   item.update({ description: next })
