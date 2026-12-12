@@ -302,6 +302,12 @@ importers:
         specifier: ^8.1.6
         version: 8.1.6
 
+  packages/quick-upload-categories:
+    devDependencies:
+      '@inpageedit/core':
+        specifier: 1.0.0-rc.1
+        version: 1.0.0-rc.1
+
   packages/retro-ads:
     dependencies:
       '@inpageedit/core':

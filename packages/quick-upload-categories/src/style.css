@@ -1,0 +1,18 @@
+.ipe-upload-categories {
+  margin-block-start: 0.5rem;
+}
+.ipe-upload-categories__controls,
+.ipe-upload-categories__picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.35rem;
+}
+.ipe-upload-categories__controls label {
+  display: grid;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.ipe-upload-categories__picked:not(:empty) {
+  margin-block-start: 0.35rem;
+}

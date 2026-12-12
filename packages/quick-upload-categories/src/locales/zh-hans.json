@@ -1,0 +1,13 @@
+{
+  "label": "分类",
+  "placeholder": "输入分类名",
+  "choose": "选入分类",
+  "apply": "添加到所选文件",
+  "remove": "移除分类",
+  "searchFailed": "分类搜索失败，仍可手动输入名称。",
+  "lookupFailed": "无法读取上传站点的分类设置。",
+  "invalid": "请输入有效的分类名。",
+  "noFiles": "请至少选择一个可编辑的新文件。",
+  "applied": "已为 {count} 个文件添加分类。",
+  "unchanged": "未修改任何文件描述。"
+}
