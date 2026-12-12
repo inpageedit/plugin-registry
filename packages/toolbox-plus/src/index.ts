@@ -21,6 +21,11 @@ import './style.css'
 
 const NS = 'toolboxPlus'
 const CORNERS: Corner[] = ['bottom-right', 'bottom-left', 'top-right', 'top-left']
+const DEFAULT_OFFSET = 32
+/** Closest the toggler may sit to the edge of the screen (px). */
+const EDGE = 8
+/** How far (s × velocity) a throw carries the toolbox past where it was let go. */
+const THROW = 0.08
 /** Pointer travel (px) before a press on the toggler becomes a drag instead of a click. */
 const DRAG_THRESHOLD = 5
 
@@ -39,6 +44,9 @@ export default {
     const prefs = ctx.preferences.define(NS, {
       schema: ctx.Schema.object({
         corner: ctx.Schema.union(CORNERS).default('bottom-right'),
+        // Distance (px) of the toolbox from the two edges of its corner; 32 = the default 2em.
+        offsetX: ctx.Schema.natural().default(DEFAULT_OFFSET),
+        offsetY: ctx.Schema.natural().default(DEFAULT_OFFSET),
         order: ctx.Schema.array(
           ctx.Schema.object({
             id: ctx.Schema.string().required(),
@@ -80,6 +88,13 @@ export default {
     let container: HTMLElement | undefined
     let toggler: HTMLElement | undefined
     let corner = prefs.get('corner')
+    let place = { x: prefs.get('offsetX'), y: prefs.get('offsetY') }
+
+    function setPlace(root: HTMLElement) {
+      root.dataset.tbpCorner = corner
+      root.style.setProperty('--tbp-x', `${place.x}px`)
+      root.style.setProperty('--tbp-y', `${place.y}px`)
+    }
     // Toggler's visual top-left (viewport px) while it moves on its own; undefined at rest.
     let motion: { x: Axis; y: Axis; target: { x: number; y: number }; spring: Spring } | undefined
     let frame = 0
@@ -135,18 +150,21 @@ export default {
     }
 
     /**
-     * Land on `next`. The buttons that change sides glide over with the same bounce (FLIP), and the
-     * toggler springs from wherever it is to its place in the new corner.
+     * Settle at `offset` from the edges of corner `next`. The buttons that change sides glide over
+     * with the same bounce (FLIP), and the toggler springs from wherever it is to its new place.
      */
-    function landOn(next: Corner) {
+    function landOn(next: Corner, offset: { x: number; y: number }) {
       const items = [...container!.querySelectorAll<HTMLElement>('.ipe-toolbox__item')]
       const from = toggler!.getBoundingClientRect()
-      const before = new Map(items.map((el) => [el, offset(el, from)]))
+      const before = new Map(items.map((el) => [el, relative(el, from)]))
       const start = motion ?? { x: { x: from.left, v: 0 }, y: { x: from.top, v: 0 } }
 
       corner = next
-      container!.dataset.tbpCorner = next
+      place = offset
+      setPlace(container!)
       if (prefs.get('corner') !== next) void prefs.set('corner', next)
+      if (prefs.get('offsetX') !== offset.x) void prefs.set('offsetX', offset.x)
+      if (prefs.get('offsetY') !== offset.y) void prefs.set('offsetY', offset.y)
       if (reduced.matches) return rest()
 
       const target = restPosition()
@@ -156,7 +174,7 @@ export default {
       const to = toggler!.getBoundingClientRect()
       for (const el of items) {
         const a = before.get(el)!
-        const b = offset(el, to)
+        const b = relative(el, to)
         const dx = a.x - b.x
         const dy = a.y - b.y
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
@@ -166,7 +184,7 @@ export default {
     }
 
     /** A button's position relative to the toggler. */
-    function offset(el: HTMLElement, anchor: DOMRect) {
+    function relative(el: HTMLElement, anchor: DOMRect) {
       const rect = el.getBoundingClientRect()
       return { x: rect.left - anchor.left, y: rect.top - anchor.top }
     }
@@ -221,7 +239,22 @@ export default {
       if (!dragged) return
       swallowClick = true
       const rect = toggler!.getBoundingClientRect()
-      landOn(nearestCorner(rect.left + rect.width / 2, rect.top + rect.height / 2, innerWidth, innerHeight))
+      // Stays where it is dropped, carried a little further by the throw, and kept on screen.
+      const vx = motion?.x.v ?? 0
+      const vy = motion?.y.v ?? 0
+      const x = clamp(rect.left + vx * THROW, EDGE, innerWidth - rect.width - EDGE)
+      const y = clamp(rect.top + vy * THROW, EDGE, innerHeight - rect.height - EDGE)
+      const next = nearestCorner(x + rect.width / 2, y + rect.height / 2, innerWidth, innerHeight)
+      const left = next.endsWith('left')
+      const top = next.startsWith('top')
+      landOn(next, {
+        x: Math.round(left ? x : innerWidth - x - rect.width),
+        y: Math.round(top ? y : innerHeight - y - rect.height),
+      })
+    }
+
+    function clamp(value: number, min: number, max: number) {
+      return Math.min(Math.max(value, min), Math.max(min, max))
     }
 
     // The click that ends a drag must not toggle the toolbox. Capturing on the container stops it
@@ -237,7 +270,7 @@ export default {
       container = root
       toggler = root.querySelector<HTMLElement>('.ipe-toolbox__toggler') ?? undefined
       if (!toggler) return
-      root.dataset.tbpCorner = corner
+      setPlace(root)
       root.addEventListener('pointerdown', onPointerDown)
       root.addEventListener('click', onClick, true)
       addEventListener('pointermove', onPointerMove)
@@ -253,6 +286,8 @@ export default {
         if (!container) return
         rest()
         delete container.dataset.tbpCorner
+        container.style.removeProperty('--tbp-x')
+        container.style.removeProperty('--tbp-y')
         container.removeEventListener('pointerdown', onPointerDown)
         container.removeEventListener('click', onClick, true)
         removeEventListener('pointermove', onPointerMove)
@@ -263,8 +298,9 @@ export default {
 
     applyOrder(prefs.get('order'))
     prefs.watch('order', (order) => applyOrder(order ?? []))
+    // Picking a corner in Preferences puts the toolbox at the default distance from it.
     prefs.watch('corner', (value) => {
-      if (container && value && value !== corner) landOn(value)
+      if (container && value && value !== corner) landOn(value, { x: DEFAULT_OFFSET, y: DEFAULT_OFFSET })
     })
 
     // ---- Order editor, below the form in Preferences ------------------------------------

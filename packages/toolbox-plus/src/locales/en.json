@@ -1,6 +1,6 @@
 {
   "title": "Toolbox layout",
-  "description": "Drag the toolbox's + button to another corner of the screen; it springs into place and the buttons follow.",
+  "description": "Drag the toolbox's + button anywhere on the screen; it springs into place and the buttons open towards the middle of the screen. Picking a corner here moves it back to that corner.",
   "corner": "Corner",
   "corners": {
     "bottom-right": "Bottom right",

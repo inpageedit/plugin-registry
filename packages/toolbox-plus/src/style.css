@@ -15,13 +15,21 @@
   padding: 0;
 }
 
+/* Free placement: a distance from the two edges of the corner, kept on screen when the window
+   shrinks (3em is the toggler; 8px the closest it may come to an edge). */
+#ipe-edit-toolbox[data-tbp-corner] {
+  --tbp-left-max: calc(100vw - 3em - 8px);
+  --tbp-top-max: calc(100vh - 3em - 8px);
+  right: clamp(8px, var(--tbp-x, 2em), var(--tbp-left-max));
+  bottom: clamp(8px, var(--tbp-y, 2em), var(--tbp-top-max));
+}
 #ipe-edit-toolbox[data-tbp-corner$='left'] {
   right: auto;
-  left: 2em;
+  left: clamp(8px, var(--tbp-x, 2em), var(--tbp-left-max));
 }
 #ipe-edit-toolbox[data-tbp-corner^='top'] {
   bottom: auto;
-  top: 2em;
+  top: clamp(8px, var(--tbp-y, 2em), var(--tbp-top-max));
 }
 #ipe-edit-toolbox[data-tbp-corner$='left'] .ipe-toolbox__toggler {
   right: auto;
