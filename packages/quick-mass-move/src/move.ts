@@ -25,7 +25,7 @@ export function parsePairs(input: string, normalize: (title: string) => string |
   for (const [index, line] of input.split(/\r?\n/).entries()) {
     if (!line.trim()) continue
     if (pairs.length === limit) throw new PlanError('limit', String(limit))
-    const parts = line.split(/\t|\s+→\s+/)
+    const parts = line.includes('\t') ? line.split('\t') : line.split(/\s+(?:→|->)\s+/)
     const from = parts.length === 2 ? normalize(parts[0].trim()) : undefined
     const to = parts.length === 2 ? normalize(parts[1].trim()) : undefined
     if (!from || !to) throw new PlanError('syntax', String(index + 1))

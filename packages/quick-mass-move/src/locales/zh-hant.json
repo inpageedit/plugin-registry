@@ -1,7 +1,7 @@
 {
   "title": "快速批次移動",
   "interval": "移動間隔（秒，0–60 的整數）",
-  "instructions": "每行一對標題，用 Tab 或兩側帶空格的「 → 」分隔，最多 {count} 對。不支援檔案和 MediaWiki 頁面。",
+  "instructions": "每行一對標題，用 Tab 或兩側帶空格的「 → 」或「 -> 」分隔，最多 {count} 對。不支援檔案和 MediaWiki 頁面。",
   "pairs": "舊標題與新標題",
   "reason": "移動理由",
   "defaultReason": "快速批次移動",

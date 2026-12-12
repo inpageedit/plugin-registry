@@ -1,7 +1,7 @@
 {
   "title": "Quick Batch Move",
   "interval": "Interval between moves (whole seconds, 0–60)",
-  "instructions": "Enter up to {count} pairs, one per line, separated by a tab or a spaced arrow ( → ). Files and MediaWiki pages are not supported.",
+  "instructions": "Enter up to {count} pairs, one per line, separated by a tab or a spaced arrow ( → or -> ). Files and MediaWiki pages are not supported.",
   "pairs": "Old and new title pairs",
   "reason": "Move reason",
   "defaultReason": "Quick Batch Move",

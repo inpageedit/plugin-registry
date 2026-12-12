@@ -22,6 +22,9 @@ const mock = (snapshot: unknown[], move?: unknown, normalized?: Array<{ from: st
 const is = (code: PlanError['code']) => (error: unknown) => error instanceof PlanError && error.code === code
 
 test('reads explicit pairs and rejects overlaps, invalid lines and excess rows', () => {
+  assert.deepEqual(parsePairs('A -> B', title => title, 2), [{ from: 'A', to: 'B' }])
+  assert.deepEqual(parsePairs('A -> B\tC', title => title, 2), [{ from: 'A -> B', to: 'C' }])
+  assert.throws(() => parsePairs('A->B', title => title, 2), is('syntax'))
   assert.deepEqual(parsePairs('a → B\n\nc\tD', normalized, 2), [{ from: 'A', to: 'B' }, { from: 'C', to: 'D' }])
   for (const input of ['a → A', 'A → B\nB → C', 'A → B\nB → A', 'A → B\nC → B']) {
     assert.throws(() => parsePairs(input, normalized, 10), is('overlap'))
