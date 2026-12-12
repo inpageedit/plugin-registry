@@ -1,0 +1,22 @@
+{
+  "title": "Toolbox layout",
+  "description": "Drag the toolbox's + button to another corner of the screen; it springs into place and the buttons follow.",
+  "corner": "Corner",
+  "corners": {
+    "bottom-right": "Bottom right",
+    "bottom-left": "Bottom left",
+    "top-right": "Top right",
+    "top-left": "Top left"
+  },
+  "orderHint": "Button order, counted from the toggler outwards. Changes apply at once.",
+  "groups": {
+    "group1": "Column",
+    "group2": "Row"
+  },
+  "actions": {
+    "up": "Move towards the toggler",
+    "down": "Move away from the toggler",
+    "switch": "Move to the other row"
+  },
+  "reset": "Reset order"
+}
