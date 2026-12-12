@@ -28,9 +28,11 @@ export default {
       typeof CodeMirror6 === 'function'
         ? Promise.resolve(CodeMirror6)
         : (async () => {
+          // Pinned to an exact version: a range would ship new remote code to every user
+          // without review. Bump it in a pull request.
           const pkg = await import(
             // @ts-ignore
-            /* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@bhsd/codemirror-mediawiki@4/dist/mw.min.js'
+            /* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@bhsd/codemirror-mediawiki@4.8.3/dist/mw.min.js'
           )
           return pkg.CodeMirror
         })()
