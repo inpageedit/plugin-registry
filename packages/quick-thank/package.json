@@ -27,6 +27,14 @@
     "categories": [
       "utility"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速感谢"
+      },
+      "zh-hant": {
+        "name": "快速感謝"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

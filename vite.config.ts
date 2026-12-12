@@ -177,6 +177,8 @@ function pluginIPEPluginRegistry(options: {
               : packageJson.author?.name || undefined,
           license: packageJson.license || undefined,
           category: ipeConfig.categories?.[0],
+          categories: ipeConfig.categories?.length ? ipeConfig.categories : undefined,
+          i18n: ipeConfig.i18n,
           peer_dependencies: packageJson.peerDependencies,
           source: { type: 'files', loader },
         }

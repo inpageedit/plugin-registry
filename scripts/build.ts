@@ -45,6 +45,7 @@ interface PackageJson {
     name?: string
     description?: string
     categories?: string[]
+    i18n?: Record<string, { name?: string; description?: string }>
     loader?: {
       kind: 'autoload' | 'module' | 'umd' | 'styles'
       entry?: string | null
@@ -113,7 +114,10 @@ function toRegistryPackage(id: string, pkg: PackageJson): MarketPackage {
     license: pkg.license || null,
     homepage: pkg.homepage || null,
     repository: typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url || null,
+    // `category` is the first of `categories`: released 1.0.x cores read only `category`
     category: ipe.categories?.[0] || null,
+    categories: ipe.categories?.length ? ipe.categories : undefined,
+    i18n: ipe.i18n && Object.keys(ipe.i18n).length ? ipe.i18n : undefined,
     verified: true,
     peer_dependencies: pkg.peerDependencies || null,
     source: {
