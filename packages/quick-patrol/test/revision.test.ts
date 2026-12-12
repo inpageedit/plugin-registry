@@ -24,12 +24,42 @@ test('looks up the exact unpatrolled revision by title and timestamp across cont
     if (!params.rccontinue) {
       return { data: { continue: { continue: '||', rccontinue: 'first' }, query: { recentchanges: [{ revid: 12 }] } } }
     }
-    return { data: { query: { recentchanges: [{ revid: 11 }] } } }
+    return { data: { query: { recentchanges: [{ revid: 11, unpatrolled: true }] } } }
   }, target, () => true), true)
   assert.equal(calls.length, 2)
   assert.equal(calls[0].rctitle, target.title)
   assert.equal(calls[0].rcstart, target.timestamp)
   assert.equal(calls[0].rcend, target.timestamp)
-  assert.equal(calls[0].rcshow, '!patrolled')
+  assert.equal(calls[0].rcshow, 'unpatrolled')
   assert.equal(calls[1].rccontinue, 'first')
+})
+
+test('requires an explicit unpatrolled flag, accepting boolean and legacy encodings', async () => {
+  const target = { revid: 11, title: 'Example', timestamp: '2026-12-12T00:00:00Z' }
+  for (const [flags, expected] of [
+    [{ unpatrolled: true }, true],
+    [{ unpatrolled: '' as const }, true],
+    [{}, false],
+    [{ unpatrolled: false, patrolled: false, autopatrolled: false }, false],
+    [{ unpatrolled: true, patrolled: true }, false],
+    [{ unpatrolled: true, autopatrolled: '' as const }, false],
+  ] as const) {
+    assert.equal(await isUnpatrolled(async () => ({
+      data: { query: { recentchanges: [{ revid: 11, ...flags }] } },
+    }), target, () => true), expected)
+  }
+})
+
+test('ignores unrelated warnings but rejects warnings from recentchanges', async () => {
+  const target = { revid: 11, title: 'Example', timestamp: '2026-12-12T00:00:00Z' }
+  for (const [warnings, expected] of [
+    [{ main: 'Unrelated deprecation' }, true],
+    [[{ module: 'main' }], true],
+    [{ recentchanges: 'Could not use the patrol filter' }, false],
+    [[{ module: 'query+recentchanges' }], false],
+  ] as const) {
+    assert.equal(await isUnpatrolled(async () => ({
+      data: { warnings, query: { recentchanges: [{ revid: 11, unpatrolled: true }] } },
+    }), target, () => true), expected)
+  }
 })

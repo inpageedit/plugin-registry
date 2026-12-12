@@ -17,8 +17,9 @@ type Button = {
 function fixture(
   send: (params: Params) => Promise<unknown>,
   getChanges = async (): Promise<unknown> => ({
-    data: { query: { recentchanges: [{ revid: 11 }, { revid: 12 }] } },
-  })
+    data: { query: { recentchanges: [{ revid: 11, unpatrolled: true }, { revid: 12, unpatrolled: true }] } },
+  }),
+  translations: Promise<void> = Promise.resolve()
 ) {
   let allowed = true
   let load: ((data: unknown) => void) | undefined
@@ -38,7 +39,7 @@ function fixture(
     modal: { notify: (type: string, { title }: { title: string }) => notices.push({ type, title }) },
     $: (key: string, params: { revision?: number }) =>
       key + (params.revision ? ':' + params.revision : ''),
-    i18n: { define: () => Promise.resolve() },
+    i18n: { define: () => translations },
     effect: (run: () => () => void) => { dispose = run() },
     on: (event: string, handler: typeof load) => {
       assert.equal(event, 'quick-diff-ui/loaded')
@@ -150,8 +151,12 @@ test('a failed request allows retry and must not affect a newer diff in the same
 test('does not display the action for already patrolled, absent or unknown revisions', async () => {
   for (const reply of [
     async () => ({ data: { query: { recentchanges: [{ revid: 11, patrolled: true }] } } }),
-    async () => ({ data: { query: { recentchanges: [{ revid: 12 }] } } }),
-    async () => ({ data: { warnings: { recentchanges: 'Unsupported filter' }, query: { recentchanges: [{ revid: 11 }] } } }),
+    async () => ({ data: { query: { recentchanges: [{ revid: 12, unpatrolled: true }] } } }),
+    async () => ({ data: { query: { recentchanges: [{
+      revid: 11, unpatrolled: false, patrolled: false, autopatrolled: false,
+    }] } } }),
+    async () => ({ data: { warnings: { recentchanges: 'Unsupported filter' },
+      query: { recentchanges: [{ revid: 11, unpatrolled: true }] } } }),
     async () => { throw new Error('Network error') },
   ]) {
     const h = fixture(async () => { throw new Error('Unexpected write') }, reply)
@@ -173,12 +178,27 @@ test('a late recent changes response from the previous diff cannot show its butt
   w.load(11)
   const previous = w.button!
   w.load(12)
-  resolve[0]({ data: { query: { recentchanges: [{ revid: 11 }] } } })
+  resolve[0]({ data: { query: { recentchanges: [{ revid: 11, unpatrolled: true }] } } })
   await settle()
   assert.equal(previous.isConnected, false)
   assert.equal(w.button?.hidden, true)
-  resolve[1]({ data: { query: { recentchanges: [{ revid: 12 }] } } })
+  resolve[1]({ data: { query: { recentchanges: [{ revid: 12, unpatrolled: true }] } } })
   await settle()
   assert.equal(w.button?.hidden, false)
   assert.deepEqual(h.calls, [])
+})
+
+test('does not show an untranslated button while localization is loading', async () => {
+  let loadTranslations!: () => void
+  const translations = new Promise<void>((resolve) => { loadTranslations = resolve })
+  const h = fixture(async () => { throw new Error('Unexpected write') }, undefined, translations)
+  const w = h.newModal()
+  w.load(11)
+  await settle()
+  assert.equal(w.button?.hidden, true)
+  assert.equal(w.button?.textContent, '')
+  loadTranslations()
+  await settle()
+  assert.equal(w.button?.hidden, false)
+  assert.equal(w.button?.textContent, 'quick-patrol.patrol')
 })

@@ -13,9 +13,21 @@ interface RecentChangesResponse {
     warnings?: unknown
     continue?: { continue?: string; rccontinue?: string }
     query?: {
-      recentchanges?: Array<{ revid?: number; patrolled?: boolean | ''; autopatrolled?: boolean | '' }>
+      recentchanges?: Array<{
+        revid?: number
+        unpatrolled?: boolean | ''
+        patrolled?: boolean | ''
+        autopatrolled?: boolean | ''
+      }>
     }
   }
+}
+
+function hasRecentChangesWarning(warnings: unknown): boolean {
+  if (Array.isArray(warnings)) return warnings.some((warning) =>
+    warning?.module === 'recentchanges' || warning?.module === 'query+recentchanges'
+  )
+  return !!warnings && typeof warnings === 'object' && 'recentchanges' in warnings
 }
 
 export async function isUnpatrolled(
@@ -34,16 +46,18 @@ export async function isUnpatrolled(
       rcend: target.timestamp,
       rcdir: 'older',
       rctype: 'edit|new',
-      rcshow: '!patrolled',
+      rcshow: 'unpatrolled',
       rcprop: 'ids|patrolled',
       rclimit: 50,
       ...next,
     })
-    if (!current() || data?.warnings) return false
+    if (!current() || hasRecentChangesWarning(data?.warnings)) return false
     const match = data?.query?.recentchanges?.find((entry) => entry.revid === target.revid)
     if (match) {
       const unmarked = (flag: boolean | '' | undefined) => flag === undefined || flag === false
-      return unmarked(match.patrolled) && unmarked(match.autopatrolled)
+      // Unmarked is not necessarily patrollable (e.g. on new-page-only patrol wikis).
+      return (match.unpatrolled === true || match.unpatrolled === '') &&
+        unmarked(match.patrolled) && unmarked(match.autopatrolled)
     }
     const continuation = data?.continue
     if (!continuation?.rccontinue || seen.has(continuation.rccontinue)) return false

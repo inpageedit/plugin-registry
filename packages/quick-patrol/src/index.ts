@@ -11,7 +11,8 @@ export default {
   name: namespace,
   inject: ['quickDiffUI', 'wiki', 'api', 'modal', 'i18n'],
   apply(ctx: InPageEdit) {
-    void ctx.i18n.define(namespace, { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
+    const ready = ctx.i18n.define(namespace, { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
+      .then(() => true, () => false)
     const t = (key: keyof typeof en, revision?: number) =>
       ctx.$(`${namespace}.${key}`, { revision })
     const mounted = new Map<CustomIPEModal, {
@@ -57,7 +58,7 @@ export default {
 
       modal.addButton({
         id,
-        label: t('patrol'),
+        label: '',
         side: 'left',
         closeAfter: false,
         async method() {
@@ -112,13 +113,17 @@ export default {
       button.hidden = true
       button.style.display = 'none'
       const current = () => active && !modal.isDestroyed && button.isConnected && !completed.has(revid)
-      void isUnpatrolled((params) => ctx.api.get(params), { revid, title, timestamp }, current)
-        .then((eligible) => {
+      void Promise.all([
+        isUnpatrolled((params) => ctx.api.get(params), { revid, title, timestamp }, current),
+        ready,
+      ])
+        .then(([eligible, localized]) => {
           if (!current()) return
-          if (!eligible || !ctx.wiki.hasRight('patrol')) {
+          if (!eligible || !localized || !ctx.wiki.hasRight('patrol')) {
             modal.removeButton(button)
             return
           }
+          button.textContent = t('patrol')
           verified = true
           button.hidden = false
           button.style.removeProperty('display')
