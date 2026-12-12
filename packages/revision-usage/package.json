@@ -20,7 +20,7 @@
     "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
     "dev_loader": { "entry": "src/index.ts" }
   },
-  "peerDependencies": { "@inpageedit/core": ">=1.0.1" },
+  "peerDependencies": { "@inpageedit/core": "^1.0.1" },
   "peerDependenciesMeta": { "@inpageedit/core": { "optional": true } },
   "devDependencies": { "@inpageedit/core": "1.0.0-rc.1" },
   "author": { "name": "Hoshi4mi", "url": "https://github.com/lovelyCARDINAL" },
