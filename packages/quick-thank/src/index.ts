@@ -21,7 +21,8 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(namespace, { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
       .then(() => true, () => false)
-    const t = (key: keyof typeof en, count?: number) => ctx.$(`${namespace}.${key}`, { count })
+    const t = (key: keyof typeof en, values: { count?: number; revision?: number } = {}) =>
+      ctx.$(`${namespace}.${key}`, values)
     const thanked = new Set<string>()
     const pending = new Set<string>()
     let active = true
@@ -101,7 +102,7 @@ export default {
           }
           if (confirmRows) {
             const snapshot = confirmRows
-            controls.append(t('confirm', snapshot.length), ' ',
+            controls.append(t('confirm', { count: snapshot.length }), ' ',
               button(t('send'), () => void send(snapshot)), ' ',
               button(t('cancel'), () => { confirmRows = undefined; render() }))
           } else {
@@ -120,6 +121,7 @@ export default {
           confirmRows = undefined
           status.textContent = t('loading')
           render()
+          let confirmed = 0
           try {
             for (const revision of rows) {
               if (!current()) break
@@ -133,17 +135,23 @@ export default {
                   source: 'diff',
                   assert: 'user',
                   assertuser: viewerName,
-                })
+                }, { shouldRetry: () => false })
                 if (data?.result?.success !== 1) throw new Error('Missing Thanks result')
                 thanked.add(id)
+                confirmed++
+              } catch {
+                // Stop at an unconfirmed send, without exposing a server error or replaying it.
+                if (current()) {
+                  status.textContent = rows.length > 1
+                    ? t('batchStopped', { count: confirmed, revision: revision.revid })
+                    : t('failed')
+                }
+                return
               } finally {
                 pending.delete(id)
               }
             }
             if (current()) status.textContent = ''
-          } catch {
-            // Stop the batch on a server rejection, rate limit or uncertain result; never auto-retry.
-            if (current()) status.textContent = t('failed')
           } finally {
             busy = false
             render()

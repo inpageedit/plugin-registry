@@ -10,6 +10,7 @@
   "loading": "處理中…",
   "empty": "最近沒有可感謝的修訂。",
   "failed": "請求未能完成。",
+  "batchStopped": "已確認傳送 {count} 次感謝。在修訂 #{revision} 處停止，未傳送後續感謝。",
   "done": "已感謝",
   "forbidden": "請登入後再傳送感謝。",
   "send": "確認傳送"
