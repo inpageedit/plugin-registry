@@ -29,5 +29,5 @@
   "summaryRemove": "Quick Batch Categories: remove {title}",
   "summaryMove": "Quick Batch Categories: {title}",
   "summaryAdd": "Quick Batch Categories: add {title}",
-  "editInterval": "Edit interval (seconds, 0–60; 0 disables the wait)"
+  "editInterval": "Edit interval (whole seconds, 0–60; 0 disables the wait)"
 }

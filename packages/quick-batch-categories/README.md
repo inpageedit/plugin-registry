@@ -8,6 +8,6 @@ Moves and removals only rewrite a single standalone category link. Replacement p
 
 更换或移除只改一条独立成行的分类链接，更换保留排序键。预检请本站解析修改前后的分类；模板转嵌而来的分类不会被强行改写。跳过模板页、重定向及不可编辑页。保存遇冲突或结果不明即停，不会自动重发。
 
-In the plugin settings, **Edit interval** accepts 0–60 seconds (default: 2). It only waits between saves; a rate limit stops the batch without automatic retries.
+In the plugin settings, **Edit interval** accepts whole seconds from 0 to 60 (default: 3). It only waits between saves; a rate limit stops the batch without automatic retries.
 
-在插件设置中可调整「编辑间隔」（0–60 秒，默认 2 秒）。只在两次保存之间等待；遇到限流会停止批次，不自动重试。
+在插件设置中可调整「编辑间隔」（0–60 秒的整数，默认 3 秒）。只在两次保存之间等待；遇到限流会停止批次，不自动重试。

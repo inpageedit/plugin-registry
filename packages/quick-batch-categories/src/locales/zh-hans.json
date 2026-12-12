@@ -29,5 +29,5 @@
   "summaryRemove": "快速批量分类：移除 {title}",
   "summaryMove": "快速批量分类：{title}",
   "summaryAdd": "快速批量分类：添加 {title}",
-  "editInterval": "编辑间隔（秒，0–60；0 表示不额外等待）"
+  "editInterval": "编辑间隔（秒，0–60 的整数；0 表示不额外等待）"
 }

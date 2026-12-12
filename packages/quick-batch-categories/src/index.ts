@@ -15,7 +15,7 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
-      schema: ctx.Schema.object({ editInterval: ctx.Schema.natural().max(60).default(2) }),
+      schema: ctx.Schema.object({ editInterval: ctx.Schema.natural().max(60).default(3) }),
       form: {
         category: 'editor',
         title: '.title',
