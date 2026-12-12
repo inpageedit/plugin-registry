@@ -42,10 +42,6 @@
       "styles": ["src/style.css"]
     }
   },
-  "devDependencies": { "@inpageedit/core": "1.0.0-rc.1" },
-  "peerDependenciesMeta": {
-    "@inpageedit/core": { "optional": true }
-  },
   "peerDependencies": {
     "@inpageedit/core": "^1.0.1"
   }

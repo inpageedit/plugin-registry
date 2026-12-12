@@ -20,17 +20,6 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(name, { en, 'zh-hans': zhHans, 'zh-hant': zhHant })
     ctx.on('quick-upload-ui/opened', (view) => {
-      // Both local and URL queue entries expose these methods. The registry builds against older types.
-      const selection = (
-        view as typeof view & {
-          editableSelection?: () => readonly Pick<
-            ReturnType<typeof view.items>[number],
-            'state' | 'update'
-          >[]
-        }
-      ).editableSelection
-      if (!selection) return
-
       const doc = view.slots.fileFields.ownerDocument
       const form = doc.createElement('form')
       form.className = 'ipe-upload-categories'
@@ -198,7 +187,7 @@ export default {
           () => {
             let count = 0
             const chosen = [...names]
-            const files = selection().filter((item) => canAddCategories(item.state()))
+            const files = view.editableSelection().filter((item) => canAddCategories(item.state()))
             if (!files.length) {
               status.textContent = t('noFiles')
               return
@@ -208,7 +197,7 @@ export default {
               .then(({ aliases, firstLetter }) => {
                 if (signal.aborted) return
                 // The selection and item status may have changed since the click.
-                const editable = new Set(selection())
+                const editable = new Set(view.editableSelection())
                 for (const item of files) {
                   if (!editable.has(item)) continue
                   const state = item.state()

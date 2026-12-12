@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-edit-any-page",
   "description": "Add \"edit any page\" button to toolbox",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "dragon-fish",
   "license": "MIT",
   "private": true,

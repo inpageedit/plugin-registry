@@ -8,6 +8,7 @@
     "dev": "vite",
     "clean": "rimraf dist",
     "typecheck": "tsc -b",
+    "test": "pnpm --filter ipe-plugin-quick-patrol test",
     "validate": "tsx scripts/validate.ts"
   },
   "devDependencies": {

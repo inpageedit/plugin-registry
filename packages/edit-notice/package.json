@@ -1,0 +1,51 @@
+{
+  "name": "ipe-plugin-edit-notice",
+  "description": "Show MediaWiki namespace and page edit notices above the Quick Edit form.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "$ipe": {
+    "name": "Edit Notice",
+    "categories": [
+      "editor"
+    ],
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-rc.1"
+  },
+  "author": {
+    "name": "Hoshi4mi",
+    "url": "https://github.com/lovelyCARDINAL"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dompurify": "3.5.1"
+  }
+}

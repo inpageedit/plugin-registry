@@ -1,0 +1,20 @@
+{
+  "name": "ipe-plugin-quick-patrol",
+  "description": "Mark the viewed right-hand revision as patrolled from Quick Diff.",
+  "version": "1.0.1",
+  "author": { "name": "Hoshi4mi", "url": "https://github.com/lovelyCARDINAL" },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": ["dist"],
+  "exports": { ".": { "import": "./dist/index.mjs" } },
+  "scripts": { "build": "vite build", "dev": "vite build --watch", "test": "node --import tsx --test test/*.test.ts" },
+  "$ipe": {
+    "name": "Quick Patrol",
+    "categories": ["administration", "editor"],
+    "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
+    "dev_loader": { "entry": "src/index.ts" }
+  },
+  "peerDependencies": { "@inpageedit/core": "^1.0.0" }
+}

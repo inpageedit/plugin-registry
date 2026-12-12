@@ -1,0 +1,17 @@
+{
+  "title": "快速感谢",
+  "page": "页面标题",
+  "query": "查询",
+  "diff": "快速差异",
+  "thank": "感谢",
+  "all": "我特么谢谢宁！",
+  "confirm": "确定感谢这 {count} 个修订？每次感谢都可能通知编辑者。",
+  "cancel": "取消",
+  "loading": "处理中…",
+  "empty": "最近没有可感谢的修订。",
+  "failed": "请求未能完成。",
+  "batchStopped": "已确认发送 {count} 次感谢。在修订 #{revision} 处停止，未发送后续感谢。",
+  "done": "已感谢",
+  "forbidden": "请登录后再发送感谢。",
+  "send": "确认发送"
+}
