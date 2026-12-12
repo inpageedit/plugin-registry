@@ -34,8 +34,9 @@ export default {
         const initial = wikiTitle?.isSpecial('Whatlinkshere')
           ? url.searchParams.get('target') ?? wikiTitle.getMainText().split('/').slice(1).join('/')
           : wikiTitle?.getNamespaceId() === 0 ? wikiTitle.getPrefixedText() : ''
-        const form = document.createElement('form')
-        form.className = 'ipe-disambiguation-assistant'
+        const wrapper = document.createElement('div')
+        wrapper.className = 'ipe-disambiguation-assistant'
+        const searchForm = document.createElement('form')
         const input = document.createElement('input')
         input.type = 'text'
         input.value = initial ?? ''
@@ -47,8 +48,9 @@ export default {
         const status = document.createElement('p')
         status.setAttribute('role', 'status')
         const panel = document.createElement('section')
-        form.append(input, ' ', queryButton, status, panel)
-        const modal = ctx.modal.show({ title: t('title'), content: form, center: true })
+        searchForm.append(input, ' ', queryButton)
+        wrapper.append(searchForm, status, panel)
+        const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true })
         opened = true
         let closed = false
         let busy = false
@@ -72,10 +74,13 @@ export default {
         }
         const setBusy = (value: boolean) => {
           busy = value
-          for (const el of form.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,button')) el.disabled = value
+          for (const el of wrapper.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,button')) el.disabled = value
         }
 
         const renderBacklinks = () => {
+          status.textContent = pages.length && dab
+            ? t(dab.isDisambiguation ? 'pick' : 'manualPick', { title: dab.title })
+            : t('none')
           const list = document.createElement('ul')
           panel.replaceChildren(list)
           for (const page of pages) {
@@ -102,14 +107,13 @@ export default {
             cursor = response.cursor
             if (cursor && cursors.has(cursor.blcontinue)) cursor = undefined
             if (cursor) cursors.add(cursor.blcontinue)
-            status.textContent = pages.length ? t(dab.isDisambiguation ? 'pick' : 'manualPick', { title: dab.title }) : t('none')
             renderBacklinks()
           } catch {
             if (active()) status.textContent = t('failed')
           } finally { setBusy(false) }
         }
 
-        form.addEventListener('submit', async event => {
+        searchForm.addEventListener('submit', async event => {
           event.preventDefault()
           if (!active() || busy) return
           const title = normalize(input.value)
@@ -172,10 +176,7 @@ export default {
             })
             panel.replaceChildren(suggestions, list)
             addButton(panel, 'back', () => {
-              if (!busy && active()) {
-                status.textContent = t('pick', { title: dab?.title })
-                renderBacklinks()
-              }
+              if (!busy && active()) renderBacklinks()
             })
             addButton(panel, 'draft', () => void handOff())
             async function handOff() {

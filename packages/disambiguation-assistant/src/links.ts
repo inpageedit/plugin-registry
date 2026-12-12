@@ -75,7 +75,8 @@ export function applySelections(text: string, selections: Array<{ link: Link; ta
   let out = text
   for (const { link, target } of [...selections].sort((a, b) => b.link.start - a.link.start)) {
     const label = link.label ?? link.target.replace(/_/g, ' ')
-    out = out.slice(0, link.start) + `[[${target}|${label}]]` + out.slice(link.end)
+    const replacement = target === label ? `[[${target}]]` : `[[${target}|${label}]]`
+    out = out.slice(0, link.start) + replacement + out.slice(link.end)
   }
   return out
 }

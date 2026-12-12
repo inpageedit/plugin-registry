@@ -26,6 +26,12 @@ test('updates only selected occurrences and retains displayed labels', () => {
   ]), '[[Mercury (planet)|Planet]] · [[Mercury]] · [[Mercury (surname)|Mercury (name)]]')
 })
 
+test('omits an explicit label only when it exactly matches the new title', () => {
+  const text = '[[Mercury|Mercury (planet)]] [[Mercury|mercury (planet)]]'
+  const changes = plainLinks(text).map(link => ({ link, target: 'Mercury (planet)' }))
+  assert.equal(applySelections(text, changes), '[[Mercury (planet)]] [[Mercury (planet)|mercury (planet)]]')
+})
+
 test('suggests the first plain article link from each bullet, not hatnotes, related links or the dab page itself', () => {
   const text = 'See [[Other]]\n* [[Mercury (planet)]], see [[Planet]]\n** [[Mercury (element)|Metal]]\n' +
     '* [[Mercury (planet)]]\n* [[Mercury]]\n* <nowiki>[[Mercury (band)]]</nowiki>'
