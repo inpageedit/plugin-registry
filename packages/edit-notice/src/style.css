@@ -10,7 +10,7 @@
 .ipe-edit-notice__tip {
   position: absolute;
   top: calc(100% + 0.5em);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 2;
   white-space: nowrap;
   font-size: 12px;
@@ -26,7 +26,7 @@
 
 .ipe-edit-notice.is-announced .ipe-edit-notice__tip,
 .ipe-edit-notice:hover .ipe-edit-notice__tip,
-.ipe-edit-notice:has(:focus-visible) .ipe-edit-notice__tip {
+.ipe-edit-notice__button:focus-visible + .ipe-edit-notice__tip {
   opacity: 1;
 }
 
