@@ -10,7 +10,7 @@ const N = SIZE * SIZE
 const shapes = ['●', '◆', '▲', '■', '★']
 
 export const match3Messages = { en, 'zh-hans': hans, 'zh-hant': hant }
-type Text = (key: keyof typeof en) => string
+type Text = (key: keyof typeof en, vars?: Record<string, string | number>) => string
 const names = ['circle', 'diamond', 'triangle', 'square', 'star'] as const
 
 export function matches(board: readonly number[]) {
