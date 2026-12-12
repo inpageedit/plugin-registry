@@ -1,0 +1,29 @@
+.ipe-match3__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin-block: 0.75rem;
+}
+
+.ipe-arcade .ipe-match3__grid button {
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 0;
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.ipe-match3__grid [data-color="0"] { background: #b83251; }
+.ipe-match3__grid [data-color="1"] { background: #26509f; }
+.ipe-match3__grid [data-color="2"] { background: #247055; }
+.ipe-match3__grid [data-color="3"] { background: #7c4e16; }
+.ipe-match3__grid [data-color="4"] { background: #784d9c; }
+
+.ipe-match3__grid button[aria-pressed="true"] {
+  outline: 3px solid currentColor;
+  outline-offset: -4px;
+}
+
+.ipe-match3__grid button:focus-visible {
+  outline-color: LinkText;
+}

@@ -1,0 +1,16 @@
+{
+  "title": "维基消消乐",
+  "instructions": "交换相邻的两块棋子，让至少三块相同棋子连成一条线。可点击、触摸，或用方向键与回车。",
+  "reset": "新游戏",
+  "score": "得分：{score}",
+  "moves": "剩余步数：{moves}",
+  "end": "游戏结束。",
+  "invalid": "这次交换没有形成消除。",
+  "shuffle": "已无可用交换，棋盘已重排。",
+  "tile": "棋子 {number}：{name}",
+  "circle": "圆形",
+  "diamond": "菱形",
+  "triangle": "三角形",
+  "square": "正方形",
+  "star": "星形"
+}

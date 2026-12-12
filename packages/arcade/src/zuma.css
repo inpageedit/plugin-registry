@@ -1,0 +1,34 @@
+.ipe-arcade-zuma svg {
+  display: block;
+  inline-size: min(100%, 36rem);
+  margin-block: .65rem;
+  background: #111d30;
+  border-radius: .5rem;
+  touch-action: manipulation;
+}
+.ipe-arcade-zuma svg:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.ipe-arcade-zuma__rail {
+  fill: none;
+  stroke: #68809b;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.ipe-arcade-zuma__gate {
+  fill: #090c18;
+  stroke: #e8bd70;
+  stroke-width: 2;
+}
+.ipe-arcade-zuma svg text {
+  fill: white;
+  font: 7px sans-serif;
+  pointer-events: none;
+}
+.ipe-arcade-zuma__shot { stroke-width: 2; }
+.ipe-arcade-zuma__aim {
+  fill: none;
+  stroke: white;
+  stroke-width: 1.5;
+}
