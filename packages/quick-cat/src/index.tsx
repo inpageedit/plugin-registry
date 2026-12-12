@@ -71,8 +71,9 @@ async function getDefaultSortHelp(qc: QuickCatContext): Promise<string> {
     logger.warn('getDefaultSortHelp api failed:', e)
   }
 
+  // Last resort before the built-in string; `mw` is not guaranteed to exist
   try {
-    if (mw.msg) {
+    if (typeof mw !== 'undefined' && mw.msg) {
       const msg = mw.msg(key)
       // mw.msg returns the key itself when the message is missing
       if (msg && msg !== key && !/^[⧼([<]/.test(msg)) {
@@ -172,7 +173,7 @@ function createCategoryRow(
 
   const removeBtn = (
     <button
-      className="ipe-quick-cat__remove"
+      className="ipe-modal-btn ipe-is-small ipe-is-ghost ipe-is-danger ipe-quick-cat__remove"
       type="button"
       title={t('remove')}
       aria-label={t('remove')}
@@ -205,14 +206,18 @@ function createToolbar(
     <span className="ipe-quick-cat__selected-count">{t('selectedCount', { count: 0 })}</span>
   ) as HTMLSpanElement
   const addBtn = (
-    <button className="ipe-quick-cat__add-row" type="button">
+    <button className="ipe-modal-btn ipe-is-small ipe-is-primary ipe-quick-cat__add-row" type="button">
       {createPlusIcon()}
       {t('add')}
     </button>
   ) as HTMLButtonElement
   addBtn.addEventListener('click', onAddRow)
   const deleteBtn = (
-    <button className="ipe-quick-cat__delete-selected" type="button" disabled>
+    <button
+      className="ipe-modal-btn ipe-is-small ipe-is-ghost ipe-is-danger ipe-quick-cat__delete-selected"
+      type="button"
+      disabled
+    >
       {t('deleteSelected')}
     </button>
   ) as HTMLButtonElement
@@ -242,7 +247,7 @@ function createToolbar(
 
   const toolbar = (
     <div className="ipe-quick-cat__toolbar">
-      <label className="ipe-quick-cat__checkbox">
+      <label className="ipe-checkbox">
         {checkAll}
         <span>{t('selectAll')}</span>
       </label>
@@ -304,10 +309,11 @@ function createDefaultSortSection(
   m: CustomIPEModal,
   state: CategoryState,
   list: HTMLDivElement
-): HTMLLabelElement {
+): HTMLDivElement {
   const { t } = qc
   const dsInput = (
     <input
+      id="ipe-quick-cat__ds-input"
       className="ipe-quick-cat__ds-input"
       type="text"
       value={state.defaultSort}
@@ -336,7 +342,7 @@ function createDefaultSortSection(
   })
   const infoBtn = (
     <button
-      className="ipe-quick-cat__ds-info"
+      className="ipe-modal-btn ipe-is-small ipe-is-text ipe-quick-cat__ds-info"
       type="button"
       aria-label={t('defaultSort')}
       onClick={() => {
@@ -354,12 +360,14 @@ function createDefaultSortSection(
     </button>
   ) as HTMLButtonElement
   return (
-    <label className="ipe-quick-cat__ds">
-      <span className="ipe-quick-cat__ds-text">{t('defaultSort')}</span>
-      {infoBtn}
-      {dsInput}
-    </label>
-  ) as HTMLLabelElement
+    <div className="ipe-input-box ipe-quick-cat__ds">
+      <label htmlFor="ipe-quick-cat__ds-input">{t('defaultSort')}</label>
+      <div className="ipe-quick-cat__ds-row">
+        {dsInput}
+        {infoBtn}
+      </div>
+    </div>
+  ) as HTMLDivElement
 }
 
 function createOptionsSection(qc: QuickCatContext, state: CategoryState): HTMLElement {
@@ -389,18 +397,16 @@ function createOptionsSection(qc: QuickCatContext, state: CategoryState): HTMLEl
   })
   return (
     <div className="ipe-quick-cat__options">
-      <div className="ipe-quick-cat__summary-wrap">
-        <label className="ipe-quick-cat__summary-label" htmlFor="ipe-quick-cat__summary">
-          {t('summaryLabel')}
-        </label>
+      <div className="ipe-input-box ipe-quick-cat__summary-wrap">
+        <label htmlFor="ipe-quick-cat__summary">{t('summaryLabel')}</label>
         {summaryInput}
       </div>
       <div className="ipe-quick-cat__options-row">
-        <label className="ipe-quick-cat__checkbox">
+        <label className="ipe-checkbox">
           {minorCheck}
           <span>{t('minorEdit')}</span>
         </label>
-        <label className="ipe-quick-cat__checkbox">
+        <label className="ipe-checkbox">
           {reloadCheck}
           <span>{t('reloadAfterSave')}</span>
         </label>
@@ -508,14 +514,21 @@ async function saveCategories(
       ...(state.forceSave || state.page.lastrevid <= 0 ? {} : { baserevid: state.page.lastrevid }),
     })
     qc.ctx.emit('analytics/event', { feature: 'quick-cat', subtype: 'save', page: state.title })
-    if (!m.isDestroyed) m.close()
+    // A loading modal refuses to close, so it is only destroyed here when the plugin was
+    // disposed mid-save; an inactive ctx would throw on the effect below
+    if (m.isDestroyed) return
+    m.setLoadingState(false).close()
     if (state.reloadAfterSave) {
       modal.notify('success', {
         title: t('saved'),
         content: t('savedDesc'),
         closeAfter: 900,
       })
-      setTimeout(() => window.location.reload(), 1000)
+      // Owned by the plugin ctx so unloading it mid-wait cancels the reload
+      qc.ctx.effect(() => {
+        const timer = setTimeout(() => window.location.reload(), 1000)
+        return () => clearTimeout(timer)
+      })
     } else {
       modal.notify('success', {
         title: t('saved'),
@@ -558,11 +571,13 @@ async function openDialog(
       content: (
         <div className="ipe-quick-cat ipe-quick-cat--loading" />
       ),
-      // className lands on the modal window: keep only compact-buttons there;
-      // plugin styles live on the content root (.ipe-quick-cat)
-      className: 'ipe-modal-compact-buttons',
+      // className lands on the modal window: compact footer buttons plus a hook
+      // for the plugin's own flex layout; plugin styles live on the content root
+      className: 'ipe-modal-compact-buttons ipe-quick-cat-modal',
       sizeClass: 'smallToMedium',
       center: true,
+      // Fill the screen on phones, like IPE's own quick edit and preferences
+      narrowFullscreen: true,
       outSideClose,
     })
     .init()
@@ -661,23 +676,30 @@ export default {
       ctx.currentPage.isEditable &&
       ctx.currentPage.action === 'view'
 
-    ctx.toolbox.addButton({
-      id: PLUGIN_NAME,
-      group: 'group2',
-      index: 0,
-      icon: createTagIcon(),
-      tooltip: () => (canEdit() ? qc.t('tooltip') : qc.t('notEditable')),
-      // Disabled: greyed out by the toolbox instead of hidden
-      disabled: () => !canEdit(),
-      onClick: (e: MouseEvent) => {
-        e.preventDefault()
-        if (!canEdit()) return
-        void openDialog(qc, {
-          defaultSummary: prefs.get('defaultSummary'),
-          defaultMinor: prefs.get('defaultMinor'),
-          outSideClose: prefs.get('outSideClose'),
-        })
-      },
-    })
+    // Re-register on navigation: the toolbox only re-renders on i18n changes
+    let removeButton: (() => void) | null = null
+    const registerButton = () => {
+      removeButton?.()
+      removeButton = ctx.toolbox.addButton({
+        id: PLUGIN_NAME,
+        group: 'group2',
+        index: 0,
+        icon: createTagIcon(),
+        tooltip: () => (canEdit() ? qc.t('tooltip') : qc.t('notEditable')),
+        // Disabled: greyed out by the toolbox instead of hidden
+        disabled: () => !canEdit(),
+        onClick: (e: MouseEvent) => {
+          e.preventDefault()
+          if (!canEdit()) return
+          void openDialog(qc, {
+            defaultSummary: prefs.get('defaultSummary'),
+            defaultMinor: prefs.get('defaultMinor'),
+            outSideClose: prefs.get('outSideClose'),
+          })
+        },
+      })
+    }
+    registerButton()
+    ctx.on('current-page/changed', registerButton)
   },
 }

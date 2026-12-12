@@ -1,19 +1,23 @@
-.ipe-quick-cat { display:flex; flex-direction:column; gap:1rem; min-height:260px; max-height:min(70vh,480px); overflow:hidden; font-size:14px; }
-.ipe-quick-cat--loading, .ipe-quick-cat--error { align-items:center; justify-content:center; text-align:center; color:var(--ipe-color-muted); }
-.ipe-quick-cat--error .ipe-quick-cat__errmsg { color:var(--ipe-color-danger); font-size:.875rem; word-break:break-all; }
-.ipe-quick-cat__toolbar { display:flex; align-items:center; gap:10px; }
-.ipe-quick-cat__checkall { flex:none; }
-.ipe-quick-cat__selected-count { flex:1; font-size:.8rem; color:var(--ipe-color-muted); }
-.ipe-quick-cat__delete-selected {
-  flex:none; padding:4px 12px; font-size:.875rem; cursor:pointer;
-  border:1px solid var(--ipe-color-danger); border-radius:6px;
-  background:color-mix(in srgb, var(--ipe-color-danger) 6%, transparent);
-  color:var(--ipe-color-danger);
+// Inputs, checkboxes and buttons use IPE's own styles (.ipe-input-box,
+// .ipe-checkbox, .ipe-modal-btn): only layout and plugin-specific parts here
+/* The modal body is a flex column so the panel can fill it: on phones the dialog
+   is 100dvh, and the list then takes the leftover height with the toolbar and
+   options sitting at the bottom instead of leaving a gap under them */
+.ipe-modal-modal__window.ipe-quick-cat-modal .ipe-modal-modal__content {
+  display:flex; flex-direction:column;
 }
-.ipe-quick-cat__delete-selected:hover:not(:disabled) { background:var(--ipe-color-danger); color:var(--ipe-color-bg); }
-.ipe-quick-cat__delete-selected:disabled { opacity:.45; cursor:not-allowed; }
-.ipe-quick-cat__list { flex:1; min-height:140px; display:flex; flex-direction:column; gap:6px; overflow-y:auto; padding:2px; }
-.ipe-quick-cat__empty { margin:auto; color:var(--ipe-color-muted); font-size:.9rem; text-align:center; padding:2em 0; }
+.ipe-quick-cat { flex:1 1 auto; display:flex; flex-direction:column; gap:1rem; min-height:260px; max-height:min(70vh,480px); overflow:hidden; }
+/* Fullscreen: fill the screen rather than the desktop height cap */
+@media (max-width: 600px) {
+  .ipe-modal-modal.ipe-is-narrow-fullscreen .ipe-quick-cat { max-height:none; }
+}
+.ipe-quick-cat--loading, .ipe-quick-cat--error { align-items:center; justify-content:center; text-align:center; color:var(--ipe-color-muted); }
+.ipe-quick-cat--error .ipe-quick-cat__errmsg { color:var(--ipe-color-danger); font-size:13px; word-break:break-all; }
+.ipe-quick-cat__toolbar { display:flex; align-items:center; gap:10px; }
+.ipe-quick-cat__selected-count { flex:1; font-size:13px; color:var(--ipe-color-muted); }
+.ipe-quick-cat__delete-selected, .ipe-quick-cat__add-row { flex:none; }
+.ipe-quick-cat__list { flex:1; min-height:140px; display:flex; flex-direction:column; gap:6px; overflow-y:auto; }
+.ipe-quick-cat__empty { margin:auto; color:var(--ipe-color-muted); text-align:center; padding:2em 0; }
 .ipe-quick-cat__row { display:flex; align-items:center; gap:8px; }
 .ipe-quick-cat__row.is-dragging { opacity:.4; }
 .ipe-quick-cat__row.is-drop-before { box-shadow:0 -2px 0 0 var(--ipe-color-primary); }
@@ -24,73 +28,42 @@
   color:var(--ipe-color-muted); padding:4px 2px;
 }
 .ipe-quick-cat__grip:active { cursor:grabbing; }
-.ipe-quick-cat__check { flex:none; margin:0; }
-.ipe-quick-cat__row input:not([type='checkbox']), .ipe-quick-cat__summary-input {
-  width:100%; padding:7px 10px; font-size:.9rem; color:var(--ipe-color-text);
-  background:var(--ipe-color-bg); border:1px solid var(--ipe-color-border);
-  border-radius:6px; outline:none; box-sizing:border-box;
-}
-.ipe-quick-cat__row input:not([type='checkbox']):focus, .ipe-quick-cat__summary-input:focus {
-  border-color:var(--ipe-color-primary);
-  box-shadow:0 0 0 2px color-mix(in srgb, var(--ipe-color-primary) 20%, transparent);
-}
-.ipe-quick-cat__row input:not([type='checkbox'])::placeholder, .ipe-quick-cat__summary-input::placeholder { color:var(--ipe-color-muted); opacity:.7; }
-/* Matches the name input exactly: same specificity (0,2,1) so the modal's
-   global input styles can't override it */
-.ipe-quick-cat__ds input.ipe-quick-cat__ds-input {
-  width:100%; padding:7px 10px; font-size:.9rem; color:var(--ipe-color-text);
-  background:var(--ipe-color-bg); border:1px solid var(--ipe-color-border);
-  border-radius:6px; outline:none; box-sizing:border-box;
-}
-.ipe-quick-cat__ds input.ipe-quick-cat__ds-input:focus {
-  border-color:var(--ipe-color-primary);
-  box-shadow:0 0 0 2px color-mix(in srgb, var(--ipe-color-primary) 20%, transparent);
-}
-.ipe-quick-cat__ds input.ipe-quick-cat__ds-input::placeholder { color:var(--ipe-color-muted); opacity:.7; }
-.ipe-quick-cat__namewrap { position:relative; flex:2; min-width:0; display:flex; align-items:center; }
-.ipe-quick-cat__name { width:100%; }
+.ipe-quick-cat__namewrap { position:relative; flex:2; min-width:0; display:flex; }
+.ipe-quick-cat__name { flex:1; min-width:0; }
 .ipe-quick-cat__sortkey { flex:1.2; min-width:0; }
-.ipe-quick-cat__remove {
-  flex:none; border:none; background:transparent; color:var(--ipe-color-danger);
-  font-size:1rem; line-height:1; cursor:pointer; padding:6px 8px; border-radius:6px;
+/* Icon-only: the base button's padding and depth margin would misplace the icon.
+   Three classes so this wins over .ipe-modal-btn.ipe-is-small whatever the order */
+.ipe-modal-btn.ipe-is-small.ipe-quick-cat__remove,
+.ipe-modal-btn.ipe-is-small.ipe-quick-cat__ds-info {
+  flex:none; width:24px; height:24px; padding:0; margin:0;
 }
-.ipe-quick-cat__remove:hover { background:color-mix(in srgb, var(--ipe-color-danger) 12%, transparent); }
-.ipe-quick-cat__add-row {
-  flex:none; display:inline-flex; align-items:center; gap:6px;
-  padding:4px 12px; font-size:.875rem; cursor:pointer;
-  border:1px solid var(--ipe-color-primary); border-radius:6px;
-  background:color-mix(in srgb, var(--ipe-color-primary) 8%, transparent);
-  color:var(--ipe-color-primary);
-}
-.ipe-quick-cat__add-row:hover { background:color-mix(in srgb, var(--ipe-color-primary) 16%, transparent); }
-.ipe-quick-cat__add-row svg { width:1em; height:1em; }
+.ipe-modal-btn.ipe-is-small.ipe-quick-cat__remove { font-size:13px; line-height:1; }
+.ipe-quick-cat__add-row svg { width:16px; height:16px; }
 .ipe-quick-cat__suggest {
   position:fixed; display:none; left:0; top:0;
   background:var(--ipe-color-bg); border:1px solid var(--ipe-color-border);
-  border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.18);
+  border-radius:var(--ipe-radius); box-shadow:var(--ipe-shadow);
   overflow:auto; max-height:220px; z-index:9999;
 }
 .ipe-quick-cat__suggest-item {
-  display:block; width:100%; text-align:left; padding:7px 12px; font-size:.875rem;
+  display:block; width:100%; text-align:left; padding:7px 12px; font-size:13px;
   border:none; background:transparent; color:var(--ipe-color-text); cursor:pointer;
 }
-.ipe-quick-cat__suggest-item:hover { background:color-mix(in srgb, var(--ipe-color-primary) 10%, transparent); }
-.ipe-quick-cat__suggest-item.is-active { background:color-mix(in srgb, var(--ipe-color-primary) 18%, transparent); }
+.ipe-quick-cat__suggest-item:hover { background:var(--ipe-color-surface); }
+.ipe-quick-cat__suggest-item.is-active { background:var(--ipe-color-primary-soft); color:var(--ipe-color-primary-strong); }
 .ipe-quick-cat__suggest-item.is-redirect { font-style:italic; color:var(--ipe-color-muted); }
-.ipe-quick-cat__suggest-item.is-redirect:hover { background:color-mix(in srgb, var(--ipe-color-primary) 10%, transparent); }
-.ipe-quick-cat__suggest-redirect { margin-left:6px; font-size:.72rem; opacity:.85; font-style:normal; }
-.ipe-quick-cat__ds { display:flex; align-items:center; gap:5px; }
-.ipe-quick-cat__ds-text { flex:none; font-size:.8rem; color:var(--ipe-color-muted); }
-.ipe-quick-cat__ds-info {
-  flex:none; display:inline-flex; align-items:center; justify-content:center;
-  border:none; background:transparent; color:var(--ipe-color-muted);
-  cursor:pointer; padding:2px; border-radius:50%;
+.ipe-quick-cat__suggest-redirect { margin-left:6px; font-size:12px; font-style:normal; opacity:.85; }
+/* Same box as a list row: the same 8px gap, so the default-sort input lines up
+   with the per-row sort keys and the info button with the per-row remove buttons */
+.ipe-quick-cat__ds-row {
+  display:flex; align-items:center; gap:8px;
 }
-.ipe-quick-cat__ds-info svg { width:1.1em; height:1.1em; }
-.ipe-quick-cat__ds-input { flex:1; }
-.ipe-quick-cat__options { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--ipe-color-border); padding-top:12px; }
-.ipe-quick-cat__summary-wrap { display:flex; flex-direction:column; gap:4px; }
-.ipe-quick-cat__summary-label { font-size:.8rem; color:var(--ipe-color-muted); }
-.ipe-quick-cat__options-row { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
-.ipe-quick-cat__checkbox { display:inline-flex; align-items:center; gap:6px; font-size:.875rem; color:var(--ipe-color-text); cursor:pointer; }
-.ipe-quick-cat__checkbox input { margin:0; }
+.ipe-quick-cat__ds-input { flex:1; min-width:0; }
+/* Muted like IPE's own icon buttons (.ipe-quick-edit__tab-action) */
+.ipe-quick-cat__ds-info { color:var(--ipe-color-muted); }
+.ipe-quick-cat__ds-info svg { width:15px; height:15px; }
+.ipe-quick-cat__ds-info:hover:not(:disabled) { color:var(--ipe-color-text); }
+.ipe-quick-cat__options { display:flex; flex-direction:column; gap:14px; border-top:1px solid var(--ipe-color-border); padding-top:14px; }
+.ipe-quick-cat__options-row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+/* Toolbox disc color: set the variable, not background — IPE derives the 3D edge from it */
+#ipe-edit-toolbox #ipe-toolbox__quick-cat-btn { --ipe-toolbox-btn-color: #915bff; }
