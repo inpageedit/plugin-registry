@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { moveOne, parsePairs, pause, PlanError, prepare, runMoves } from '../src/move.js'
+import { moveOne, parsePairs, pause, PlanError, prepare } from '../src/move.js'
 
 const normalized = (title: string) => title.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) || undefined
 const a = { title: 'A', ns: 0, pageid: 8, actions: { move: true, edit: true } }
@@ -58,11 +58,11 @@ test('recheck stops on destination appearance, replaced source or cancellation',
 test('moves by ID without suppressing redirects or retrying; unexpected outcomes stop', async () => {
   const row = { from: 'A', to: 'B', pageid: 8 }
   const good = mock([a, b], { from: 'A', to: 'B', moveoverredirect: false })
-  assert.equal(await moveOne(good.api, row, 'Tester', 'Reason', () => true), true)
+  assert.equal(await moveOne(good.api, row, 'Tester', 'Reason', () => true), 'moved')
   assert.deepEqual(good.calls[1], { method: 'csrf', retry: false, params: { action: 'move',
-    fromid: 8, to: 'B', reason: 'Reason', watchlist: 'nochange', formatversion: 2, assert: 'user', assertuser: 'Tester' } })
+    fromid: 8, to: 'B', reason: 'Reason', watchlist: 'nochange', movetalk: true, formatversion: 2, assert: 'user', assertuser: 'Tester' } })
   const ambiguous = mock([a, b], { from: 'A', to: 'B', moveoverredirect: true })
-  await assert.rejects(moveOne(ambiguous.api, row, 'Tester', 'Reason', () => true))
+  assert.equal(await moveOne(ambiguous.api, row, 'Tester', 'Reason', () => true), 'overwritten')
 })
 
 test('closing the modal interrupts the interval immediately', async () => {
@@ -73,70 +73,40 @@ test('closing the modal interrupts the interval immediately', async () => {
   assert.equal(await pending, false)
 })
 
-const queue = Array.from({ length: 8 }, (_, i) => ({ from: `From ${i}`, to: `To ${i}`, pageid: 20 + i }))
+test('applies explicit choices and only checks a paired talk destination when moving talk', async () => {
+  const pair = { from: 'A', to: 'B' }
+  const row = { ...pair, pageid: 8 }
+  const { api, calls } = mock([{ ...a, talkid: 123 }, { ...b, talkid: 456 }], { ...pair })
+  await assert.rejects(prepare(api, [pair], 'Tester', () => true), is('talkDestination'))
+  await assert.rejects(moveOne(api, row, 'Tester', 'Reason', () => true), is('talkDestination'))
+  const options = { talk: false, subpages: true, noRedirect: true }
+  assert.deepEqual(await prepare(api, [pair], 'Tester', () => true, options), [row])
+  assert.equal(await moveOne(api, row, 'Tester', 'Reason', () => true, options), 'moved')
+  const request = calls.at(-1)?.params
+  assert.equal(request?.movetalk, undefined)
+  assert.equal(request?.movesubpages, true)
+  assert.equal(request?.noredirect, true)
+  assert.equal(calls[0].params.inprop, 'talkid')
+})
 
-test('advanced setting controls the number of in-flight moves; zero remains serial', async () => {
-  for (const [setting, expected] of [[-5, 5], [-4, 4], [-3, 3], [-2, 2], [-1, 1], [0, 1], [-6, 1]]) {
-    let active = 0
-    let peak = 0
-    const moved: number[] = []
-    const { count, failure } = await runMoves(queue, setting, new AbortController().signal, () => true,
-      async () => {
-        peak = Math.max(peak, ++active)
-        await Promise.resolve()
-        active--
-        return true
-      },
-      (index, outcome) => { if (outcome === 'moved') moved.push(index) },
-    )
-    assert.equal(peak, expected)
-    assert.equal(count, queue.length)
-    assert.equal(failure, undefined)
-    assert.equal(new Set(moved).size, queue.length)
+test('reports confirmed main move separately from incomplete talk/subpage work', async () => {
+  const row = { from: 'A', to: 'B', pageid: 8 }
+  for (const [extra, outcome] of [
+    [{ 'talkmove-error-code': 'articleexists' }, 'talkFailed'],
+    [{ 'talkmove-errors': [{ code: 'articleexists' }] }, 'talkFailed'],
+    [{ talkmoveoverredirect: true }, 'overwritten'],
+    [{ subpages: [{ from: 'A/a', to: 'B/a' }, { from: 'A/b', errors: [{ code: 'articleexists' }] }] }, 'subpagesFailed'],
+    [{ 'subpages-talk': { errors: [{ code: 'protectedpage' }] } }, 'subpagesFailed'],
+    [{ subpages: [{ from: 'A/a', to: 'B/a' }] }, 'moved'],
+  ] as const) {
+    const { api } = mock([a, b], { from: 'A', to: 'B', ...extra })
+    assert.equal(await moveOne(api, row, 'Tester', 'Reason', () => true), outcome)
   }
 })
 
-test('first failure stops dispatch and waits for already-sent moves before reporting', async () => {
-  const [fail, inFlight, checking] = Array.from({ length: 3 }, () => Promise.withResolvers<void>())
-  const started: number[] = []
-  const writes: number[] = []
-  const marks: unknown[] = []
-  let settled = false
-  const result = runMoves(queue, -3, new AbortController().signal, () => true,
-    async ({ index }, canSend) => {
-      started.push(index)
-      if (index === 2) { await checking.promise; if (!canSend()) return false }
-      writes.push(index)
-      if (index === 0) await fail.promise
-      if (index === 1) await inFlight.promise
-      return true
-    },
-    (index, mark) => marks.push([index, mark]),
-  ).finally(() => { settled = true })
-  fail.reject(new Error('ratelimited'))
-  await Promise.resolve()
-  assert.equal(settled, false)
-  checking.resolve()
-  inFlight.resolve()
-  const { count, failure } = await result
-  assert.equal(count, 1)
-  assert.equal(failure?.title, 'From 0')
-  assert.deepEqual(started, [0, 1, 2])
-  assert.deepEqual(writes, [0, 1])
-  assert.deepEqual(marks, [[0, 'unconfirmed'], [1, 'moved']])
-})
-
-test('closing waits for dispatched writes and never sends another', async () => {
-  const controller = new AbortController()
-  const sent = Promise.withResolvers<void>()
-  const writes: number[] = []
-  const result = runMoves(queue, -2, controller.signal, () => true, async ({ index }) => {
-    writes.push(index)
-    await sent.promise
-    return true
-  }, () => {})
-  controller.abort()
-  sent.resolve()
-  assert.equal((await result).count, 2)
-  assert.deepEqual(writes, [0, 1])
+test('rejects a parent and child explicitly entered in the same subpage batch', async () => {
+  const { api } = mock([a, b, { ...a, title: 'A/sub', pageid: 9 }, { ...b, title: 'C' }])
+  const pairs = [{ from: 'A', to: 'B' }, { from: 'A/sub', to: 'C' }]
+  await assert.rejects(prepare(api, pairs, 'Tester', () => true, { talk: true, subpages: true, noRedirect: false }), is('overlap'))
+  assert.equal((await prepare(api, pairs, 'Tester', () => true)).length, 2)
 })

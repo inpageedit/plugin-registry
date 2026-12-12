@@ -1,6 +1,6 @@
 {
   "title": "Quick Batch Move",
-  "interval": "Interval between moves (whole seconds)",
+  "interval": "Interval between moves (whole seconds, 0–60)",
   "instructions": "Enter up to {count} pairs, one per line, separated by a tab or a spaced arrow ( → or -> ). Files and MediaWiki pages are not supported.",
   "pairs": "Old and new title pairs",
   "reason": "Move reason",
@@ -9,7 +9,7 @@
   "confirm": "Confirm and move",
   "back": "Back to editing",
   "checking": "Checking pages…",
-  "warning": "{count} moves ready. Review every pair. Old titles will redirect, and talk pages and subpages are not moved. Destinations are checked again, but MediaWiki may overwrite a redirect created just after that check.",
+  "warning": "{count} title pairs ready. Review every pair. MediaWiki can still overwrite an eligible redirect created just after the last check.",
   "syntax": "Invalid or unsupported title pair at line {detail}.",
   "limit": "The limit for this account is {detail} pairs.",
   "overlap": "A title appears more than once (no duplicates, chains or swaps): {detail}",
@@ -22,5 +22,20 @@
   "done": "Confirmed {count} moves.",
   "stopped": "Stopped at {detail}; {count} moves confirmed. Check unconfirmed pages before trying again.",
   "notMoved": "Not moved",
-  "unconfirmed": "Outcome unconfirmed"
+  "unconfirmed": "Outcome unconfirmed",
+  "talkDestination": "The associated talk destination already exists for: {detail}",
+  "talkFailed": "Main page moved, but the talk page did not move.",
+  "overwritten": "A page or talk redirect was overwritten; check before continuing.",
+  "options": "Move options",
+  "moveTalk": "Move associated talk pages",
+  "moveSubpages": "Move subpages",
+  "noRedirect": "Do not leave redirects",
+  "optionsDenied": "The account no longer has permission for the selected move options.",
+  "talkOn": "Move associated talk pages when possible.",
+  "talkOff": "Do not move associated talk pages.",
+  "subpagesOn": "Move subpages as allowed by MediaWiki; these are not listed individually.",
+  "subpagesOff": "Do not move subpages.",
+  "redirectOff": "Do not leave redirects.",
+  "redirectOn": "Leave redirects.",
+  "subpagesFailed": "Main page moved, but some subpages did not move."
 }
