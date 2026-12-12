@@ -1,0 +1,7 @@
+{
+  "patrol": "Mark as patrolled",
+  "working": "Marking…",
+  "success": "Marked revision {revision} as patrolled",
+  "failed": "Could not patrol revision {revision}",
+  "failedHint": "Check that this revision still appears in Recent changes and can be patrolled."
+}
