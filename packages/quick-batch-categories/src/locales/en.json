@@ -28,5 +28,6 @@
   "stopped": "Stopped at {title}. Confirmed {count} edits. Check that page before trying again.",
   "summaryRemove": "Quick Batch Categories: remove {title}",
   "summaryMove": "Quick Batch Categories: {title}",
-  "summaryAdd": "Quick Batch Categories: add {title}"
+  "summaryAdd": "Quick Batch Categories: add {title}",
+  "editInterval": "Edit interval (seconds, 0–60; 0 disables the wait)"
 }

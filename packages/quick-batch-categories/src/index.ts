@@ -1,5 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
-import { existingCategory, listMembers, previewMember, saveMember, type Member, type PlannedEdit } from './batch.js'
+import { existingCategory, listMembers, previewMember, saveMember, waitForEditInterval, type Member, type PlannedEdit } from './batch.js'
 import type { CategoryOperation, NormalizeCategory } from './category.js'
 import en from './locales/en.json'
 import zhHans from './locales/zh-hans.json'
@@ -13,8 +13,16 @@ export default {
   name: id,
   inject: ['toolbox'],
   apply(ctx: InPageEdit) {
-    if (ctx.currentPage.wikiTitle?.getNamespaceId() !== 14) return
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
+    const prefs = ctx.preferences.define(id, {
+      schema: ctx.Schema.object({ editInterval: ctx.Schema.natural().max(60).default(2) }),
+      form: {
+        category: 'editor',
+        title: '.title',
+        fields: [{ key: 'editInterval', type: 'number', label: '.editInterval' }],
+      },
+    })
+    if (ctx.currentPage.wikiTitle?.getNamespaceId() !== 14) return
     const t = (key: keyof typeof en, params: { count?: number; title?: string } = {}) => ctx.$(`${id}.${key}`, params)
     const categoryTitle = (input: string, allowBare = false) => {
       const raw = input.trim()
@@ -30,7 +38,11 @@ export default {
     let active = true
     let opened = false
     let writing = false
-    ctx.effect(() => () => { active = false })
+    let dialog: AbortController | undefined
+    ctx.effect(() => () => {
+      active = false
+      dialog?.abort()
+    })
     ctx.toolbox.addButton({
       id, icon: '📂', tooltip: () => t('title'),
       async onClick() {
@@ -84,15 +96,16 @@ export default {
         wrapper.append(note, mode, ' ', targetInput, status, membersList, results, buttons)
         const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true })
         opened = true
-        let closed = false
+        const controller = dialog = new AbortController()
         const close = () => {
-          if (closed) return
-          closed = true
+          if (controller.signal.aborted) return
+          controller.abort()
+          dialog = undefined
           opened = false
         }
         modal.on(modal.Event.Close, close)
         modal.on(modal.Event.Destroy, close)
-        const current = () => active && !closed && ctx.wiki.userInfo.id === viewerId && ctx.wiki.userInfo.name === viewer
+        const current = () => active && !controller.signal.aborted && ctx.wiki.userInfo.id === viewerId && ctx.wiki.userInfo.name === viewer
         const boxes = new Map<number, HTMLInputElement>()
         const selected = new Map<number, Member>()
         const cursors = new Set<string>()
@@ -226,6 +239,7 @@ export default {
             return
           }
           const { rows, summary } = planned
+          const interval = prefs.get('editInterval')
           planned = undefined
           // Closing the modal stops the loop, but its final request must settle before reopening.
           writing = busy = true
@@ -235,6 +249,7 @@ export default {
           let confirmed = 0
           try {
             for (const row of rows) {
+              if (confirmed && !await waitForEditInterval(interval, controller.signal)) return
               if (!current()) return
               try {
                 await saveMember(ctx.api, row, viewer, summary)

@@ -28,5 +28,6 @@
   "stopped": "在 {title} 停止，已确认保存 {count} 项。重试前请检查该页。",
   "summaryRemove": "快速批量分类：移除 {title}",
   "summaryMove": "快速批量分类：{title}",
-  "summaryAdd": "快速批量分类：添加 {title}"
+  "summaryAdd": "快速批量分类：添加 {title}",
+  "editInterval": "编辑间隔（秒，0–60；0 表示不额外等待）"
 }

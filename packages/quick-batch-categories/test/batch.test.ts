@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { listMembers, previewMember, saveMember } from '../src/batch.js'
+import { listMembers, previewMember, saveMember, waitForEditInterval } from '../src/batch.js'
 import { planCategoryPatch, type NormalizeCategory } from '../src/category.js'
 
 const normalize: NormalizeCategory = (raw) => {
@@ -97,4 +97,13 @@ test('member paging forwards the server continuation without changing the curren
   await listMembers(api, source, page.cursor)
   assert.equal(requests[1].params.cmtitle, 'Category:Old')
   assert.equal(requests[1].params.cmcontinue, 'abc')
+})
+
+test('edit delay can be disabled and closing the modal cancels the waiting request', async () => {
+  const controller = new AbortController()
+  assert.equal(await waitForEditInterval(0, controller.signal), true)
+  const pending = waitForEditInterval(60, controller.signal)
+  controller.abort()
+  assert.equal(await pending, false)
+  assert.equal(await waitForEditInterval(0, controller.signal), false)
 })

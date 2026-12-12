@@ -78,3 +78,19 @@ export async function saveMember(api: Api, row: PlannedEdit, viewer: string, sum
   }, { shouldRetry: () => false })
   if (data?.edit?.result !== 'Success') throw new Error('Edit not confirmed')
 }
+
+/** Wait only between confirmed saves; closing the modal cancels queued work. */
+export function waitForEditInterval(seconds: number, signal: AbortSignal): Promise<boolean> {
+  if (signal.aborted || !seconds) return Promise.resolve(!signal.aborted)
+  return new Promise(resolve => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', cancel)
+      resolve(true)
+    }, seconds * 1000)
+    function cancel() {
+      clearTimeout(timer)
+      resolve(false)
+    }
+    signal.addEventListener('abort', cancel, { once: true })
+  })
+}

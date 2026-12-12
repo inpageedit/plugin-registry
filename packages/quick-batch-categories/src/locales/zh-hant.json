@@ -28,5 +28,6 @@
   "stopped": "在 {title} 停止，已確認儲存 {count} 項。重試前請檢查該頁。",
   "summaryRemove": "快速批次分類：移除 {title}",
   "summaryMove": "快速批次分類：{title}",
-  "summaryAdd": "快速批次分類：新增 {title}"
+  "summaryAdd": "快速批次分類：新增 {title}",
+  "editInterval": "編輯間隔（秒，0–60；0 表示不額外等待）"
 }
