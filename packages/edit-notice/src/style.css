@@ -10,6 +10,7 @@
   position: fixed;
   inset: auto;
   margin: 0;
+  box-sizing: border-box;
   max-inline-size: calc(100vw - 16px);
   padding: 0.4em 0.75em;
   border: 1px solid var(--ipe-color-border, #ddd);

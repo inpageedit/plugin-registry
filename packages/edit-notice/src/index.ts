@@ -7,6 +7,7 @@ import { createNoticeLoader } from './notices.js'
 import './style.css'
 
 const AUTO_HIDE_MS = 6000
+const HAS_POPOVER = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 // Tabler "alert-circle", the same icon family as IPE's built-in buttons.
 const ALERT_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'
 
@@ -40,7 +41,9 @@ export default {
       hint.popover = 'manual'
       hint.setAttribute('role', 'status')
       hint.textContent = ctx.$('editNotice.hint')
-      wrap.append(button, hint)
+      // Browsers without the Popover API (Safari 16, Firefox ESR 115) get the button only.
+      if (HAS_POPOVER) wrap.append(button, hint)
+      else wrap.append(button)
 
       // Notices are wiki content styled for the wiki's own page, not for IPE's theme
       // (dark IPE over a light wiki would hide their text), so paint them like the page.
@@ -56,16 +59,16 @@ export default {
       function openNotice() {
         hideHint()
         if (modal && !modal.isDestroyed) return
+        // The modal hands focus back to whatever was focused when it opened; make that the
+        // button, also when the hint (not focusable) or a browser that skips focus-on-click opened it.
+        button.focus({ preventScroll: true })
         modal = ctx.modal.show({
           title: ctx.$('editNotice.title'),
           content: body,
           sizeClass: 'medium',
           center: true,
         })
-        modal.on(modal.Event.Close, () => {
-          modal = undefined
-          if (button.isConnected) button.focus({ preventScroll: true })
-        })
+        modal.on(modal.Event.Close, () => void (modal = undefined))
       }
       button.addEventListener('click', openNotice)
       hint.addEventListener('click', openNotice)
@@ -74,8 +77,10 @@ export default {
       const EDGE = 8
       function place() {
         const rect = button.getBoundingClientRect()
+        // Once the button scrolls out of view, the hint has nothing to point at.
+        if (rect.bottom <= 0 || rect.top >= innerHeight) return hideHint()
         const width = hint.offsetWidth
-        hint.style.top = `${Math.min(rect.bottom + 6, innerHeight - EDGE - hint.offsetHeight)}px`
+        hint.style.top = `${Math.max(EDGE, Math.min(rect.bottom + 6, innerHeight - EDGE - hint.offsetHeight))}px`
         hint.style.left = `${Math.max(EDGE, Math.min(rect.right - width, innerWidth - EDGE - width))}px`
       }
       let timer: ReturnType<typeof setTimeout> | undefined
@@ -84,7 +89,7 @@ export default {
         removeEventListener('resize', place)
         removeEventListener('scroll', place, true)
         removeEventListener('pointerdown', onPointerDown, true)
-        if (hint.isConnected && hint.matches(':popover-open')) hint.hidePopover()
+        if (HAS_POPOVER && hint.isConnected && hint.matches(':popover-open')) hint.hidePopover()
       }
       function onPointerDown(event: PointerEvent) {
         if (!(event.target instanceof Node && hint.contains(event.target))) hideHint()
@@ -92,7 +97,7 @@ export default {
       // Announce once when the editor opens, without taking focus; it goes on the next
       // outside click or by itself, and the button stays for keyboard and later use.
       requestAnimationFrame(() => {
-        if (!wrap.isConnected) return
+        if (!HAS_POPOVER || !wrap.isConnected) return
         hint.showPopover()
         place()
         addEventListener('resize', place)
@@ -102,7 +107,8 @@ export default {
       })
 
       // A removed popover fires no events, so unmounting cleans up explicitly; the
-      // notice modal goes with the editor.
+      // notice modal goes with the editor. Call after the button is unmounted, so the
+      // modal's focus restore lands on a detached button (a no-op).
       function dispose() {
         hideHint()
         if (modal && !modal.isDestroyed) modal.close()
@@ -164,8 +170,8 @@ export default {
         const notice = noticeButton(content)
         const unmount = ctx.mount(slots.tabActions, notice.wrap)
         entry.unmount = () => {
-          notice.dispose()
           unmount()
+          notice.dispose()
         }
       })().catch((error: unknown) => {
         if (!signal.aborted) ctx.logger.warn('Could not load edit notices', error)
