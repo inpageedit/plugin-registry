@@ -1,0 +1,22 @@
+{
+  "title": "Disambiguation Assistant",
+  "page": "Disambiguation page title",
+  "find": "Find direct backlinks",
+  "more": "Load more",
+  "loading": "Reading the wiki…",
+  "invalid": "Enter an existing, non-redirect article title.",
+  "failed": "Could not read or open this page.",
+  "pick": "Select a page linking to {title}.",
+  "manualPick": "The wiki did not mark {title} as a disambiguation page. Check the title and select a backlink.",
+  "none": "No direct article backlinks.",
+  "changed": "The page changed or already has an edit in progress. No draft was overwritten.",
+  "noDirect": "No simple direct links in {title}. Template-generated links are not changed.",
+  "tooMany": "{title} has more than {count} matches. Use Quick Edit to review it manually.",
+  "review": "{title}: choose a target for each link, or leave it empty to skip.",
+  "target": "Correct article title (blank to skip)",
+  "back": "Back to backlinks",
+  "draft": "Review draft in Quick Edit",
+  "badTarget": "Choose an existing article, not the source disambiguation page, another disambiguation page, or a redirect.",
+  "choose": "Choose at least one replacement.",
+  "summary": "Disambiguation Assistant: retarget links to {title}"
+}
