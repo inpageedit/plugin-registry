@@ -1,0 +1,437 @@
+{
+  "manifest_version": 2,
+  "name": "InPageEdit Official Plugins",
+  "homepage": "https://registry.ipe.wiki",
+  "base_url": "./v2/",
+  "maintainers": [
+    {
+      "name": "Dragon Fish",
+      "url": "https://blog.epb.wiki"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/inpageedit/plugin-registry.git"
+  },
+  "packages": [
+    {
+      "id": "code-mirror",
+      "name": "CodeMirror6",
+      "package_name": "ipe-plugin-code-mirror",
+      "version": "1.0.1",
+      "description": "CodeMirror6 for InPageEdit",
+      "author": "bhsd-harry",
+      "license": null,
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "code-mirror/dist/index.mjs",
+          "styles": [
+            "code-mirror/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "edit-any-page",
+      "name": "Edit Any Page",
+      "package_name": "ipe-plugin-edit-any-page",
+      "version": "1.1.0",
+      "description": "Add \"edit any page\" button to toolbox",
+      "author": "dragon-fish",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "toolbox",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "edit-any-page/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "edit-notice",
+      "name": "Edit Notice",
+      "package_name": "ipe-plugin-edit-notice",
+      "version": "1.0.0",
+      "description": "Show MediaWiki namespace and page edit notices above the Quick Edit form.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-rc.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "edit-notice/dist/index.mjs",
+          "styles": [
+            "edit-notice/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "in-cat-edit",
+      "name": "InCatEdit",
+      "package_name": "ipe-plugin-in-cat-edit",
+      "version": "1.0.0",
+      "description": "Add IPE edit button for category items and their main/talk page.",
+      "author": "PexEric",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": null,
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "in-cat-edit/dist/index.mjs",
+          "styles": [
+            "in-cat-edit/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "page-action-quick-edit",
+      "name": "Page Action Quick Edit",
+      "package_name": "ipe-plugin-page-action-quick-edit",
+      "version": "1.1.0",
+      "description": "Add quick edit and/or a lead-section shortcut next to the native edit action. Supports Vector, Vector 2022, Citizen, Timeless, MonoBook, and MoeSkin.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-rc.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "page-action-quick-edit/dist/index.mjs",
+          "styles": [
+            "page-action-quick-edit/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-cat",
+      "name": "Quick Cat",
+      "package_name": "ipe-plugin-quick-cat",
+      "version": "2.0.0",
+      "description": "Edit page categories: add, remove, rename, sort keys, default sort, autocomplete and drag-to-reorder.",
+      "author": "Wecury",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-rc.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-cat/dist/index.mjs",
+          "styles": [
+            "quick-cat/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-delete",
+      "name": "Quick Delete",
+      "package_name": "ipe-plugin-quick-delete",
+      "version": "2.1.0",
+      "description": "Advanced quick delete plugin",
+      "author": null,
+      "license": null,
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-delete/dist/index.mjs",
+          "styles": [],
+          "main_export": "PluginQuickDelete"
+        }
+      }
+    },
+    {
+      "id": "quick-patrol",
+      "name": "Quick Patrol",
+      "package_name": "ipe-plugin-quick-patrol",
+      "version": "1.0.1",
+      "description": "Mark the viewed right-hand revision as patrolled from Quick Diff.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "administration",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-patrol/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-thank",
+      "name": "Quick Thank",
+      "package_name": "ipe-plugin-quick-thank",
+      "version": "1.0.0",
+      "description": "Preview and thank recent revisions from the IPE toolbox.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "utility",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-thank/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "revision-usage",
+      "name": "Revision Usage",
+      "package_name": "ipe-plugin-revision-usage",
+      "version": "1.0.0",
+      "description": "Show old-revision usage in the built-in Quick Edit tabs (requires the quick-usage/load hook).",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "revision-usage/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "wiki-editor",
+      "name": "WikiEditor",
+      "package_name": "ipe-plugin-wiki-editor",
+      "version": "1.0.0",
+      "description": "WikiEditor for InPageEdit",
+      "author": "dragon-fish",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "wiki-editor/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "april-fool-2021",
+      "name": "IPE 1977",
+      "package_name": "ipe-plugin-april-fool-2021",
+      "version": "2.0.0",
+      "description": "The limited-edition 1977 skin: starry GIF windows, Comic Sans everywhere, rainbow buttons (April Fool's Day 2021)",
+      "author": "leranjun",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "styles",
+          "entry": null,
+          "styles": [
+            "april-fool-2021/style.css"
+          ],
+          "main_export": null
+        }
+      }
+    },
+    {
+      "id": "april-fool-2023",
+      "name": "My Little IPE",
+      "package_name": "ipe-plugin-april-fool-2023",
+      "version": "2.0.1",
+      "description": "IPE Chan - Your powerful MediaWiki AI assistant (April Fool's Day 2023)",
+      "author": null,
+      "license": null,
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "april-fool-2023/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "april-fool-2024",
+      "name": "InPlusEdit",
+      "package_name": "ipe-plugin-april-fool-2024",
+      "version": "2.0.0",
+      "description": "A classic Wikiplus look for InPageEdit: mint windows, square corners, flat buttons (April Fool's Day 2024)",
+      "author": "dragon-fish <dragon-fish@qq.com>",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "styles",
+          "entry": null,
+          "styles": [
+            "april-fool-2024/style.css"
+          ],
+          "main_export": null
+        }
+      }
+    },
+    {
+      "id": "april-fool-2026",
+      "name": "ipe-cli",
+      "package_name": "ipe-plugin-april-fool-2026",
+      "version": "1.0.0",
+      "description": "Command-line interface for InPageEdit (April Fool's Day 2026)",
+      "author": "dragon-fish <dragon-fish@qq.com>",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "april-fool-2026/dist/index.mjs",
+          "styles": [
+            "april-fool-2026/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "retro-ads",
+      "name": "Retro Ads / 神人广告",
+      "package_name": "ipe-plugin-retro-ads",
+      "version": "1.0.0",
+      "description": "Fill the screen with fake 2005-style ads, inspired by dsh-ads",
+      "author": "Hoshi4mi",
+      "license": "BSD-3-Clause",
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-rc.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "retro-ads/dist/index.mjs",
+          "styles": [
+            "retro-ads/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    }
+  ],
+  "generated_at": "2026-12-12T16:30:57.568Z"
+}

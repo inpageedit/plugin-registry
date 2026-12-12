@@ -1,0 +1,45 @@
+{
+  "name": "ipe-plugin-quick-delete",
+  "description": "Advanced quick delete plugin",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "jsx-dom": "^8.1.6"
+  },
+  "$ipe": {
+    "name": "Quick Delete",
+    "categories": [
+      "editor",
+      "administration"
+    ],
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [],
+      "main_export": "PluginQuickDelete"
+    },
+    "dev_loader": {
+      "entry": "src/index.tsx",
+      "styles": [
+        "src/style.scss"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  }
+}

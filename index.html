@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InPageEdit Plugin Registry</title>
+    <link rel="icon" href="https://www.ipe.wiki/images/logo/ipe-next-uwu.png" />
+    <style>
+      /* Tokens follow @inpageedit/modal (--ipe-*), so the page reads as part of InPageEdit */
+      :root {
+        color-scheme: light dark;
+        --ipe-color-primary: #155ee8;
+        --ipe-color-primary-strong: #0044b8;
+        --ipe-color-primary-soft: #e8f1ff;
+        --ipe-color-on-primary: #ffffff;
+        --ipe-color-link: #0050d8;
+        --ipe-color-bg: #ffffff;
+        --ipe-color-surface: #f3f4f7;
+        --ipe-color-border: #dde1e7;
+        --ipe-color-text: #1d2129;
+        --ipe-color-muted: #5b6472;
+        --ipe-color-success: #1e7d4f;
+        --ipe-color-success-soft: #e2f3e9;
+        --ipe-color-warning: #8a5a00;
+        --ipe-color-warning-soft: #fff5df;
+        --ipe-color-danger: #c62828;
+        --ipe-color-danger-soft: #fdecec;
+        --ipe-radius: 8px;
+        --ipe-radius-lg: 12px;
+        --ipe-radius-round: 999px;
+        --ipe-stamp: #cfd5df;
+        --ipe-stud: rgba(29, 33, 41, 0.07);
+        --ipe-font-body:
+          system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+          'Hiragino Sans GB', 'Microsoft YaHei', Roboto, sans-serif;
+        --ipe-font-display:
+          ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, -apple-system,
+          'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        --ipe-font-code:
+          ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ipe-color-primary: #6ea2ff;
+          --ipe-color-primary-strong: #3d6fd6;
+          --ipe-color-primary-soft: #1d2d52;
+          --ipe-color-on-primary: #0b1530;
+          --ipe-color-link: #8db6ff;
+          --ipe-color-bg: #1d2027;
+          --ipe-color-surface: #15171c;
+          --ipe-color-border: #363b47;
+          --ipe-color-text: #e7e9ee;
+          --ipe-color-muted: #a2a9b6;
+          --ipe-color-success: #6fd3a0;
+          --ipe-color-success-soft: #173627;
+          --ipe-color-warning: #f5c063;
+          --ipe-color-warning-soft: #33290f;
+          --ipe-color-danger: #ff8a80;
+          --ipe-color-danger-soft: #3a1d1d;
+          --ipe-stamp: #0c0e12;
+          --ipe-stud: rgba(255, 255, 255, 0.05);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        /* A baseplate: rows of studs */
+        background:
+          radial-gradient(circle, var(--ipe-stud) 3px, transparent 3.5px) 0 0 / 24px 24px,
+          var(--ipe-color-surface);
+        color: var(--ipe-color-text);
+        font: 15px/1.6 var(--ipe-font-body);
+      }
+      a {
+        color: var(--ipe-color-link);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      code {
+        font-family: var(--ipe-font-code);
+        font-size: 0.9em;
+      }
+
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 40px 20px 56px;
+      }
+
+      /* ===== Stamp: the brick look. A solid shadow under the edge; pressing sinks it ===== */
+      .brick {
+        background: var(--ipe-color-bg);
+        border: 2px solid var(--ipe-color-border);
+        border-radius: 18px;
+        box-shadow: 0 5px 0 var(--ipe-stamp);
+      }
+      .btn {
+        --btn-color: var(--ipe-color-bg);
+        --btn-stamp: var(--ipe-stamp);
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 0 16px;
+        border: 2px solid var(--ipe-color-border);
+        border-radius: var(--ipe-radius-round);
+        background: var(--btn-color);
+        color: var(--ipe-color-text);
+        box-shadow: 0 3px 0 var(--btn-stamp);
+        translate: 0 -1px;
+        font: 700 14px var(--ipe-font-display);
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          translate 0.08s,
+          box-shadow 0.08s,
+          filter 0.15s;
+      }
+      .btn:hover {
+        filter: brightness(0.97);
+        text-decoration: none;
+      }
+      .btn:active {
+        translate: 0 2px;
+        box-shadow: 0 0 0 var(--btn-stamp);
+      }
+      .btn:focus-visible,
+      .chip:focus-visible {
+        outline: 2px solid var(--ipe-color-primary);
+        outline-offset: 2px;
+      }
+      .btn.is-primary {
+        --btn-color: var(--ipe-color-primary);
+        --btn-stamp: var(--ipe-color-primary-strong);
+        border-color: transparent;
+        color: var(--ipe-color-on-primary);
+      }
+      .btn.is-small {
+        min-height: 28px;
+        padding: 0 12px;
+        font-size: 13px;
+      }
+      .btn svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+
+      /* ===== Header ===== */
+      .hero {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 28px;
+      }
+      .hero-logo {
+        width: 108px;
+        height: 108px;
+        flex: none;
+        object-fit: contain;
+        filter: drop-shadow(0 5px 0 var(--ipe-stamp));
+        animation: bob 3.2s ease-in-out infinite;
+      }
+      @keyframes bob {
+        50% {
+          translate: 0 -6px;
+        }
+      }
+      .hero-title {
+        margin: 0;
+        font: 900 clamp(28px, 5vw, 40px) / 1.15 var(--ipe-font-display);
+        letter-spacing: -0.01em;
+      }
+      .hero-title .dots {
+        display: inline-flex;
+        gap: 5px;
+        margin-inline-start: 10px;
+        vertical-align: middle;
+      }
+      .hero-title .dots i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--c);
+      }
+      .hero-sub {
+        margin: 6px 0 0;
+        color: var(--ipe-color-muted);
+        font-size: 16px;
+      }
+
+      /* ===== Source panel: registry URL and stats ===== */
+      .source {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px 28px;
+        align-items: center;
+        padding: 20px 24px;
+        margin-bottom: 32px;
+      }
+      .source-label {
+        margin: 0 0 8px;
+        font: 800 13px var(--ipe-font-display);
+        color: var(--ipe-color-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .source-url {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .source-url code {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 14px;
+        border-radius: var(--ipe-radius-round);
+        background: var(--ipe-color-surface);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      .source-hint {
+        margin: 8px 0 0;
+        color: var(--ipe-color-muted);
+        font-size: 13px;
+      }
+      .stats {
+        display: flex;
+        gap: 12px;
+      }
+      .stat {
+        min-width: 92px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--c);
+        box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 65%, black);
+        color: #fff;
+        text-align: center;
+      }
+      .stat b {
+        display: block;
+        font: 900 22px/1.15 var(--ipe-font-display);
+        white-space: nowrap;
+      }
+      .stat span {
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0.92;
+      }
+
+      /* ===== Toolbar: search and category chips ===== */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+      .search {
+        position: relative;
+        flex: 1 1 240px;
+      }
+      .search svg {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        width: 17px;
+        height: 17px;
+        translate: 0 -50%;
+        color: var(--ipe-color-muted);
+        pointer-events: none;
+      }
+      .search input {
+        width: 100%;
+        height: 42px;
+        padding: 0 16px 0 40px;
+        border: 2px solid var(--ipe-color-border);
+        border-radius: var(--ipe-radius-round);
+        background: var(--ipe-color-bg);
+        color: var(--ipe-color-text);
+        box-shadow: 0 3px 0 var(--ipe-stamp);
+        font: inherit;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+      .search input:focus {
+        border-color: var(--ipe-color-primary);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        --c: var(--ipe-color-muted);
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border: 2px solid var(--ipe-color-border);
+        border-radius: var(--ipe-radius-round);
+        background: var(--ipe-color-bg);
+        color: var(--ipe-color-text);
+        box-shadow: 0 3px 0 var(--ipe-stamp);
+        translate: 0 -1px;
+        font: 700 14px var(--ipe-font-display);
+        cursor: pointer;
+        transition:
+          translate 0.08s,
+          box-shadow 0.08s;
+      }
+      .chip::before {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--c);
+      }
+      .chip small {
+        font-size: 12px;
+        opacity: 0.7;
+      }
+      .chip:active {
+        translate: 0 2px;
+        box-shadow: 0 0 0 var(--ipe-stamp);
+      }
+      .chip[aria-pressed='true'] {
+        border-color: transparent;
+        background: var(--c);
+        color: #fff;
+        box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 65%, black);
+      }
+      .chip[aria-pressed='true']::before {
+        background: #fff;
+      }
+
+      /* ===== Plugin cards: each one a brick, studs on its coloured top ===== */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 24px 20px;
+      }
+      .card {
+        --c: var(--ipe-color-muted);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition:
+          translate 0.15s,
+          box-shadow 0.15s;
+      }
+      .card:hover {
+        translate: 0 -3px;
+        box-shadow: 0 8px 0 var(--ipe-stamp);
+      }
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 34px;
+        padding: 0 14px;
+        background: var(--c);
+        color: #fff;
+        font: 800 12px var(--ipe-font-display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .studs {
+        display: flex;
+        gap: 8px;
+      }
+      .studs i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--c) 82%, white);
+        box-shadow:
+          inset 0 -2px 0 color-mix(in srgb, var(--c) 70%, black),
+          0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      .card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px 18px 18px;
+      }
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-name {
+        margin: 0;
+        font: 800 19px/1.25 var(--ipe-font-display);
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 9px;
+        border-radius: var(--ipe-radius-round);
+        background: var(--ipe-color-surface);
+        color: var(--ipe-color-muted);
+        font: 700 12px/1.6 var(--ipe-font-display);
+        white-space: nowrap;
+      }
+      .tag svg {
+        width: 13px;
+        height: 13px;
+      }
+      .tag.is-success {
+        background: var(--ipe-color-success-soft);
+        color: var(--ipe-color-success);
+      }
+      .tag.is-warning {
+        background: var(--ipe-color-warning-soft);
+        color: var(--ipe-color-warning);
+      }
+      .tag.is-danger {
+        background: var(--ipe-color-danger-soft);
+        color: var(--ipe-color-danger);
+      }
+      .card-desc {
+        margin: 0;
+        flex: 1;
+        color: var(--ipe-color-muted);
+      }
+      .card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+        color: var(--ipe-color-muted);
+      }
+      .card-meta li {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+      }
+      .card-meta svg {
+        width: 15px;
+        height: 15px;
+        flex: none;
+      }
+      .card-meta code {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .card-files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 2px dashed var(--ipe-color-border);
+      }
+
+      /* ===== States ===== */
+      .state {
+        padding: 56px 20px;
+        text-align: center;
+        color: var(--ipe-color-muted);
+      }
+      .state b {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ipe-color-text);
+        font: 800 18px var(--ipe-font-display);
+      }
+      .state.is-error b {
+        color: var(--ipe-color-danger);
+      }
+      .loading-bricks {
+        display: inline-flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .loading-bricks i {
+        width: 22px;
+        height: 16px;
+        border-radius: 5px;
+        background: var(--c);
+        box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 65%, black);
+        animation: hop 0.9s ease-in-out infinite;
+      }
+      .loading-bricks i:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .loading-bricks i:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes hop {
+        40% {
+          translate: 0 -10px;
+        }
+      }
+
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 20px;
+        margin-top: 48px;
+        color: var(--ipe-color-muted);
+        font-size: 14px;
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          padding-top: 24px;
+        }
+        .hero {
+          gap: 16px;
+        }
+        .hero-logo {
+          width: 72px;
+          height: 72px;
+        }
+        .hero-title .dots {
+          display: none;
+        }
+        .source {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 18px;
+        }
+        .stats {
+          justify-content: stretch;
+        }
+        .stat {
+          flex: 1;
+          min-width: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <img
+          class="hero-logo"
+          src="https://www.ipe.wiki/images/logo/ipe-next-uwu.png"
+          alt=""
+          width="108"
+          height="108"
+        />
+        <div>
+          <h1 class="hero-title">
+            <span data-i18n="title">Plugin Registry</span
+            ><span class="dots" aria-hidden="true"
+              ><i style="--c: #e91e63"></i><i style="--c: #ffc107"></i><i style="--c: #2196f3"></i
+            ></span>
+          </h1>
+          <p class="hero-sub" data-i18n="subtitle">Pick a few new bricks for InPageEdit</p>
+        </div>
+      </header>
+
+      <main id="app">
+        <div class="state">
+          <div class="loading-bricks" aria-hidden="true">
+            <i style="--c: #e91e63"></i><i style="--c: #ffc107"></i><i style="--c: #2196f3"></i>
+          </div>
+          <b data-i18n="loading">Stacking the bricks…</b>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <a href="https://www.ipe.wiki/" target="_blank" rel="noopener" data-i18n="website"
+          >InPageEdit website</a
+        >
+        <a href="https://github.com/inpageedit/plugin-registry" target="_blank" rel="noopener"
+          >GitHub</a
+        >
+        <a href="registry.v1.json" data-i18n="legacy">Registry for 0.19</a>
+      </footer>
+    </div>
+
+    <script>
+      const REGISTRY_URL = new URL('registry.v2.json', location.href).href
+
+      const MESSAGES = {
+        en: {
+          title: 'Plugin Registry',
+          subtitle: 'Pick a few new bricks for InPageEdit',
+          loading: 'Stacking the bricks…',
+          website: 'InPageEdit website',
+          legacy: 'Registry for 0.19',
+          sourceLabel: 'Registry URL',
+          sourceHint: 'The InPageEdit plugin market reads its plugin list from this URL.',
+          copy: 'Copy',
+          copied: 'Copied',
+          plugins: 'plugins',
+          updated: 'last updated',
+          search: 'Search by name, author or description…',
+          searchLabel: 'Search plugins',
+          categories: 'Categories',
+          all: 'All',
+          editor: 'Editor',
+          toolbox: 'Toolbox',
+          fun: 'Fun',
+          other: 'Other',
+          verified: 'Verified',
+          deprecated: 'Deprecated',
+          insecure: 'Insecure',
+          noDescription: 'This brick has no description yet.',
+          homepage: 'Homepage',
+          repository: 'Repository',
+          emptyTitle: 'No brick found',
+          emptyHint: 'Try another keyword or category.',
+          errorTitle: 'The bricks fell apart',
+          errorHint: 'Failed to load the registry: ',
+        },
+        zh: {
+          title: '插件注册表',
+          subtitle: '为 InPageEdit 挑几块新积木',
+          loading: '正在搭积木…',
+          website: 'InPageEdit 官网',
+          legacy: '0.19 版旧源',
+          sourceLabel: '注册表地址',
+          sourceHint: 'InPageEdit 插件市场从这个地址读取插件列表。',
+          copy: '复制',
+          copied: '已复制',
+          plugins: '个插件',
+          updated: '最后更新',
+          search: '搜索插件名、作者、描述…',
+          searchLabel: '搜索插件',
+          categories: '分类',
+          all: '全部',
+          editor: '编辑器',
+          toolbox: '工具盒',
+          fun: '趣味',
+          other: '其他',
+          verified: '已验证',
+          deprecated: '已弃用',
+          insecure: '不安全',
+          noDescription: '这块积木还没有介绍。',
+          homepage: '主页',
+          repository: '仓库',
+          emptyTitle: '没有找到这块积木',
+          emptyHint: '换个关键词或分类试试',
+          errorTitle: '积木散架了',
+          errorHint: '注册表加载失败：',
+        },
+      }
+      const LANG = /^zh\b/i.test(navigator.languages[0] || navigator.language) ? 'zh' : 'en'
+      const LOCALE = LANG === 'zh' ? 'zh-CN' : 'en'
+      const t = (key) => MESSAGES[LANG][key]
+      document.documentElement.lang = LOCALE
+      document
+        .querySelectorAll('[data-i18n]')
+        .forEach((el) => (el.textContent = t(el.dataset.i18n)))
+
+      // The seven dots of the InPageEdit logo
+      const DOTS = ['#e91e63', '#ff5722', '#ffc107', '#009688', '#2196f3', '#00bcd4', '#3f51b5']
+      const CATEGORIES = {
+        editor: { label: t('editor'), color: '#2196f3' },
+        toolbox: { label: t('toolbox'), color: '#009688' },
+        fun: { label: t('fun'), color: '#e91e63' },
+      }
+      const OTHER = '__other__'
+      const OTHER_CATEGORY = { label: t('other'), color: '#ff5722' }
+
+      const ICONS = {
+        copy: '<path d="M8 8m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z"/><path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2"/>',
+        check: '<path d="M5 12l5 5l10 -10"/>',
+        search: '<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/>',
+        user: '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>',
+        license:
+          '<path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7l4 0"/><path d="M9 11l4 0"/>',
+        package:
+          '<path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/>',
+        file: '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>',
+        link: '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
+        badge:
+          '<path d="M5 7.2a2.2 2.2 0 0 1 2.2 -2.2h1a2.2 2.2 0 0 0 1.55 -.64l.7 -.7a2.2 2.2 0 0 1 3.12 0l.7 .7c.412 .41 .97 .64 1.55 .64h1a2.2 2.2 0 0 1 2.2 2.2v1c0 .58 .23 1.138 .64 1.55l.7 .7a2.2 2.2 0 0 1 0 3.12l-.7 .7a2.2 2.2 0 0 0 -.64 1.55v1a2.2 2.2 0 0 1 -2.2 2.2h-1a2.2 2.2 0 0 0 -1.55 .64l-.7 .7a2.2 2.2 0 0 1 -3.12 0l-.7 -.7a2.2 2.2 0 0 0 -1.55 -.64h-1a2.2 2.2 0 0 1 -2.2 -2.2v-1a2.2 2.2 0 0 0 -.64 -1.55l-.7 -.7a2.2 2.2 0 0 1 0 -3.12l.7 -.7a2.2 2.2 0 0 0 .64 -1.55v-1"/><path d="M9 12l2 2l4 -4"/>',
+        alert:
+          '<path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/>',
+      }
+      const icon = (name) =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`
+
+      // Registry text is data from package.json files: escape all of it
+      const esc = (value) =>
+        String(value ?? '').replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        )
+      // Only http(s) links from the registry become hrefs
+      const safeUrl = (value) => {
+        // new URL('null', base) is a valid relative URL: drop empty values first
+        if (!value) return null
+        try {
+          const url = new URL(value, location.href)
+          return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
+        } catch {
+          return null
+        }
+      }
+
+      const categoryKey = (pkg) => (pkg.category && CATEGORIES[pkg.category] ? pkg.category : OTHER)
+      const categoryOf = (key) => (key === OTHER ? OTHER_CATEGORY : CATEGORIES[key])
+
+      const state = { registry: null, query: '', category: null }
+
+      function formatDate(input) {
+        const d = new Date(input)
+        if (!input || isNaN(d.getTime())) return '—'
+        return d.toLocaleDateString(LOCALE, { year: 'numeric', month: 'numeric', day: 'numeric' })
+      }
+
+      function renderShell(registry) {
+        const counts = {}
+        for (const pkg of registry.packages) {
+          const key = categoryKey(pkg)
+          counts[key] = (counts[key] || 0) + 1
+        }
+        const keys = [...Object.keys(CATEGORIES), OTHER].filter((key) => counts[key])
+
+        document.getElementById('app').innerHTML = `
+          <section class="brick source">
+            <div>
+              <p class="source-label">${t('sourceLabel')}</p>
+              <div class="source-url">
+                <code title="${esc(REGISTRY_URL)}">${esc(REGISTRY_URL)}</code>
+                <button type="button" class="btn is-primary" id="copy">${icon('copy')}<span>${t('copy')}</span></button>
+              </div>
+              <p class="source-hint">${t('sourceHint')}</p>
+            </div>
+            <div class="stats">
+              <div class="stat" style="--c: #2196f3"><b>${registry.packages.length}</b><span>${t('plugins')}</span></div>
+              <div class="stat" style="--c: #009688"><b>${esc(formatDate(registry.generated_at))}</b><span>${t('updated')}</span></div>
+            </div>
+          </section>
+
+          <div class="toolbar">
+            <label class="search">
+              ${icon('search')}
+              <input type="search" id="search" placeholder="${t('search')}" aria-label="${t('searchLabel')}" />
+            </label>
+            <div class="chips" role="group" aria-label="${t('categories')}">
+              <button type="button" class="chip" data-category="" aria-pressed="true" style="--c: #3f51b5">${t('all')} <small>${registry.packages.length}</small></button>
+              ${keys
+                .map((key) => {
+                  const cat = categoryOf(key)
+                  return `<button type="button" class="chip" data-category="${esc(key)}" aria-pressed="false" style="--c: ${cat.color}">${esc(cat.label)} <small>${counts[key]}</small></button>`
+                })
+                .join('')}
+            </div>
+          </div>
+
+          <div id="list"></div>
+        `
+
+        const copyBtn = document.getElementById('copy')
+        copyBtn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(REGISTRY_URL)
+          copyBtn.innerHTML = `${icon('check')}<span>${t('copied')}</span>`
+          setTimeout(() => (copyBtn.innerHTML = `${icon('copy')}<span>${t('copy')}</span>`), 1500)
+        })
+        document.getElementById('search').addEventListener('input', (e) => {
+          state.query = e.target.value.trim().toLowerCase()
+          renderList()
+        })
+        document.querySelectorAll('.chip').forEach((chip) =>
+          chip.addEventListener('click', () => {
+            state.category = chip.dataset.category || null
+            document
+              .querySelectorAll('.chip')
+              .forEach((c) => c.setAttribute('aria-pressed', String(c === chip)))
+            renderList()
+          }),
+        )
+      }
+
+      function matches(pkg) {
+        if (state.category && categoryKey(pkg) !== state.category) return false
+        if (!state.query) return true
+        return [pkg.id, pkg.name, pkg.package_name, pkg.author, pkg.description]
+          .filter(Boolean)
+          .some((text) => String(text).toLowerCase().includes(state.query))
+      }
+
+      function renderList() {
+        const list = document.getElementById('list')
+        const packages = state.registry.packages.filter(matches)
+        list.innerHTML = packages.length
+          ? `<div class="grid">${packages.map(renderPackage).join('')}</div>`
+          : `<div class="state"><b>${t('emptyTitle')}</b>${t('emptyHint')}</div>`
+      }
+
+      function renderPackage(pkg) {
+        const cat = categoryOf(categoryKey(pkg))
+        const base = new URL(state.registry.base_url || './', REGISTRY_URL)
+        const loader = pkg.source?.type === 'files' ? pkg.source.loader : null
+        const files = loader ? [loader.entry, ...(loader.styles || [])].filter(Boolean) : []
+        const links = [
+          [t('homepage'), safeUrl(pkg.homepage)],
+          [t('repository'), safeUrl(pkg.repository)],
+        ].filter(([, url]) => url)
+
+        const badges = [
+          pkg.verified
+            ? `<span class="tag is-success">${icon('badge')}${t('verified')}</span>`
+            : '',
+          pkg.deprecated
+            ? `<span class="tag is-warning">${icon('alert')}${t('deprecated')}</span>`
+            : '',
+          pkg.insecure ? `<span class="tag is-danger">${icon('alert')}${t('insecure')}</span>` : '',
+        ].join('')
+
+        return `
+          <article class="brick card" style="--c: ${cat.color}">
+            <div class="card-top">
+              <span>${esc(cat.label)}</span>
+              <span class="studs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="card-body">
+              <div class="card-head">
+                <h2 class="card-name">${esc(pkg.name || pkg.id)}</h2>
+                <span class="tag">v${esc(pkg.version)}</span>
+                ${badges}
+              </div>
+              <p class="card-desc">${esc(pkg.description || t('noDescription'))}</p>
+              <ul class="card-meta">
+                ${pkg.author ? `<li>${icon('user')}${esc(pkg.author)}</li>` : ''}
+                ${pkg.license ? `<li>${icon('license')}${esc(pkg.license)}</li>` : ''}
+                ${pkg.package_name ? `<li>${icon('package')}<code>${esc(pkg.package_name)}</code></li>` : ''}
+              </ul>
+              ${
+                files.length || links.length
+                  ? `<div class="card-files">
+                      ${files
+                        .map((file) => {
+                          const name = file.split('?')[0].split('/').pop()
+                          return `<a class="btn is-small" href="${esc(new URL(file, base).href)}" target="_blank" rel="noopener" title="${esc(file)}">${icon('file')}${esc(name)}</a>`
+                        })
+                        .join('')}
+                      ${links
+                        .map(
+                          ([label, url]) =>
+                            `<a class="btn is-small" href="${esc(url)}" target="_blank" rel="noopener">${icon('link')}${label}</a>`,
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+          </article>
+        `
+      }
+
+      async function loadRegistry() {
+        try {
+          const response = await fetch(REGISTRY_URL)
+          if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`)
+          const registry = await response.json()
+          registry.packages ||= []
+          registry.generated_at ||= response.headers.get('Last-Modified')
+          state.registry = registry
+          renderShell(registry)
+          renderList()
+        } catch (error) {
+          document.getElementById('app').innerHTML = `
+            <div class="brick state is-error">
+              <b>${t('errorTitle')}</b>
+              ${t('errorHint')}${esc(error.message)}
+            </div>
+          `
+        }
+      }
+
+      loadRegistry()
+    </script>
+  </body>
+</html>
