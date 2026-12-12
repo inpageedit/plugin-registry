@@ -1,5 +1,5 @@
 import type { CustomIPEModal, InPageEdit } from '@inpageedit/core'
-import { patrolRevision } from './revision.js'
+import { isUnpatrolled, patrolRevision } from './revision.js'
 import en from './locales/en.json'
 import ja from './locales/ja.json'
 import zhHans from './locales/zh-hans.json'
@@ -14,7 +14,11 @@ export default {
     void ctx.i18n.define(namespace, { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const t = (key: keyof typeof en, revision?: number) =>
       ctx.$(`${namespace}.${key}`, { revision })
-    const mounted = new Map<CustomIPEModal, () => void>()
+    const mounted = new Map<CustomIPEModal, {
+      release: () => void
+      revid?: number
+      button?: HTMLButtonElement
+    }>()
     const pending = new Set<number>()
     const completed = new Set<number>()
     const buttonId = (modal: CustomIPEModal) => `${namespace}-${modal.modalId}`
@@ -22,7 +26,7 @@ export default {
     let active = true
     ctx.effect(() => () => {
       active = false
-      for (const [modal, release] of mounted) {
+      for (const [modal, { release }] of mounted) {
         modal.removeButton(buttonId(modal))
         release()
       }
@@ -31,17 +35,25 @@ export default {
 
     ctx.on('quick-diff-ui/loaded', ({ modal, options, compare }) => {
       const id = buttonId(modal)
-      if (mounted.has(modal)) modal.removeButton(id)
+      const existing = mounted.get(modal)
+      if (existing) {
+        modal.removeButton(id)
+        existing.button = undefined
+      }
       const revid = patrolRevision(options, compare.torevid)
-      if (!revid || completed.has(revid) || !ctx.wiki.hasRight('patrol') || modal.isDestroyed) return
+      const { totitle: title, totimestamp: timestamp } = compare
+      if (!revid || !title || !timestamp || completed.has(revid) ||
+          !ctx.wiki.hasRight('patrol') || modal.isDestroyed) return
 
-      if (!mounted.has(modal)) {
+      if (!existing) {
         const release = modal.on(modal.Event.Destroy, () => {
           mounted.delete(modal)
           release()
         })
-        mounted.set(modal, release)
+        mounted.set(modal, { release })
       }
+      const entry = mounted.get(modal)!
+      let verified = false
 
       modal.addButton({
         id,
@@ -50,13 +62,8 @@ export default {
         closeAfter: false,
         async method() {
           const button = this
-          if (!active || modal.isDestroyed || !button.isConnected || pending.has(revid)) return
-          if (!ctx.wiki.hasRight('patrol')) return
-          if (completed.has(revid)) {
-            if ('disabled' in button) button.disabled = true
-            button.textContent = t('done')
-            return
-          }
+          if (!verified || !active || modal.isDestroyed || !button.isConnected ||
+              pending.has(revid) || completed.has(revid) || !ctx.wiki.hasRight('patrol')) return
           pending.add(revid)
           if ('disabled' in button) button.disabled = true
           button.textContent = t('working')
@@ -68,7 +75,12 @@ export default {
             if (!data?.patrol?.rcid) throw new Error('Missing patrol result')
             completed.add(revid)
             if (!active) return
-            if (button.isConnected) button.textContent = t('done')
+            for (const [view, item] of mounted) {
+              if (item.revid === revid && item.button?.isConnected) {
+                view.removeButton(item.button)
+                item.button = undefined
+              }
+            }
             ctx.modal.notify('success', { title: t('success', revid), closeAfter: 3000 })
           } catch {
             if (!active) return
@@ -86,6 +98,34 @@ export default {
           }
         },
       })
+
+      // Own footer button only. It stays hidden until the exact RC entry is confirmed.
+      // Navigating in the same modal removes its footer buttons before requesting the next diff.
+      const button = Array.from(modal.get$buttons('leftButtons').querySelectorAll('button'))
+        .find((el) => el.id === id)
+      if (!button) {
+        modal.removeButton(id)
+        return
+      }
+      entry.button = button
+      entry.revid = revid
+      button.hidden = true
+      button.style.display = 'none'
+      const current = () => active && !modal.isDestroyed && button.isConnected && !completed.has(revid)
+      void isUnpatrolled((params) => ctx.api.get(params), { revid, title, timestamp }, current)
+        .then((eligible) => {
+          if (!current()) return
+          if (!eligible || !ctx.wiki.hasRight('patrol')) {
+            modal.removeButton(button)
+            return
+          }
+          verified = true
+          button.hidden = false
+          button.style.removeProperty('display')
+        })
+        .catch(() => {
+          if (current()) modal.removeButton(button)
+        })
     })
   },
 }

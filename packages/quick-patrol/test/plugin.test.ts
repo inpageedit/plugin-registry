@@ -5,13 +5,21 @@ import plugin from '../src/index.js'
 
 type Params = { action: string; revid: number }
 type Button = {
+  id: string
+  hidden: boolean
+  style: { display: string; removeProperty: () => void }
   isConnected: boolean
   disabled: boolean
   textContent: string
   click: () => Promise<void>
 }
 
-function fixture(send: (params: Params) => Promise<unknown>) {
+function fixture(
+  send: (params: Params) => Promise<unknown>,
+  getChanges = async (): Promise<unknown> => ({
+    data: { query: { recentchanges: [{ revid: 11 }, { revid: 12 }] } },
+  })
+) {
   let allowed = true
   let load: ((data: unknown) => void) | undefined
   let dispose: (() => void) | undefined
@@ -21,6 +29,7 @@ function fixture(send: (params: Params) => Promise<unknown>) {
   const ctx = {
     wiki: { hasRight: (right: string) => right === 'patrol' && allowed },
     api: {
+      get: getChanges,
       postWithToken: (token: string, params: Params) => {
         calls.push({ token, params })
         return send(params)
@@ -52,8 +61,12 @@ function fixture(send: (params: Params) => Promise<unknown>) {
         if (button) button.isConnected = false
         button = undefined
       },
-      addButton: (options: { label: string; method: (this: Button) => Promise<void> }) => {
+      get$buttons: () => ({ querySelectorAll: () => button ? [button] : [] }),
+      addButton: (options: { id: string; label: string; method: (this: Button) => Promise<void> }) => {
         const created: Button = {
+          id: options.id,
+          hidden: false,
+          style: { display: '', removeProperty: () => { created.style.display = '' } },
           isConnected: true,
           disabled: false,
           textContent: options.label,
@@ -64,7 +77,7 @@ function fixture(send: (params: Params) => Promise<unknown>) {
     }
     return {
       load(revid: number | undefined, options: object = { fromrev: 10, torelative: 'next' }) {
-        load?.({ modal, options, compare: { torevid: revid } })
+        load?.({ modal, options, compare: { torevid: revid, totitle: 'Example', totimestamp: '2026-12-12T00:00:00Z' } })
       },
       get button() { return button },
       close() {
@@ -76,6 +89,8 @@ function fixture(send: (params: Params) => Promise<unknown>) {
   }
   return { calls, notices, setAllowed(value: boolean) { allowed = value }, newModal, dispose: () => dispose?.() }
 }
+
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
 test('an eligible diff only patrols its resolved right revision on explicit click', async () => {
   const h = fixture(async () => ({ data: { patrol: { rcid: 20 } } }))
@@ -89,9 +104,14 @@ test('an eligible diff only patrols its resolved right revision on explicit clic
   w.load(11)
   assert.deepEqual(h.calls, [])
   const button = w.button!
+  assert.equal(button.hidden, true)
+  await button.click()
+  assert.deepEqual(h.calls, [])
+  await settle()
+  assert.equal(button.hidden, false)
   await button.click()
   assert.deepEqual(h.calls, [{ token: 'patrol', params: { action: 'patrol', revid: 11 } }])
-  assert.equal(button.disabled, true)
+  assert.equal(w.button, undefined)
   assert.deepEqual(h.notices, [{ type: 'success', title: 'quick-patrol.success:11' }])
   await button.click()
   assert.equal(h.calls.length, 1)
@@ -107,6 +127,7 @@ test('a failed request allows retry and must not affect a newer diff in the same
   })
   const w = h.newModal()
   w.load(11)
+  await settle()
   const previous = w.button!
   const first = previous.click()
   await previous.click()
@@ -114,6 +135,7 @@ test('a failed request allows retry and must not affect a newer diff in the same
   w.load(12)
   fail?.(new Error('Timed out'))
   await first
+  await settle()
   const next = w.button!
   assert.equal(next.disabled, false)
   assert.equal(next.textContent, 'quick-patrol.patrol')
@@ -123,4 +145,40 @@ test('a failed request allows retry and must not affect a newer diff in the same
   w.close()
   await next.click()
   assert.equal(h.calls.length, 2)
+})
+
+test('does not display the action for already patrolled, absent or unknown revisions', async () => {
+  for (const reply of [
+    async () => ({ data: { query: { recentchanges: [{ revid: 11, patrolled: true }] } } }),
+    async () => ({ data: { query: { recentchanges: [{ revid: 12 }] } } }),
+    async () => ({ data: { warnings: { recentchanges: 'Unsupported filter' }, query: { recentchanges: [{ revid: 11 }] } } }),
+    async () => { throw new Error('Network error') },
+  ]) {
+    const h = fixture(async () => { throw new Error('Unexpected write') }, reply)
+    const w = h.newModal()
+    w.load(11)
+    assert.equal(w.button?.hidden, true)
+    await settle()
+    assert.equal(w.button, undefined)
+    assert.deepEqual(h.calls, [])
+  }
+})
+
+test('a late recent changes response from the previous diff cannot show its button', async () => {
+  const resolve: Array<(data: unknown) => void> = []
+  const h = fixture(async () => { throw new Error('Unexpected write') }, () =>
+    new Promise((done) => resolve.push(done))
+  )
+  const w = h.newModal()
+  w.load(11)
+  const previous = w.button!
+  w.load(12)
+  resolve[0]({ data: { query: { recentchanges: [{ revid: 11 }] } } })
+  await settle()
+  assert.equal(previous.isConnected, false)
+  assert.equal(w.button?.hidden, true)
+  resolve[1]({ data: { query: { recentchanges: [{ revid: 12 }] } } })
+  await settle()
+  assert.equal(w.button?.hidden, false)
+  assert.deepEqual(h.calls, [])
 })

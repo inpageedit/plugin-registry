@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { patrolRevision } from '../src/revision.js'
+import { isUnpatrolled, patrolRevision } from '../src/revision.js'
 
 test('uses the ID of the revision shown on the right, not the request selector', () => {
   assert.equal(patrolRevision({ fromrev: 100, torelative: 'next' }, 101), 101)
@@ -14,4 +14,22 @@ test('does not offer patrol for unsaved text or a missing or invalid revision', 
   for (const value of [undefined, 0, -1, 1.2, '123']) {
     assert.equal(patrolRevision({}, value), undefined)
   }
+})
+
+test('looks up the exact unpatrolled revision by title and timestamp across continuation', async () => {
+  const calls: Array<Record<string, string | number>> = []
+  const target = { revid: 11, title: 'Example', timestamp: '2026-12-12T00:00:00Z' }
+  assert.equal(await isUnpatrolled(async (params) => {
+    calls.push(params)
+    if (!params.rccontinue) {
+      return { data: { continue: { continue: '||', rccontinue: 'first' }, query: { recentchanges: [{ revid: 12 }] } } }
+    }
+    return { data: { query: { recentchanges: [{ revid: 11 }] } } }
+  }, target, () => true), true)
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].rctitle, target.title)
+  assert.equal(calls[0].rcstart, target.timestamp)
+  assert.equal(calls[0].rcend, target.timestamp)
+  assert.equal(calls[0].rcshow, '!patrolled')
+  assert.equal(calls[1].rccontinue, 'first')
 })
