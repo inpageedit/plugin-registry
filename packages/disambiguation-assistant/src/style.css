@@ -1,0 +1,5 @@
+.ipe-disambiguation-assistant :is(input, button) { max-width: 100%; }
+.ipe-disambiguation-assistant :is(ul, ol) { max-height: 48vh; overflow: auto; padding-inline-start: 1.5em; }
+.ipe-disambiguation-assistant li { margin-block: .35em; overflow-wrap: anywhere; }
+.ipe-disambiguation-assistant li p { margin-block: .25em; white-space: pre-wrap; }
+.ipe-disambiguation-assistant section > button { margin-inline-end: .5em; }
