@@ -3,8 +3,7 @@ import en from './locales/en.json'
 import ja from './locales/ja.json'
 import zhHans from './locales/zh-hans.json'
 import zhHant from './locales/zh-hant.json'
-import { loadNotice } from './notices.js'
-import { renderNotice } from './render.js'
+import { createNoticeLoader } from './notices.js'
 import './style.css'
 
 interface NoticeEntry {
@@ -18,6 +17,7 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define('editNotice', { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const active = new Map<Element, NoticeEntry>()
+    const loadNotice = createNoticeLoader(ctx)
 
     function remove(slot: Element) {
       const entry = active.get(slot)
@@ -46,8 +46,11 @@ export default {
           oldid: session.revision?.isOld ? session.revision.id : undefined,
           section: session.target.section,
         }
-        const [html] = await Promise.all([loadNotice(ctx, target, signal), ready])
+        const [html] = await Promise.all([loadNotice(target, signal), ready])
         if (!html || signal.aborted || !slot.isConnected) return
+        // Keep the renderer (including the sanitizer) off the path for empty notices.
+        const { renderNotice } = await import('./render.js')
+        if (signal.aborted || !slot.isConnected) return
         const content = renderNotice(html, session.id)
         if (!content) return
 

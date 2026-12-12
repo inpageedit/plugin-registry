@@ -41,7 +41,7 @@ function noticeClass(key: string) {
     .replace(/_$/, '')
 }
 
-const unsupportedMetadata = new Set(['unknown_action', 'badvalue', 'unrecognizedvalue'])
+const metadataFallbackErrors = new Set(['unknown_action', 'badvalue', 'unrecognizedvalue'])
 
 function isEditNotice(key: string, html: string) {
   if (/^editnotice-\d+(?:-|$)/.test(key) || key === 'flaggedrevs_editnotice') return true
@@ -53,25 +53,19 @@ function isEditNotice(key: string, html: string) {
 
 /** An empty native response is authoritative: it is not a reason to run another query. */
 async function loadNative(ctx: InPageEdit, { title, oldid, section }: NoticeTarget, signal: AbortSignal) {
-  try {
-    const { data } = await ctx.api.get<{ visualeditor?: { notices?: Record<string, string> } }>({
-      action: 'visualeditor',
-      paction: 'metadata',
-      page: title,
-      ...(oldid === undefined ? {} : { oldid }),
-      ...(section === undefined ? {} : { section }),
-    }, { signal })
-    const notices = data.visualeditor?.notices
-    if (!notices || typeof notices !== 'object') return undefined
-    return Object.entries(notices)
-      .filter(([key, html]) => typeof html === 'string' && html.trim() && isEditNotice(key, html))
-      .map(([, html]) => html)
-      .join('\n')
-  } catch (error) {
-    if (signal.aborted || !unsupportedMetadata.has(String((error as { code?: string } | null)?.code))) {
-      throw error
-    }
-  }
+  const { data } = await ctx.api.get<{ visualeditor?: { notices?: Record<string, string> } }>({
+    action: 'visualeditor',
+    paction: 'metadata',
+    page: title,
+    ...(oldid === undefined ? {} : { oldid }),
+    ...(section === undefined ? {} : { section }),
+  }, { signal })
+  const notices = data.visualeditor?.notices
+  if (!notices || typeof notices !== 'object') return undefined
+  return Object.entries(notices)
+    .filter(([key, html]) => typeof html === 'string' && html.trim() && isEditNotice(key, html))
+    .map(([, html]) => html)
+    .join('\n')
 }
 
 async function loadFallback(ctx: InPageEdit, { title, ns }: NoticeTarget, signal: AbortSignal) {
@@ -108,8 +102,24 @@ async function loadFallback(ctx: InPageEdit, { title, ns }: NoticeTarget, signal
   return typeof parsed === 'string' ? parsed : parsed?.['*'] ?? ''
 }
 
-export async function loadNotice(ctx: InPageEdit, target: NoticeTarget, signal: AbortSignal) {
-  const native = await loadNative(ctx, target, signal)
-  if (native !== undefined || signal.aborted) return native ?? ''
-  return loadFallback(ctx, target, signal)
+export function createNoticeLoader(ctx: InPageEdit) {
+  // Remember only the definitive missing-module response for this plugin/wiki
+  // instance. Do not cache any page-specific content, absence, or temporary error.
+  let metadataUnavailable = false
+
+  return async (target: NoticeTarget, signal: AbortSignal) => {
+    if (signal.aborted) return ''
+    if (!metadataUnavailable) {
+      try {
+        const native = await loadNative(ctx, target, signal)
+        if (native !== undefined) return native
+      } catch (error) {
+        const code = String((error as { code?: string } | null)?.code)
+        if (signal.aborted || !metadataFallbackErrors.has(code)) throw error
+        if (code === 'unknown_action') metadataUnavailable = true
+      }
+    }
+
+    return signal.aborted ? '' : loadFallback(ctx, target, signal)
+  }
 }

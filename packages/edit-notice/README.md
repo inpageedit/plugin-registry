@@ -9,6 +9,9 @@ Where that metadata action is unavailable, the plugin queries the namespace
 and the applicable page and ancestor messages using MediaWiki's title rules.
 It renders these in one fallback parse in the target page's context, retaining
 the standard notice classes. This path cannot obtain extension notices.
+If the server confirms that VisualEditor is absent, the plugin skips subsequent
+metadata probes for that wiki instance. Notice text itself is not cached.
+The HTML renderer loads only when the server returns a relevant notice.
 
 HTML is sanitized. Marked TemplateStyles rules are limited to the notice panel
 in browsers supporting scoped CSS; unrelated stylesheets and scripts are not run.
