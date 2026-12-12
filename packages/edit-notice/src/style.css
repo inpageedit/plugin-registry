@@ -1,15 +1,26 @@
-.ipe-edit-notice > summary {
-  color: var(--ipe-color-primary, LinkText);
-  cursor: pointer;
-  width: fit-content;
+.ipe-edit-notice {
+  display: contents;
 }
 
-.ipe-edit-notice__content {
-  margin-block-start: 0.5em;
-  max-block-size: min(30vh, 18rem);
+.ipe-ui .ipe-edit-notice__button {
+  color: var(--ipe-color-warning, #f59e0b);
+}
+
+.ipe-edit-notice__popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  inline-size: min(32rem, calc(100vw - 16px));
+  max-block-size: min(50vh, 24rem);
   overflow: auto;
+  padding: 0.75em 1em;
+  border: 1px solid var(--ipe-color-border, #ddd);
+  border-inline-start: 4px solid var(--ipe-color-warning, #f59e0b);
+  border-radius: var(--ipe-radius, 8px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
 }
 
-.ipe-edit-notice__content img {
+.ipe-edit-notice__popover img {
   max-inline-size: 100%;
 }

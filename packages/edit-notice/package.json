@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-edit-notice",
-  "description": "Show MediaWiki namespace and page edit notices above the Quick Edit form.",
-  "version": "1.0.0",
+  "description": "Show MediaWiki namespace and page edit notices in Quick Edit.",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
@@ -44,6 +44,12 @@
     "name": "Hoshi4mi",
     "url": "https://github.com/lovelyCARDINAL"
   },
+  "contributors": [
+    {
+      "name": "dragon-fish",
+      "url": "https://github.com/dragon-fish"
+    }
+  ],
   "license": "MIT",
   "dependencies": {
     "dompurify": "3.5.1"
