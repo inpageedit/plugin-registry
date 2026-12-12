@@ -1,0 +1,17 @@
+.ipe-quick-batch-categories select,
+.ipe-quick-batch-categories input {
+  max-width: 100%;
+}
+
+.ipe-quick-batch-categories ul {
+  max-height: 40vh;
+  overflow: auto;
+  padding-inline-start: 1.4em;
+  overflow-wrap: anywhere;
+}
+
+.ipe-quick-batch-categories__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5em;
+}
