@@ -1,10 +1,18 @@
 # Edit Notice
 
-Shows a collapsible edit notice above the Quick Edit editor when the wiki defines one.
-Like InPageEdit v2, it checks both `MediaWiki:Editnotice-<namespace ID>` and
-`MediaWiki:Editnotice-<namespace ID>-<page name without namespace>`. The notices
-are rendered together in the context of the page being edited. This does not
-emulate notices injected by site-specific JavaScript or other extensions.
+Shows a collapsible edit notice above the Quick Edit editor when the wiki
+provides one. The plugin prefers VisualEditor's metadata response. It displays
+namespace and page notices, plus recognized extension edit notices such as
+FlaggedRevs, but not generic edit-page banners or permission warnings.
 
-在快速编辑框上方显示可展开的编辑提示。沿用 IPE 2 的命名空间级和页面级提示规则，
-按实际编辑的页面渲染；未设置提示时不显示。不会模拟站点脚本或其他扩展另外注入的提示。
+Where that metadata action is unavailable, the plugin queries the namespace
+and the applicable page and ancestor messages using MediaWiki's title rules.
+It renders these in one fallback parse in the target page's context, retaining
+the standard notice classes. This path cannot obtain extension notices.
+
+HTML is sanitized. Marked TemplateStyles rules are limited to the notice panel
+in browsers supporting scoped CSS; unrelated stylesheets and scripts are not run.
+
+在快速编辑框上方显示可展开的编辑提示。优先读取可视化编辑器返回的原生提示；
+没有该接口时，按 MediaWiki 的命名空间、页面及父页规则查询并渲染，
+但无法取得扩展添加的提示。
