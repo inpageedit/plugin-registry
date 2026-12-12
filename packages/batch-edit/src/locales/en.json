@@ -23,5 +23,15 @@
   "nothing": "No changes to save.",
   "saving": "Saving {count}/{total}: {title}…",
   "stopped": "Stopped at {title}. Confirmed {count} edits. Check that page before trying again.",
-  "done": "Confirmed {count} edits."
+  "done": "Confirmed {count} edits.",
+  "stop": "Stop",
+  "stopping": "Stopping after the current request…",
+  "previewStopped": "Preview stopped after checking {count}/{total} pages. Only reviewed changes can be saved.",
+  "saveStopped": "Stopped. Confirmed {count} edits.",
+  "notSent": "Not sent",
+  "unchecked": "Not selected",
+  "sending": "Saving…",
+  "unconfirmed": "Save not confirmed",
+  "saved": "Saved",
+  "moreMatches": "Show next {count} matches"
 }

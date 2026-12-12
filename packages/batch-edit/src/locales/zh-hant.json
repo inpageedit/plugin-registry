@@ -23,5 +23,15 @@
   "nothing": "沒有可儲存的改動。",
   "saving": "正在儲存 {count}/{total}：{title}…",
   "stopped": "在 {title} 停止，已確認儲存 {count} 項。重試前請檢查該頁。",
-  "done": "已確認儲存 {count} 項。"
+  "done": "已確認儲存 {count} 項。",
+  "stop": "停止",
+  "stopping": "目前的請求結束後停止…",
+  "previewStopped": "預覽已停止，已檢查 {count}/{total} 頁。只能儲存已預覽的改動。",
+  "saveStopped": "已停止，確認儲存 {count} 項。",
+  "notSent": "未送出",
+  "unchecked": "未勾選",
+  "sending": "正在儲存…",
+  "unconfirmed": "未確認儲存",
+  "saved": "已儲存",
+  "moreMatches": "顯示接下來的 {count} 處相符"
 }

@@ -23,5 +23,15 @@
   "nothing": "没有可保存的改动。",
   "saving": "正在保存 {count}/{total}：{title}…",
   "stopped": "在 {title} 停止，已确认保存 {count} 项。重试前请检查该页。",
-  "done": "已确认保存 {count} 项。"
+  "done": "已确认保存 {count} 项。",
+  "stop": "停止",
+  "stopping": "当前请求结束后停止…",
+  "previewStopped": "预览已停止，已检查 {count}/{total} 页。只能保存已预览的改动。",
+  "saveStopped": "已停止，确认保存 {count} 项。",
+  "notSent": "未发送",
+  "unchecked": "未勾选",
+  "sending": "正在保存…",
+  "unconfirmed": "未确认保存",
+  "saved": "已保存",
+  "moreMatches": "显示接下来的 {count} 处匹配"
 }

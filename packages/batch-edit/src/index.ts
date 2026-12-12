@@ -6,6 +6,7 @@ import zhHant from './locales/zh-hant.json'
 import './style.css'
 
 const id = 'batch-edit'
+const diffPageSize = 100
 
 export default {
   name: id,
@@ -79,6 +80,11 @@ export default {
         const previewButton = button('preview', () => void preview())
         const saveButton = button('save', () => void save())
         const back = button('back', () => reset())
+        const stop = button('stop', () => {
+          operation?.abort()
+          statuses.textContent = t('stopping')
+          render()
+        })
         const modal = ctx.modal.show({ title: t('title'), content: root, center: true })
         opened = true
         const controller = dialog = new AbortController()
@@ -92,24 +98,28 @@ export default {
         modal.on(modal.Event.Destroy, close)
         const current = () => enabled && !controller.signal.aborted &&
           ctx.wiki.userInfo.id === userId && ctx.wiki.userInfo.name === user
-        let busy = false
+        let operation: AbortController | undefined
+        controller.signal.addEventListener('abort', () => operation?.abort(), { once: true })
+        const busy = () => !!operation
         let phase: 'input' | 'review' | 'done' = 'input'
-        let rows: Array<{ draft: ReviewedEdit; select: HTMLInputElement }> = []
+        let rows: Array<{ draft: ReviewedEdit; select: HTMLInputElement; outcome: HTMLSpanElement }> = []
 
         function getLimit() { return ctx.wiki.hasRight('apihighlimits') ? 500 : 50 }
         function render() {
           if (!current()) return
-          inputs.disabled = busy || phase !== 'input'
+          inputs.disabled = busy() || phase !== 'input'
           previewButton.hidden = phase !== 'input'
-          previewButton.disabled = busy
+          previewButton.disabled = busy()
           saveButton.hidden = phase !== 'review'
-          saveButton.disabled = busy || !rows.some(row => row.select.checked)
+          saveButton.disabled = busy() || !rows.some(row => row.select.checked)
           back.hidden = phase === 'input'
-          back.disabled = busy
-          for (const { select } of rows) select.disabled = busy || phase !== 'review'
+          back.disabled = busy()
+          stop.hidden = !busy()
+          stop.disabled = !!operation?.signal.aborted
+          for (const { select } of rows) select.disabled = busy() || phase !== 'review'
         }
         function reset() {
-          if (busy || !current()) return
+          if (busy() || !current()) return
           phase = 'input'
           rows = []
           results.replaceChildren()
@@ -133,23 +143,38 @@ export default {
           const label = document.createElement('label')
           label.append(select, ' ', t('include', { title: draft.title }))
           block.append(name)
-          // Render only when opened; show exact removed/added text with context for each occurrence.
-          block.addEventListener('toggle', () => {
-            if (!block.open || block.childElementCount > 1) return
+          const outcome = document.createElement('span')
+          label.append(outcome)
+          const matches = draft.replacement.matches
+          let shown = 0
+          const more = document.createElement('button')
+          more.type = 'button'
+          more.className = 'ipe-batch-edit-button'
+          more.addEventListener('click', showNext)
+          function showNext() {
             const diff = document.createElement('pre')
-            diff.textContent = draft.replacement.matches.map(({ start, end }) => {
+            const chunk = matches.slice(shown, shown + diffPageSize)
+            diff.textContent = chunk.map(({ start, end }) => {
               const prefix = draft.before.slice(Math.max(0, start - 35), start)
               const suffix = draft.before.slice(end, end + 35)
               return `− ${prefix}⟦${findText}⟧${suffix}\n+ ${prefix}⟦${replaceText}⟧${suffix}`
             }).join('\n\n')
-            block.append(diff)
+            block.insertBefore(diff, more)
+            shown += chunk.length
+            more.hidden = shown >= matches.length
+            more.textContent = t('moreMatches', { count: Math.min(diffPageSize, matches.length - shown) })
+          }
+          block.addEventListener('toggle', () => {
+            if (!block.open || shown) return
+            block.append(more)
+            showNext()
           })
           results.append(label, block)
-          rows.push({ draft, select })
+          rows.push({ draft, select, outcome })
         }
 
         async function preview() {
-          if (!current() || busy || phase !== 'input') return
+          if (!current() || busy() || phase !== 'input') return
           const selection = readTitles(pages.value, normalize)
           const findText = find.value
           const replaceText = replace.value
@@ -159,14 +184,16 @@ export default {
           }
           const limit = getLimit()
           if (selection.titles.length > limit) { statuses.textContent = t('limit', { count: limit }); return }
-          busy = true
+          const { signal } = operation = new AbortController()
           render()
           rows = []
           results.replaceChildren()
           const seen = new Set<number>()
+          let checked = 0
           try {
             for (const [index, title] of selection.titles.entries()) {
               if (!current()) return
+              if (signal.aborted) break
               statuses.textContent = t('checking', { count: index + 1, total: selection.titles.length })
               try {
                 const draft = await reviewArticle(ctx.api, title, findText, replaceText)
@@ -178,18 +205,21 @@ export default {
               } catch {
                 if (current()) result(t('unverified', { title }))
               }
+              checked++
             }
             if (!current()) return
             phase = rows.length ? 'review' : 'input'
-            statuses.textContent = rows.length ? t('confirm', { count: rows.length }) : t('nothing')
+            statuses.textContent = signal.aborted
+              ? t('previewStopped', { count: checked, total: selection.titles.length })
+              : rows.length ? t('confirm', { count: rows.length }) : t('nothing')
           } finally {
-            busy = false
+            operation = undefined
             render()
           }
         }
 
         async function save() {
-          if (!current() || busy || writing || phase !== 'review') return
+          if (!current() || busy() || writing || phase !== 'review') return
           const selected = rows.filter(row => row.select.checked)
           if (!selected.length) return
           const limit = getLimit()
@@ -197,25 +227,34 @@ export default {
           const reason = summary.value.trim()
           const interval = prefs.get('editInterval')
           phase = 'done'
-          writing = busy = true
+          const { signal } = operation = new AbortController()
+          writing = true
+          for (const row of rows) {
+            row.outcome.textContent = ` · ${t(row.select.checked ? 'notSent' : 'unchecked')}`
+          }
           render()
           let saved = 0
           try {
-            for (const { draft } of selected) {
-              if (saved && !await waitBetweenEdits(interval, controller.signal)) return
+            for (const { draft, outcome } of selected) {
+              if (saved && !await waitBetweenEdits(interval, signal)) break
               if (!current()) return
+              if (signal.aborted) break
               statuses.textContent = t('saving', { title: draft.title, count: saved + 1, total: selected.length })
+              outcome.textContent = ` · ${t('sending')}`
               try {
                 await saveArticle(ctx.api, draft, user, reason)
               } catch {
+                outcome.textContent = ` · ${t('unconfirmed')}`
                 if (current()) statuses.textContent = t('stopped', { title: draft.title, count: saved })
                 return
               }
+              outcome.textContent = ` · ${t('saved')}`
               saved++
             }
-            if (current()) statuses.textContent = t('done', { count: saved })
+            if (current()) statuses.textContent = t(signal.aborted && saved < selected.length ? 'saveStopped' : 'done', { count: saved })
           } finally {
-            writing = busy = false
+            operation = undefined
+            writing = false
             render()
           }
         }
