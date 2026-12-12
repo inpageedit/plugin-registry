@@ -25,13 +25,14 @@
   "saving": "正在儲存改動（{count}/{total}）…",
   "saved": "已儲存",
   "done": "已儲存 {count} 項改動。",
-  "stopped": "在 {title} 停止，已確認儲存 {count} 項。重試前請檢查該頁。",
+  "stopped": "批次已停止：已確認儲存 {count} 項，未確認 {failed} 項。",
   "summaryRemove": "快速批次分類：移除 {title}",
   "summaryMove": "快速批次分類：{title}",
   "summaryAdd": "快速批次分類：新增 {title}",
-  "editInterval": "編輯間隔（秒，0–60 的整數；0 表示不額外等待）",
+  "editInterval": "編輯間隔（整數秒；0 表示不額外等待）",
   "stop": "停止",
-  "stopping": "正在等待目前請求結束…",
+  "stopping": "正在等待已送出的請求結束…",
   "previewStopped": "已停止預檢，保留所選頁面。",
-  "saveStopped": "已停止，確認儲存 {count}/{total} 項。"
+  "saveStopped": "已停止，確認儲存 {count}/{total} 項。",
+  "unconfirmed": "未能確認結果，請檢查此頁後再重試。"
 }

@@ -25,13 +25,14 @@
   "saving": "正在保存改动（{count}/{total}）…",
   "saved": "已保存",
   "done": "已保存 {count} 项改动。",
-  "stopped": "在 {title} 停止，已确认保存 {count} 项。重试前请检查该页。",
+  "stopped": "批次已停止：已确认保存 {count} 项，未确认 {failed} 项。",
   "summaryRemove": "快速批量分类：移除 {title}",
   "summaryMove": "快速批量分类：{title}",
   "summaryAdd": "快速批量分类：添加 {title}",
-  "editInterval": "编辑间隔（秒，0–60 的整数；0 表示不额外等待）",
+  "editInterval": "编辑间隔（整数秒；0 表示不额外等待）",
   "stop": "停止",
-  "stopping": "正在等待当前请求结束…",
+  "stopping": "正在等待已发出的请求结束…",
   "previewStopped": "已停止预检，保留所选页面。",
-  "saveStopped": "已停止，确认保存 {count}/{total} 项。"
+  "saveStopped": "已停止，确认保存 {count}/{total} 项。",
+  "unconfirmed": "未能确认结果，请检查此页后再重试。"
 }

@@ -25,13 +25,14 @@
   "saving": "Saving changes ({count}/{total})…",
   "saved": "Saved",
   "done": "Saved {count} edits.",
-  "stopped": "Stopped at {title}. Confirmed {count} edits. Check that page before trying again.",
+  "stopped": "Batch stopped. Saved {count}; unconfirmed: {failed}.",
   "summaryRemove": "Quick Batch Categories: remove {title}",
   "summaryMove": "Quick Batch Categories: {title}",
   "summaryAdd": "Quick Batch Categories: add {title}",
-  "editInterval": "Edit interval (whole seconds, 0–60; 0 disables the wait)",
+  "editInterval": "Edit interval (whole seconds; 0 disables the wait)",
   "stop": "Stop",
-  "stopping": "Stopping after the current request…",
+  "stopping": "Waiting for outstanding requests…",
   "previewStopped": "Preview stopped. Your selection was kept.",
-  "saveStopped": "Stopped. Saved {count} of {total} edits."
+  "saveStopped": "Stopped. Saved {count} of {total} edits.",
+  "unconfirmed": "Result unconfirmed. Check the page before retrying."
 }

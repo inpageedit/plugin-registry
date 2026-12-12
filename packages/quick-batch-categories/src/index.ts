@@ -15,7 +15,9 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
-      schema: ctx.Schema.object({ editInterval: ctx.Schema.natural().max(60).default(3) }),
+      schema: ctx.Schema.object({
+        editInterval: ctx.Schema.union([ctx.Schema.natural().max(60), -2, -3, -4, -5]).default(3),
+      }),
       form: {
         category: 'editor',
         title: '.title',
@@ -23,7 +25,7 @@ export default {
       },
     })
     if (ctx.currentPage.wikiTitle?.getNamespaceId() !== 14) return
-    const t = (key: keyof typeof en, params: { count?: number; total?: number; title?: string } = {}) => ctx.$(`${id}.${key}`, params)
+    const t = (key: keyof typeof en, params: { count?: number; failed?: number; total?: number; title?: string } = {}) => ctx.$(`${id}.${key}`, params)
     const categoryTitle = (input: string, allowBare = false) => {
       const raw = input.trim()
       if (!raw || raw.startsWith(':') || /[\x00-\x1f\x7f#<>[\]{}|]|%[\da-f]{2}|&(?:#|\w+;)/i.test(raw)) return
@@ -261,28 +263,41 @@ export default {
             return
           }
           const { rows, summary, operation } = planned
-          const interval = prefs.get('editInterval')
+          const configured = prefs.get('editInterval')
+          // Negative values select parallel saves; ordinary nonnegative values are a serial delay.
+          const workers = configured < 0 ? -configured : 1
+          const interval = workers === 1 ? configured : 0
           planned = undefined
-          // Closing the modal stops the loop, but its final request must settle before reopening.
+          // Closing stops new work; every started request must settle before reopening.
           writing = busy = true
           const job = work = new AbortController()
           const total = rows.length
+          let next = 0
           let confirmed = 0
+          let failed = 0
           status.textContent = t('saving', { count: confirmed, total })
           results.replaceChildren()
           render()
-          try {
-            for (const row of rows) {
-              if (confirmed && !await waitForEditInterval(interval, job.signal)) break
-              if (!current() || job.signal.aborted) break
+
+          async function worker() {
+            while (current() && !job.signal.aborted && next < total) {
+              if (interval && next && !await waitForEditInterval(interval, job.signal)) return
+              if (!current() || job.signal.aborted) return
+              const row = rows[next++]
               try {
                 await saveMember(ctx.api, row, viewer, summary)
               } catch {
-                if (current()) status.textContent = t('stopped', { title: row.page.title, count: confirmed })
+                failed++
+                job.abort()
+                if (current()) {
+                  addResult(row.page.title, t('unconfirmed'))
+                  status.textContent = t('stopping')
+                  render()
+                }
                 return
               }
-              if (!current()) return
               confirmed++
+              if (!current()) return
               const { pageid, title } = row.page
               selected.delete(pageid)
               if (operation !== 'add') {
@@ -291,13 +306,23 @@ export default {
                 boxes.delete(pageid)
               }
               addResult(title, t('saved'))
-              if (job.signal.aborted) break
-              status.textContent = t('saving', { count: confirmed, total })
+              if (!job.signal.aborted) status.textContent = t('saving', { count: confirmed, total })
             }
+          }
+
+          try {
+            await Promise.all(Array.from({ length: Math.min(workers, total) }, worker))
             if (current()) {
-              status.textContent = confirmed === total
-                ? t('done', { count: confirmed })
-                : t('saveStopped', { count: confirmed, total })
+              status.textContent = failed
+                ? t('stopped', { count: confirmed, failed })
+                : confirmed === total
+                  ? t('done', { count: confirmed })
+                  : t('saveStopped', { count: confirmed, total })
+            } else if (active && controller.signal.aborted && ctx.wiki.userInfo.id === viewerId && ctx.wiki.userInfo.name === viewer) {
+              ctx.modal.notify(failed ? 'warning' : 'info', {
+                title: failed ? t('stopped', { count: confirmed, failed }) : t('saveStopped', { count: confirmed, total }),
+                closeAfter: 5000,
+              })
             }
           } finally {
             work = undefined
