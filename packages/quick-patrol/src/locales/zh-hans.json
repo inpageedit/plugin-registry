@@ -1,0 +1,8 @@
+{
+  "patrol": "标记为已巡查",
+  "working": "正在标记…",
+  "done": "已巡查",
+  "success": "已将修订 {revision} 标记为已巡查",
+  "failed": "未能巡查修订 {revision}",
+  "failedHint": "请确认该修订仍在最近更改中，并且可以巡查。"
+}
