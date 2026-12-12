@@ -26,7 +26,7 @@ Block a merge only for:
 - a broken rule in this file, or a `$ipe` / build failure;
 - unsafe wiki writes: no preview and explicit confirmation before batch writes, missing token or `assert=user`, automatic retries, parallel writes (MediaWiki's API etiquette asks for serial requests), or silent data loss;
 - a main-path bug: the feature does not work, or breaks Quick Edit or other plugins;
-- security: unsanitized HTML from the API or the user, `eval`, loading remote code;
+- security: unsanitized HTML from the API or the user, `eval`, loading remote code (`code-mirror` is a standing exception: it loads the CodeMirror build by bhsd, a MediaWiki contributor);
 - use of IPE internals that are not public API.
 
 Do not raise:
