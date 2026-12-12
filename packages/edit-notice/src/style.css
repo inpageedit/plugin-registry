@@ -1,26 +1,33 @@
 .ipe-edit-notice {
-  display: contents;
+  position: relative;
+  display: inline-flex;
 }
 
 .ipe-ui .ipe-edit-notice__button {
   color: var(--ipe-color-warning, #f59e0b);
 }
 
-.ipe-edit-notice__hint {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  box-sizing: border-box;
-  max-inline-size: calc(100vw - 16px);
-  padding: 0.4em 0.75em;
-  border: 1px solid var(--ipe-color-border, #ddd);
-  border-inline-start: 4px solid var(--ipe-color-warning, #f59e0b);
-  border-radius: var(--ipe-radius, 8px);
-  background: var(--ipe-color-bg, Canvas);
-  color: var(--ipe-color-text, CanvasText);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
-  font-size: 0.875rem;
-  cursor: pointer;
+.ipe-edit-notice__tip {
+  position: absolute;
+  top: calc(100% + 0.5em);
+  right: 0;
+  z-index: 2;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 0.3em 0.6em;
+  border-radius: calc(var(--ipe-radius, 8px) * 0.75);
+  background: #fff;
+  color: #252525;
+  box-shadow: 0 0 0.5em rgb(127 127 127 / 0.5);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.ipe-edit-notice.is-announced .ipe-edit-notice__tip,
+.ipe-edit-notice:hover .ipe-edit-notice__tip,
+.ipe-edit-notice:has(:focus-visible) .ipe-edit-notice__tip {
+  opacity: 1;
 }
 
 .ipe-edit-notice__body {
