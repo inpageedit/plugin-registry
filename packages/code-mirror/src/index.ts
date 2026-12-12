@@ -39,11 +39,27 @@ export default {
       'quick-edit-ui/opened',
       async ({ textarea, session: { wikiPage: { contentmodel, ns, title } } }) => {
         const CodeMirror = await CodeMirrorPromise
-        CodeMirror.fromTextArea(textarea, contentmodel.toLowerCase(), {
+        if (!textarea.isConnected) return
+
+        // CodeMirror measures the textarea after adding its own DOM. With WikiEditor,
+        // both briefly share a flex column and the textarea can shrink to its minimum.
+        const textareaHeight = textarea.offsetHeight
+        const mirror = await CodeMirror.fromTextArea(textarea, contentmodel.toLowerCase(), {
           ns,
           page: title,
           extensions: pluginWikiEditor?.isActive ? ['wikiEditor'] : [],
         })
+        const view = mirror?.view
+        const height = view?.dom.style.height
+        if (
+          view?.dom.isConnected &&
+          height?.endsWith('px') &&
+          Number.parseFloat(height) < textareaHeight
+        ) {
+          // Restore the pre-mount height without overriding flex caps or later resizing.
+          view.dom.style.height = `${textareaHeight}px`
+          view.requestMeasure()
+        }
       }
     )
   },
