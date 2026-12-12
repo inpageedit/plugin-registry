@@ -1,6 +1,6 @@
 {
   "title": "快速批次編輯",
-  "interval": "編輯間隔（秒）",
+  "interval": "編輯間隔（秒，0–60 的整數）",
   "permission": "請登入有編輯權限的帳號。",
   "hint": "最多貼上 {count} 個已有條目，先預覽再儲存。",
   "pages": "條目標題（每行一個）",
@@ -25,7 +25,7 @@
   "stopped": "在 {title} 停止，已確認儲存 {count} 項。重試前請檢查該頁。",
   "done": "已確認儲存 {count} 項。",
   "stop": "停止",
-  "stopping": "已送出的請求結束後停止…",
+  "stopping": "目前的請求結束後停止…",
   "previewStopped": "預覽已停止，已檢查 {count}/{total} 頁。只能儲存已預覽的改動。",
   "saveStopped": "已停止，確認儲存 {count} 項。",
   "notSent": "未送出",

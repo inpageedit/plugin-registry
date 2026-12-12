@@ -14,9 +14,7 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
-      schema: ctx.Schema.object({
-        editInterval: ctx.Schema.union([ctx.Schema.natural().max(60), -2, -3, -4, -5]).default(3),
-      }),
+      schema: ctx.Schema.object({ editInterval: ctx.Schema.natural().max(60).default(3) }),
       form: { category: 'editor', title: '.title', fields: [{ key: 'editInterval', type: 'number', label: '.interval' }] },
     })
     const t = (key: keyof typeof en, params: { title?: string; count?: number; total?: number; rev?: number } = {}) =>
@@ -228,44 +226,32 @@ export default {
           if (selected.length > limit) { statuses.textContent = t('limit', { count: limit }); return }
           const reason = summary.value.trim()
           const interval = prefs.get('editInterval')
-          const slots = interval < 0 ? -interval : 1
           phase = 'done'
-          const run = operation = new AbortController()
-          const { signal } = run
+          const { signal } = operation = new AbortController()
           writing = true
           for (const row of rows) {
             row.outcome.textContent = ` · ${t(row.select.checked ? 'notSent' : 'unchecked')}`
           }
           render()
           let saved = 0
-          let next = 0
-          let failure: string | undefined
-          async function worker() {
-            while (next < selected.length && current() && !signal.aborted) {
-              if (slots === 1 && next > 0 && !await waitBetweenEdits(interval, signal)) break
-              if (!current() || signal.aborted) break
-              const { draft, outcome } = selected[next++]
-              statuses.textContent = t('saving', { title: draft.title, count: next, total: selected.length })
+          try {
+            for (const { draft, outcome } of selected) {
+              if (saved && !await waitBetweenEdits(interval, signal)) break
+              if (!current()) return
+              if (signal.aborted) break
+              statuses.textContent = t('saving', { title: draft.title, count: saved + 1, total: selected.length })
               outcome.textContent = ` · ${t('sending')}`
               try {
                 await saveArticle(ctx.api, draft, user, reason)
-                outcome.textContent = ` · ${t('saved')}`
-                saved++
               } catch {
                 outcome.textContent = ` · ${t('unconfirmed')}`
-                failure ??= draft.title
-                run.abort()
-                statuses.textContent = t('stopping')
-                render()
+                if (current()) statuses.textContent = t('stopped', { title: draft.title, count: saved })
+                return
               }
+              outcome.textContent = ` · ${t('saved')}`
+              saved++
             }
-          }
-          try {
-            await Promise.all(Array.from({ length: Math.min(slots, selected.length) }, () => worker()))
-            if (current()) {
-              statuses.textContent = failure ? t('stopped', { title: failure, count: saved })
-                : t(signal.aborted && saved < selected.length ? 'saveStopped' : 'done', { count: saved })
-            }
+            if (current()) statuses.textContent = t(signal.aborted && saved < selected.length ? 'saveStopped' : 'done', { count: saved })
           } finally {
             operation = undefined
             writing = false
