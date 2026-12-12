@@ -6,21 +6,27 @@
   color: var(--ipe-color-warning, #f59e0b);
 }
 
-.ipe-edit-notice__popover {
+.ipe-edit-notice__hint {
   position: fixed;
   inset: auto;
   margin: 0;
-  box-sizing: border-box;
-  inline-size: min(32rem, calc(100vw - 16px));
-  max-block-size: min(50vh, 24rem);
-  overflow: auto;
-  padding: 0.75em 1em;
+  max-inline-size: calc(100vw - 16px);
+  padding: 0.4em 0.75em;
   border: 1px solid var(--ipe-color-border, #ddd);
   border-inline-start: 4px solid var(--ipe-color-warning, #f59e0b);
   border-radius: var(--ipe-radius, 8px);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  background: var(--ipe-color-bg, Canvas);
+  color: var(--ipe-color-text, CanvasText);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
-.ipe-edit-notice__popover img {
+.ipe-edit-notice__body {
+  padding: 0.75em 1em;
+  border-radius: var(--ipe-radius, 8px);
+}
+
+.ipe-edit-notice__body img {
   max-inline-size: 100%;
 }

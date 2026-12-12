@@ -17,7 +17,7 @@ interface NoticeEntry {
 
 export default {
   name: 'edit-notice',
-  inject: ['quickEditUI'],
+  inject: ['quickEditUI', 'modal'],
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define('editNotice', { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const active = new Map<Element, NoticeEntry>()
@@ -32,80 +32,82 @@ export default {
       button.className = 'ipe-quick-edit__tab-action ipe-edit-notice__button'
       button.title = label
       button.setAttribute('aria-label', label)
+      button.setAttribute('aria-haspopup', 'dialog')
       button.innerHTML = ALERT_ICON
-      const popover = document.createElement('div')
-      popover.className = 'ipe-edit-notice__popover'
-      popover.popover = 'auto'
-      popover.append(content)
-      button.popoverTargetElement = popover
-      wrap.append(button, popover)
+      // A one-line hint that the notice exists; the notice itself opens in IPE's modal.
+      const hint = document.createElement('div')
+      hint.className = 'ipe-edit-notice__hint'
+      hint.popover = 'manual'
+      hint.setAttribute('role', 'status')
+      hint.textContent = ctx.$('editNotice.hint')
+      wrap.append(button, hint)
 
       // Notices are wiki content styled for the wiki's own page, not for IPE's theme
       // (dark IPE over a light wiki would hide their text), so paint them like the page.
       const page = pageColors()
-      popover.style.background = page.background
-      popover.style.color = page.color
-      popover.style.colorScheme = page.scheme
+      const body = document.createElement('div')
+      body.className = 'ipe-edit-notice__body'
+      body.style.background = page.background
+      body.style.color = page.color
+      body.style.colorScheme = page.scheme
+      body.append(content)
 
-      // The popover sits in the top layer, so place it by hand: below the button, or above it
-      // when the room below is short, and never past the viewport.
-      const GAP = 6
+      let modal: ReturnType<typeof ctx.modal.show> | undefined
+      function openNotice() {
+        hideHint()
+        if (modal && !modal.isDestroyed) return
+        modal = ctx.modal.show({
+          title: ctx.$('editNotice.title'),
+          content: body,
+          sizeClass: 'medium',
+          center: true,
+        })
+        modal.on(modal.Event.Close, () => {
+          modal = undefined
+          if (button.isConnected) button.focus({ preventScroll: true })
+        })
+      }
+      button.addEventListener('click', openNotice)
+      hint.addEventListener('click', openNotice)
+
+      // The hint sits in the top layer: put it under the button, inside both viewport edges.
       const EDGE = 8
       function place() {
         const rect = button.getBoundingClientRect()
-        const below = innerHeight - rect.bottom - GAP - EDGE
-        const above = rect.top - GAP - EDGE
-        popover.style.maxBlockSize = ''
-        const height = popover.offsetHeight
-        const up = height > below && above > below
-        const room = Math.max(0, up ? above : below)
-        if (height > room) popover.style.maxBlockSize = `${room}px`
-        const top = up ? rect.top - GAP - Math.min(height, room) : rect.bottom + GAP
-        popover.style.top = `${Math.min(Math.max(EDGE, top), Math.max(EDGE, innerHeight - EDGE - Math.min(height, room)))}px`
-        // Align the panel's end with the button, but keep it inside both viewport edges (RTL, left anchors).
-        const width = popover.offsetWidth
-        const left = Math.min(rect.right - width, innerWidth - EDGE - width)
-        popover.style.left = `${Math.max(EDGE, left)}px`
-      }
-      // Scrolling inside the notice must not re-measure it; outside scrolls may move the anchor.
-      function onScroll(event: Event) {
-        if (event.target instanceof Node && popover.contains(event.target)) return
-        place()
-      }
-      // IPE's modal closes on Escape too; the first Escape belongs to the open notice only.
-      function onKeydown(event: KeyboardEvent) {
-        if (event.key !== 'Escape' || !popover.matches(':popover-open')) return
-        event.preventDefault()
-        event.stopImmediatePropagation()
-        popover.hidePopover()
+        const width = hint.offsetWidth
+        hint.style.top = `${Math.min(rect.bottom + 6, innerHeight - EDGE - hint.offsetHeight)}px`
+        hint.style.left = `${Math.max(EDGE, Math.min(rect.right - width, innerWidth - EDGE - width))}px`
       }
       let timer: ReturnType<typeof setTimeout> | undefined
-      const stopTimer = () => clearTimeout(timer)
-      function unlisten() {
-        stopTimer()
+      function hideHint() {
+        clearTimeout(timer)
         removeEventListener('resize', place)
-        removeEventListener('scroll', onScroll, true)
-        removeEventListener('keydown', onKeydown, true)
+        removeEventListener('scroll', place, true)
+        removeEventListener('pointerdown', onPointerDown, true)
+        if (hint.isConnected && hint.matches(':popover-open')) hint.hidePopover()
       }
-      popover.addEventListener('toggle', (event) => {
-        if ((event as ToggleEvent).newState !== 'open') return unlisten()
-        place()
-        addEventListener('resize', place)
-        addEventListener('scroll', onScroll, true)
-        addEventListener('keydown', onKeydown, true)
-      })
-      // Reading the notice (hover, focus, scroll) keeps it open.
-      for (const type of ['pointerenter', 'focusin', 'wheel', 'touchstart']) {
-        popover.addEventListener(type, stopTimer, { passive: true })
+      function onPointerDown(event: PointerEvent) {
+        if (!(event.target instanceof Node && hint.contains(event.target))) hideHint()
       }
-      // Announce the notice once when the editor opens; it closes on any outside click or by itself.
+      // Announce once when the editor opens, without taking focus; it goes on the next
+      // outside click or by itself, and the button stays for keyboard and later use.
       requestAnimationFrame(() => {
         if (!wrap.isConnected) return
-        popover.showPopover()
-        timer = setTimeout(() => popover.hidePopover(), AUTO_HIDE_MS)
+        hint.showPopover()
+        place()
+        addEventListener('resize', place)
+        addEventListener('scroll', place, true)
+        addEventListener('pointerdown', onPointerDown, true)
+        timer = setTimeout(hideHint, AUTO_HIDE_MS)
       })
-      // Removing an open popover fires no toggle event, so unmounting cleans up by itself.
-      return { wrap, dispose: unlisten }
+
+      // A removed popover fires no events, so unmounting cleans up explicitly; the
+      // notice modal goes with the editor.
+      function dispose() {
+        hideHint()
+        if (modal && !modal.isDestroyed) modal.close()
+      }
+      return { wrap, dispose }
     }
 
     function pageColors() {
