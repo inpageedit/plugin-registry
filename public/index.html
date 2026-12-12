@@ -624,6 +624,8 @@
           all: 'All',
           editor: 'Editor',
           toolbox: 'Toolbox',
+          administration: 'Administration',
+          theme: 'Theme',
           fun: 'Fun',
           other: 'Other',
           verified: 'Verified',
@@ -655,6 +657,8 @@
           all: '全部',
           editor: '编辑器',
           toolbox: '工具盒',
+          administration: '管理',
+          theme: '主题',
           fun: '趣味',
           other: '其他',
           verified: '已验证',
@@ -669,7 +673,15 @@
           errorHint: '注册表加载失败：',
         },
       }
-      const LANG = /^zh\b/i.test(navigator.languages[0] || navigator.language) ? 'zh' : 'en'
+      const BROWSER_LANG = navigator.languages[0] || navigator.language
+      const LANG = /^zh\b/i.test(BROWSER_LANG) ? 'zh' : 'en'
+      // Locales tried for a plugin's `i18n` name and description, before its own `name` / `description`
+      const PLUGIN_LOCALES =
+        LANG === 'en'
+          ? ['en']
+          : /hant|tw|hk|mo/i.test(BROWSER_LANG)
+            ? ['zh-hant', 'zh-hans']
+            : ['zh-hans', 'zh-hant']
       const LOCALE = LANG === 'zh' ? 'zh-CN' : 'en'
       const t = (key) => MESSAGES[LANG][key]
       document.documentElement.lang = LOCALE
@@ -679,11 +691,15 @@
 
       // The seven dots of the InPageEdit logo
       const DOTS = ['#e91e63', '#ff5722', '#ffc107', '#009688', '#2196f3', '#00bcd4', '#3f51b5']
+      // Same table as the core plugin market; `skin` counts as `theme`
       const CATEGORIES = {
         editor: { label: t('editor'), color: '#2196f3' },
         toolbox: { label: t('toolbox'), color: '#009688' },
+        administration: { label: t('administration'), color: '#607d8b' },
+        theme: { label: t('theme'), color: '#9c27b0' },
         fun: { label: t('fun'), color: '#e91e63' },
       }
+      const CATEGORY_ALIASES = { skin: 'theme' }
       const OTHER = '__other__'
       const OTHER_CATEGORY = { label: t('other'), color: '#ff5722' }
 
@@ -724,8 +740,29 @@
         }
       }
 
-      const categoryKey = (pkg) => (pkg.category && CATEGORIES[pkg.category] ? pkg.category : OTHER)
+      // A plugin counts under every category it lists; unknown values count as Other
+      const categoryKeys = (pkg) => {
+        const raw = pkg.categories?.length ? pkg.categories : pkg.category ? [pkg.category] : []
+        const keys = raw.map((value) => {
+          const key = CATEGORY_ALIASES[value] || value
+          return CATEGORIES[key] ? key : OTHER
+        })
+        return keys.length ? [...new Set(keys)] : [OTHER]
+      }
       const categoryOf = (key) => (key === OTHER ? OTHER_CATEGORY : CATEGORIES[key])
+      // Card label: known categories translated, unknown ones as their raw key
+      const categoryLabels = (pkg) => {
+        const raw = pkg.categories?.length ? pkg.categories : pkg.category ? [pkg.category] : []
+        const labels = raw.map((value) => CATEGORIES[CATEGORY_ALIASES[value] || value]?.label || value)
+        return labels.length ? [...new Set(labels)] : [OTHER_CATEGORY.label]
+      }
+      const localized = (pkg, field) => {
+        for (const locale of PLUGIN_LOCALES) {
+          const value = pkg.i18n?.[locale]?.[field]
+          if (value) return value
+        }
+        return pkg[field]
+      }
 
       const state = { registry: null, query: '', category: null }
 
@@ -738,8 +775,7 @@
       function renderShell(registry) {
         const counts = {}
         for (const pkg of registry.packages) {
-          const key = categoryKey(pkg)
-          counts[key] = (counts[key] || 0) + 1
+          for (const key of categoryKeys(pkg)) counts[key] = (counts[key] || 0) + 1
         }
         const keys = [...Object.keys(CATEGORIES), OTHER].filter((key) => counts[key])
 
@@ -800,9 +836,17 @@
       }
 
       function matches(pkg) {
-        if (state.category && categoryKey(pkg) !== state.category) return false
+        if (state.category && !categoryKeys(pkg).includes(state.category)) return false
         if (!state.query) return true
-        return [pkg.id, pkg.name, pkg.package_name, pkg.author, pkg.description]
+        return [
+          pkg.id,
+          pkg.name,
+          localized(pkg, 'name'),
+          pkg.package_name,
+          pkg.author,
+          pkg.description,
+          localized(pkg, 'description'),
+        ]
           .filter(Boolean)
           .some((text) => String(text).toLowerCase().includes(state.query))
       }
@@ -816,7 +860,7 @@
       }
 
       function renderPackage(pkg) {
-        const cat = categoryOf(categoryKey(pkg))
+        const cat = categoryOf(categoryKeys(pkg)[0])
         const base = new URL(state.registry.base_url || './', REGISTRY_URL)
         const loader = pkg.source?.type === 'files' ? pkg.source.loader : null
         const files = loader ? [loader.entry, ...(loader.styles || [])].filter(Boolean) : []
@@ -838,16 +882,16 @@
         return `
           <article class="brick card" style="--c: ${cat.color}">
             <div class="card-top">
-              <span>${esc(cat.label)}</span>
+              <span>${esc(categoryLabels(pkg).join(' · '))}</span>
               <span class="studs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             </div>
             <div class="card-body">
               <div class="card-head">
-                <h2 class="card-name">${esc(pkg.name || pkg.id)}</h2>
+                <h2 class="card-name">${esc(localized(pkg, 'name') || pkg.id)}</h2>
                 <span class="tag">v${esc(pkg.version)}</span>
                 ${badges}
               </div>
-              <p class="card-desc">${esc(pkg.description || t('noDescription'))}</p>
+              <p class="card-desc">${esc(localized(pkg, 'description') || t('noDescription'))}</p>
               <ul class="card-meta">
                 ${pkg.author ? `<li>${icon('user')}${esc(pkg.author)}</li>` : ''}
                 ${pkg.license ? `<li>${icon('license')}${esc(pkg.license)}</li>` : ''}
