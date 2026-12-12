@@ -323,6 +323,12 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
 
+  packages/quick-upload-categories:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.0.1
+        version: 1.0.1
+
   packages/retro-ads:
     dependencies:
       '@inpageedit/core':
@@ -687,11 +693,17 @@ packages:
   '@inpageedit/core@1.0.0-rc.1':
     resolution: {integrity: sha512-qrLu9EGLc/bxOT6r/uLtX/W5IWOaXdJf1COgg/Z4eRpf2itmgmVx2xnAUsZk9HqrdUkWrmRC8m+ksoTn8Fsr8Q==}
 
+  '@inpageedit/core@1.0.1':
+    resolution: {integrity: sha512-toqJEhhTM8Zn7SYMHB6r+OhazU3nV78tJ3a7kHAFlfVsxpmQNc16boEg8VM3eY5OKoaLLRQDzA/3dgc7q9OzwA==}
+
   '@inpageedit/engine@1.0.0':
     resolution: {integrity: sha512-SkXFKWHwivvxmNp08c5iAePENPCx/TLdeJURyf7gtd7lyWsIksEGoWFx3Btv0oIt5fAXHApy7ZxR+bG7P3csnA==}
 
   '@inpageedit/engine@1.0.0-rc.1':
     resolution: {integrity: sha512-5isOA2n260dkZe70SPbb9yy9iEuO+DftuqrTRpx61VIMGlcA4yfrfZ1NhlnukFYIZj81yz6LZX0P/LXBF7N7gg==}
+
+  '@inpageedit/engine@1.0.1':
+    resolution: {integrity: sha512-HfUZ/UH6kTderlOxFnxpo07iYAwqyWCnw3yzg61cxxkxtNDLS0B0uZGx548bQoaU4UhpZrLb/3pN5lI3hd/A/A==}
 
   '@inpageedit/logger@0.2.0':
     resolution: {integrity: sha512-3eGnDt97nXDvMrrE3LnyWEwawvnWpHGR0F22yLF+bl4lTzFeTlDl0FjjoGkXsnvFONAgFaXQU708xNm9rCkqZg==}
@@ -2302,6 +2314,14 @@ snapshots:
       cosmokit: 1.8.1
       solid-js: 2.0.5
 
+  '@inpageedit/core@1.0.1':
+    dependencies:
+      '@inpageedit/engine': 1.0.1
+      '@inpageedit/modal': 2.0.0
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      cosmokit: 1.8.1
+      solid-js: 2.0.5
+
   '@inpageedit/engine@1.0.0':
     dependencies:
       '@cordisjs/core': 3.18.1
@@ -2310,6 +2330,13 @@ snapshots:
       wiki-saikou: 7.8.1
 
   '@inpageedit/engine@1.0.0-rc.1':
+    dependencies:
+      '@cordisjs/core': 3.18.1
+      '@inpageedit/logger': 0.2.0
+      schemastery: 3.18.0
+      wiki-saikou: 7.8.1
+
+  '@inpageedit/engine@1.0.1':
     dependencies:
       '@cordisjs/core': 3.18.1
       '@inpageedit/logger': 0.2.0

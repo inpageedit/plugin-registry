@@ -1,0 +1,13 @@
+{
+  "label": "分類",
+  "placeholder": "輸入分類名稱",
+  "choose": "選入分類",
+  "apply": "新增到所選檔案",
+  "remove": "移除分類",
+  "searchFailed": "分類搜尋失敗，仍可手動輸入名稱。",
+  "lookupFailed": "無法讀取上傳站點的分類設定。",
+  "invalid": "請輸入有效的分類名稱。",
+  "noFiles": "請至少選擇一個可編輯的新檔案。",
+  "applied": "已為 {count} 個檔案新增分類。",
+  "unchanged": "未修改任何檔案描述。"
+}
