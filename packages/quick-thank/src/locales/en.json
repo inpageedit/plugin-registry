@@ -1,0 +1,16 @@
+{
+  "title": "Quick Thank",
+  "page": "Page title",
+  "query": "Look up",
+  "diff": "Quick Diff",
+  "thank": "Thank",
+  "all": "Thank all!",
+  "confirm": "Send thanks for {count} revisions? Each may notify its editor.",
+  "cancel": "Cancel",
+  "loading": "Loading…",
+  "empty": "No eligible recent revisions.",
+  "failed": "Could not complete the request.",
+  "done": "Thanked",
+  "forbidden": "Log in to send thanks.",
+  "send": "Confirm and send"
+}
