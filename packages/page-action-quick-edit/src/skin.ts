@@ -89,7 +89,7 @@ function addIcon(link: HTMLAnchorElement, label: string, lead: boolean, keepText
 }
 
 export interface MoeSkinPageTools {
-  addPageToolsButton(icon: string, tooltip: string): ArrayLike<HTMLAnchorElement>
+  addPageToolsButton(icon: string, tooltip: string): ArrayLike<unknown>
 }
 
 export function mountActions(
@@ -105,8 +105,13 @@ export function mountActions(
           const label = link.textContent ?? ''
           const icon = addIcon(link, label, isLead(link))
           // The factory adds the scope and tooltip markup used by MoeSkin's own styles.
-          const button = moeSkinTools?.addPageToolsButton(icon.outerHTML, label)?.[0]
-          if (button) {
+          let button: unknown
+          try {
+            button = moeSkinTools?.addPageToolsButton(icon.outerHTML, label)?.[0]
+          } catch {
+            // If the skin cannot create the control, keep our own themed link.
+          }
+          if (button instanceof HTMLAnchorElement) {
             button.removeAttribute('id')
             button.classList.add(...link.classList)
             button.href = link.href
