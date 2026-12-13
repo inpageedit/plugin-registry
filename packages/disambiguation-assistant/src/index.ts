@@ -1,4 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createLinkIcon } from './icon.js'
 import { applySelections, linkCandidates, plainLinks } from './links.js'
 import { existingTargets, listBacklinks, loadSource, type Backlink, type Cursor } from './wiki.js'
 import en from './locales/en.json'
@@ -28,7 +29,7 @@ export default {
     let opened = false
     ctx.effect(() => () => { enabled = false })
     ctx.toolbox.addButton({
-      id, icon: '🔗', tooltip: () => t('title'),
+      id, icon: createLinkIcon(), tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !enabled || opened) return
         const { wikiTitle, url } = ctx.currentPage

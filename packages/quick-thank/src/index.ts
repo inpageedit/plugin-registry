@@ -1,8 +1,10 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createHeartIcon } from './icon.js'
 import en from './locales/en.json'
 import ja from './locales/ja.json'
 import zhHans from './locales/zh-hans.json'
 import zhHant from './locales/zh-hant.json'
+import './style.css'
 
 const namespace = 'quick-thank'
 const limit = 10
@@ -30,7 +32,7 @@ export default {
     ctx.effect(() => () => { active = false })
     ctx.toolbox.addButton({
       id: namespace,
-      icon: '🙏',
+      icon: createHeartIcon(),
       tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !active || opened) return

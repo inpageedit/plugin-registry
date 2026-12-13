@@ -1,3 +1,5 @@
+#ipe-edit-toolbox #ipe-toolbox__disambiguation-assistant-btn { --ipe-toolbox-btn-color: #7e57c2; }
+
 .ipe-disambiguation-assistant { display: flex; flex-direction: column; gap: 1rem; }
 .ipe-disambiguation-assistant__search { display: flex; gap: 8px; align-items: center; }
 .ipe-disambiguation-assistant__search input { flex: 1; min-width: 0; }
