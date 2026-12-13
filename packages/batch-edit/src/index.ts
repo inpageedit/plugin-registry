@@ -14,8 +14,18 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
-      schema: ctx.Schema.object({ editInterval: ctx.Schema.natural().max(60).default(3) }),
-      form: { category: 'editor', title: '.title', fields: [{ key: 'editInterval', type: 'number', label: '.interval' }] },
+      schema: ctx.Schema.object({
+        summary: ctx.Schema.string().default('[IPE-NEXT] Quick batch edit'),
+        editInterval: ctx.Schema.natural().max(60).default(3),
+      }),
+      form: {
+        category: 'editor',
+        title: '.title',
+        fields: [
+          { key: 'summary', type: 'text', label: '.defaultSummary' },
+          { key: 'editInterval', type: 'number', label: '.interval' },
+        ],
+      },
     })
     const t = (key: keyof typeof en, params: { title?: string; count?: number; total?: number; rev?: number } = {}) =>
       ctx.$(`${id}.${key}`, params)
@@ -82,7 +92,7 @@ export default {
         const find = field('find', 2)
         const replace = field('replace', 2)
         const summary = field('summary')
-        summary.value = t('defaultSummary')
+        summary.value = prefs.get('summary')
 
         const modal = ctx.modal.show({ title: t('title'), content: root, center: true, sizeClass: 'smallToMedium' })
         opened = true
@@ -213,7 +223,7 @@ export default {
           const findText = find.value
           const replaceText = replace.value
           if (selection.invalid) { setStatus(t('invalid', { title: selection.invalid })); return }
-          if (!selection.titles.length || !findText || findText === replaceText || !summary.value.trim()) {
+          if (!selection.titles.length || !findText || findText === replaceText) {
             setStatus(t('required')); return
           }
           const limit = getLimit()
