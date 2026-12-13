@@ -33,8 +33,7 @@ export default {
       if (!raw || raw.startsWith(':') || /[\x00-\x1f\x7f#<>[\]{}|]|%[\da-f]{2}|&(?:#|\w+;)/i.test(raw) || /^\w+:\/\//.test(raw)) return
       try {
         const title = ctx.wikiTitle.newTitle(raw)
-        const ns = title.getNamespaceId()
-        if (ns >= 0 && ns !== 6 && ns !== 8) return title.getPrefixedText()
+        if (title.getNamespaceId() >= 0) return title.getPrefixedText()
       } catch { /* invalid title */ }
     }
     let enabled = true

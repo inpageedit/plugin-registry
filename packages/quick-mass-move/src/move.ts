@@ -66,11 +66,11 @@ async function readTitles(api: Api, titles: string[], viewer: string) {
 function checkPair(pair: Pair, pages: Map<string, Page>, talk: boolean): Row {
   const source = pages.get(pair.from)
   const target = pages.get(pair.to)
-  if (!source?.pageid || source.pageid < 1 || source.ns < 0 || source.ns === 6 || source.ns === 8 ||
+  if (!source?.pageid || source.pageid < 1 || source.ns < 0 ||
       source.invalid || source.missing || source.actions?.move !== true || source.actions.edit !== true) {
     throw new PlanError('source', pair.from)
   }
-  if (!target?.missing || target.pageid || target.invalid || target.ns < 0 || target.ns === 6 || target.ns === 8 ||
+  if (!target?.missing || target.pageid || target.invalid || target.ns < 0 ||
       target.actions?.edit !== true || target.actions['move-target'] !== true) {
     throw new PlanError('destination', pair.to)
   }

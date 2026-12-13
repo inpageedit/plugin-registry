@@ -42,6 +42,26 @@ test('preflight uses canonical wiki titles, requires permission and never writes
     [{ from: 'A', to: 'B' }], 'Tester', () => true), is('source'))
 })
 
+test('allows File and MediaWiki moves when the wiki permits them', async () => {
+  for (const [ns, from, to] of [
+    [6, 'File:Old.png', 'File:New.png'],
+    [8, 'MediaWiki:Old', 'MediaWiki:New'],
+  ] as const) {
+    const pair = { from, to }
+    const source = { ...a, ns, title: from }
+    const target = { ...b, ns, title: to }
+    const { api, calls } = mock([source, target], pair)
+    const [row] = await prepare(api, [pair], 'Tester', () => true)
+    assert.deepEqual(row, { ...pair, pageid: source.pageid })
+    assert.equal(await moveOne(api, row, 'Tester', 'Reason', () => true), 'moved')
+    assert.deepEqual(calls.map(call => call.method), ['query', 'query', 'csrf'])
+
+    const denied = mock([source, { ...target, actions: { edit: true, 'move-target': false } }])
+    await assert.rejects(moveOne(denied.api, row, 'Tester', 'Reason', () => true), is('destination'))
+    assert.deepEqual(denied.calls.map(call => call.method), ['query'])
+  }
+})
+
 test('recheck stops on destination appearance, replaced source or cancellation', async () => {
   const row = { from: 'A', to: 'B', pageid: 8 }
   for (const [pages, reason] of [[[a, { ...b, missing: false, pageid: 9, redirect: true }], 'destination'],
