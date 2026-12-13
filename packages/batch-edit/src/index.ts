@@ -23,7 +23,7 @@ export default {
       if (raw.startsWith(':') || /[\x00-\x1f\x7f#<>[\]{}|]|%[\da-f]{2}|&(?:#|\w+;)|^\w+:\/\//i.test(raw)) return
       try {
         const title = ctx.wikiTitle.newTitle(raw)
-        if (title.getNamespaceId() === 0) return title.getPrefixedText()
+        if (title.getNamespaceId() >= 0) return title.getPrefixedText()
       } catch { /* invalid title */ }
     }
 
