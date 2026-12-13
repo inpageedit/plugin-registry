@@ -198,6 +198,14 @@
         color: var(--ipe-color-muted);
         font-size: 16px;
       }
+      .hero-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        margin-inline-start: auto;
+        font-size: 14px;
+      }
 
       /* ===== Source panel: registry URL and stats ===== */
       .source {
@@ -539,6 +547,16 @@
         .hero-title .dots {
           display: none;
         }
+        .hero {
+          flex-wrap: wrap;
+        }
+        .hero-actions {
+          flex-direction: row;
+          align-items: center;
+          gap: 16px;
+          width: 100%;
+          margin-inline-start: 0;
+        }
         .source {
           grid-template-columns: minmax(0, 1fr);
           padding: 18px;
@@ -580,6 +598,23 @@
           </h1>
           <p class="hero-sub" data-i18n="subtitle">Pick a few new bricks for InPageEdit</p>
         </div>
+        <nav class="hero-actions">
+          <a
+            class="btn is-primary"
+            href="https://www.ipe.wiki/plugins/thirdparty/contributing"
+            target="_blank"
+            rel="noopener"
+            data-i18n="submit"
+            >Submit your plugin</a
+          >
+          <a
+            href="https://www.ipe.wiki/guide/installation"
+            target="_blank"
+            rel="noopener"
+            data-i18n="install"
+            >Install InPageEdit</a
+          >
+        </nav>
       </header>
 
       <main id="app">
@@ -609,6 +644,8 @@
         en: {
           title: 'Plugin Registry',
           subtitle: 'Pick a few new bricks for InPageEdit',
+          submit: 'Submit your plugin',
+          install: 'Install InPageEdit',
           loading: 'Stacking the bricks…',
           website: 'InPageEdit website',
           legacy: 'Registry for 0.19',
@@ -640,6 +677,8 @@
         zh: {
           title: '插件注册表',
           subtitle: '为 InPageEdit 挑几块新积木',
+          submit: '上架你的插件',
+          install: '安装 InPageEdit',
           loading: '正在搭积木…',
           website: 'InPageEdit 官网',
           legacy: '0.19 版旧源',
