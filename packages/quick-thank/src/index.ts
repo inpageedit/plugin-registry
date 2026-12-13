@@ -40,20 +40,36 @@ export default {
           return
         }
         const form = document.createElement('form')
+        form.style.cssText = 'display:flex;flex-direction:column;gap:1rem'
+        const searchRow = document.createElement('div')
+        searchRow.style.cssText = 'display:flex;gap:8px;align-items:center'
         const input = document.createElement('input')
         input.required = true
+        input.style.flex = '1'
         input.setAttribute('aria-label', t('page'))
         input.placeholder = t('page')
         input.value = ctx.currentPage.wikiTitle?.getPrefixedText() || ''
         const query = document.createElement('button')
         query.type = 'submit'
+        query.className = 'ipe-modal-btn ipe-is-primary'
         query.textContent = t('query')
+        searchRow.append(input, query)
         const status = document.createElement('p')
         status.setAttribute('role', 'status')
+        status.style.margin = '0'
+        status.hidden = true
+        const setStatus = (text: string) => {
+          status.textContent = text
+          status.hidden = !text
+        }
+        const confirmHint = document.createElement('p')
+        confirmHint.style.margin = '0'
+        confirmHint.hidden = true
         const list = document.createElement('ul')
-        const controls = document.createElement('div')
-        form.append(input, ' ', query, status, list, controls)
-        const modal = ctx.modal.show({ title: t('title'), content: form, center: true })
+        list.style.cssText = 'margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto'
+        list.hidden = true
+        form.append(searchRow, status, confirmHint, list)
+        const modal = ctx.modal.show({ title: t('title'), content: form, center: true, sizeClass: 'smallToMedium' })
         opened = true
         let closed = false
         let busy = false
@@ -72,9 +88,10 @@ export default {
         const key = (revision: Revision) => `${viewerId}:${revision.revid}`
         const eligible = (rev: Revision) => !!rev.user && !!rev.userid &&
           rev.userid !== viewerId && rev.user !== viewerName && !thanked.has(key(rev))
-        const button = (label: string, action: () => void, disabled = false) => {
+        const button = (label: string, action: () => void, className: string, disabled = false) => {
           const element = document.createElement('button')
           element.type = 'button'
+          element.className = className
           element.textContent = label
           element.disabled = disabled
           element.addEventListener('click', action)
@@ -84,34 +101,56 @@ export default {
           if (!current()) return
           query.disabled = input.disabled = busy || !!confirmRows
           list.replaceChildren()
-          controls.replaceChildren()
           for (const rev of revisions) {
             const row = document.createElement('li')
+            row.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap'
             const text = document.createElement('span')
+            text.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere'
             text.textContent = [`#${rev.revid}`, rev.user, rev.comment].filter(Boolean).join(' · ')
             text.title = rev.timestamp || ''
-            row.append(text, ' ')
+            row.append(text)
             if (rev.parentid) {
               row.append(button(t('diff'), () => {
                 if (current()) ctx.quickDiffUI.open({ fromrev: rev.parentid, torev: rev.revid })
-              }), ' ')
+              }, 'ipe-modal-btn ipe-is-small'))
             }
-            if (thanked.has(key(rev))) row.append(t('done'))
-            else if (eligible(rev)) row.append(button(t('thank'), () => void send([rev]), busy || !!confirmRows))
+            if (thanked.has(key(rev))) {
+              const done = document.createElement('span')
+              done.style.cssText = 'color:var(--ipe-color-muted);font-size:13px'
+              done.textContent = t('done')
+              row.append(done)
+            } else if (eligible(rev)) {
+              row.append(button(t('thank'), () => void send([rev]), 'ipe-modal-btn ipe-is-small ipe-is-primary', busy || !!confirmRows))
+            }
             list.append(row)
           }
+          list.hidden = !revisions.length
           if (confirmRows) {
             const snapshot = confirmRows
-            controls.append(t('confirm', { count: snapshot.length }), ' ',
-              button(t('send'), () => void send(snapshot)), ' ',
-              button(t('cancel'), () => { confirmRows = undefined; render() }))
+            confirmHint.textContent = t('confirm', { count: snapshot.length })
+            confirmHint.hidden = false
+            modal.setButtons([
+              { label: t('cancel'), method: () => { confirmRows = undefined; render() } },
+              { label: t('send'), className: 'ipe-is-primary', method: () => void send(snapshot) },
+            ])
           } else {
+            confirmHint.textContent = ''
+            confirmHint.hidden = true
             const candidates = revisions.filter(eligible)
-            if (candidates.length) controls.append(button(t('all'), () => {
-              if (!current() || busy) return
-              confirmRows = candidates
-              render()
-            }, busy))
+            modal.setButtons(candidates.length
+              ? [{
+                  label: t('all'),
+                  className: 'ipe-is-primary',
+                  method: () => {
+                    if (!current() || busy) return
+                    confirmRows = candidates
+                    render()
+                  },
+                }]
+              : [])
+          }
+          for (const btn of modal.get$buttons().querySelectorAll('button')) {
+            btn.disabled = busy
           }
         }
 
@@ -119,7 +158,7 @@ export default {
           if (busy || !current()) return
           busy = true
           confirmRows = undefined
-          status.textContent = t('loading')
+          setStatus(t('loading'))
           render()
           let confirmed = 0
           try {
@@ -142,16 +181,16 @@ export default {
               } catch {
                 // Stop at an unconfirmed send, without exposing a server error or replaying it.
                 if (current()) {
-                  status.textContent = rows.length > 1
+                  setStatus(rows.length > 1
                     ? t('batchStopped', { count: confirmed, revision: revision.revid })
-                    : t('failed')
+                    : t('failed'))
                 }
                 return
               } finally {
                 pending.delete(id)
               }
             }
-            if (current()) status.textContent = ''
+            if (current()) setStatus('')
           } finally {
             busy = false
             render()
@@ -163,13 +202,13 @@ export default {
           if (busy || confirmRows || !current() || !title) return
           if (title.includes('|')) {
             revisions = []
-            status.textContent = t('failed')
+            setStatus(t('failed'))
             render()
             return
           }
           busy = true
           revisions = []
-          status.textContent = t('loading')
+          setStatus(t('loading'))
           render()
           try {
             const { data } = await ctx.api.get<{ query?: { pages?: { revisions?: Revision[] }[] } }>({
@@ -182,9 +221,9 @@ export default {
               if (Number.isSafeInteger(rev.revid) && rev.revid > 0) unique.set(rev.revid, rev)
             }
             revisions = [...unique.values()]
-            status.textContent = revisions.some(eligible) ? '' : t('empty')
+            setStatus(revisions.some(eligible) ? '' : t('empty'))
           } catch {
-            if (current()) status.textContent = t('failed')
+            if (current()) setStatus(t('failed'))
           } finally {
             busy = false
             render()
@@ -193,7 +232,7 @@ export default {
 
         input.addEventListener('input', () => {
           revisions = []
-          status.textContent = ''
+          setStatus('')
           render()
         })
         form.addEventListener('submit', (event) => {
