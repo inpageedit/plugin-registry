@@ -1,0 +1,13 @@
+{
+  "label": "Categories",
+  "placeholder": "Type a category name",
+  "choose": "Select category",
+  "apply": "Add to selected files",
+  "remove": "Remove category",
+  "searchFailed": "Category search failed. You can still type a name.",
+  "lookupFailed": "Could not load category settings from the upload wiki.",
+  "invalid": "Enter a valid category name.",
+  "noFiles": "Select at least one new file that can be edited.",
+  "applied": "Added categories to {count} file(s).",
+  "unchanged": "No file description changed."
+}
