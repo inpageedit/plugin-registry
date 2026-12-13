@@ -4,7 +4,7 @@
   "instructions": "Enter up to {count} pairs, one per line, separated by a tab or a spaced arrow ( → or -> ). Files and MediaWiki pages are not supported.",
   "pairs": "Old and new title pairs",
   "reason": "Move reason",
-  "defaultReason": "Quick Batch Move",
+  "defaultReason": "Default batch move reason",
   "preview": "Check title pairs",
   "confirm": "Confirm and move",
   "back": "Back to editing",
