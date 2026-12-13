@@ -1,7 +1,7 @@
 {
   "title": "快速批量移动",
   "interval": "移动间隔（秒，0–60 的整数）",
-  "instructions": "每行一对标题，用 Tab 或两侧带空格的「 → 」或「 -> 」分隔，最多 {count} 对。不支持文件和 MediaWiki 页面。",
+  "instructions": "每行一对标题，用两侧带空格的「 → 」或「 -> 」分隔（从表格粘贴的两列也可用 Tab 分隔），最多 {count} 对。不支持文件和 MediaWiki 页面。",
   "pairs": "旧标题与新标题",
   "reason": "移动理由",
   "defaultReason": "默认批量移动理由",
