@@ -1,17 +1,41 @@
-.ipe-quick-batch-categories select,
-.ipe-quick-batch-categories input {
+.ipe-quick-batch-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ipe-quick-batch-categories__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ipe-quick-batch-categories__controls input {
+  flex: 1 1 200px;
   max-width: 100%;
 }
 
-.ipe-quick-batch-categories ul {
+.ipe-quick-batch-categories__status {
+  margin: 0;
+}
+
+.ipe-quick-batch-categories__members,
+.ipe-quick-batch-categories__results {
+  margin: 0;
   max-height: 40vh;
   overflow: auto;
-  padding-inline-start: 1.4em;
   overflow-wrap: anywhere;
 }
 
-.ipe-quick-batch-categories__buttons {
+.ipe-quick-batch-categories__members {
+  list-style: none;
+  padding: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: .5em;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ipe-quick-batch-categories__results {
+  padding-inline-start: 1.4em;
 }
