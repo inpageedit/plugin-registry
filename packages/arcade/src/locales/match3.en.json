@@ -1,0 +1,16 @@
+{
+  "title": "Wiki Match",
+  "instructions": "Swap two neighboring tiles to line up at least three. Click or tap, or use the arrow keys and Enter.",
+  "reset": "New game",
+  "score": "Score: {score}",
+  "moves": "Moves left: {moves}",
+  "end": "Game over.",
+  "invalid": "That swap did not make a match.",
+  "shuffle": "No matches left. Board reshuffled.",
+  "tile": "Tile {number}: {name}",
+  "circle": "circle",
+  "diamond": "diamond",
+  "triangle": "triangle",
+  "square": "square",
+  "star": "star"
+}
