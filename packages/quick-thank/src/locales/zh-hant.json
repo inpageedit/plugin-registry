@@ -9,6 +9,7 @@
   "cancel": "取消",
   "loading": "處理中…",
   "empty": "最近沒有可感謝的修訂。",
+  "invalidTitle": "請輸入有效的維基頁面標題，不要輸入虛擬頁面。",
   "failed": "請求未能完成。",
   "batchStopped": "已確認傳送 {count} 次感謝。在修訂 #{revision} 處停止，未傳送後續感謝。",
   "done": "已感謝",

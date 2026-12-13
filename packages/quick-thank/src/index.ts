@@ -206,9 +206,15 @@ export default {
         async function load() {
           const title = input.value.trim()
           if (busy || confirmRows || !current() || !title) return
-          if (title.includes('|')) {
+          let validTitle = false
+          if (!title.includes('|')) {
+            try {
+              validTitle = ctx.wikiTitle.newTitle(title).getNamespaceId() >= 0
+            } catch { /* invalid title */ }
+          }
+          if (!validTitle) {
             revisions = []
-            setStatus(t('failed'))
+            setStatus(t('invalidTitle'))
             render()
             return
           }
