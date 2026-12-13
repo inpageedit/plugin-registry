@@ -139,13 +139,13 @@ export default {
           }
           const syncPermission = (item: typeof talk, allowed: boolean) => {
             item.label.hidden = !allowed
+            // .ipe-ui .ipe-checkbox sets display: inline-flex, overriding UA [hidden]
             item.label.style.display = allowed ? '' : 'none'
             item.box.disabled = !allowed
             if (!allowed) item.box.checked = false
           }
           syncPermission(subpages, ctx.wiki.hasRight('move-subpages'))
           syncPermission(noRedirect, ctx.wiki.hasRight('suppressredirect'))
-          status.hidden = !status.textContent
           mapping.hidden = !mapping.childElementCount
           if (confirmMode !== !!plan) {
             confirmMode = !!plan
