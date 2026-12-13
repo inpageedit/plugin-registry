@@ -154,6 +154,7 @@ export function zuma(t: (key: keyof typeof en) => string): ArcadeGame {
         aim = -1
         draw(Infinity)
         setStatus(`${outcome} ${clearedLabel}: ${count}`)
+        if (document.activeElement === board) start.focus({ preventScroll: true })
       }
       function step(now: number) {
         if (!playing || signal.aborted) return

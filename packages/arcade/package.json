@@ -18,7 +18,7 @@
     "name": "IPE Arcade",
     "categories": ["fun"],
     "loader": { "kind": "module", "entry": "dist/index.mjs", "styles": ["dist/style.css"], "main_export": "default" },
-    "dev_loader": { "entry": "src/index.ts", "styles": ["src/style.css"] }
+    "dev_loader": { "entry": "src/index.ts", "styles": ["src/style.css", "src/match3.css", "src/zuma.css"] }
   },
   "peerDependencies": { "@inpageedit/core": "^1.0.0" }
 }

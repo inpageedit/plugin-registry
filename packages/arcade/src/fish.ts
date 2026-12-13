@@ -178,6 +178,7 @@ export function feedingFrenzy(t: (key: keyof typeof en, params?: Record<string, 
           status.textContent = t(round.outcome, { count: Math.min(round.eaten, goal) })
           start.disabled = false
           start.textContent = t('again')
+          if (document.activeElement === board) start.focus({ preventScroll: true })
         } else {
           if (previous !== round.eaten) counts()
           frame = requestAnimationFrame(tick)
