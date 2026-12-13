@@ -44,3 +44,15 @@
 .ipe-arcade__counters {
   font-variant-numeric: tabular-nums;
 }
+.ipe-arcade__fish {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 0.75rem;
+  background: #09223e;
+  touch-action: none;
+}
+.ipe-arcade__fish:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

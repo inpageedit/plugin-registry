@@ -1,5 +1,6 @@
 import type { InPageEdit } from '@inpageedit/core'
 import { createGameRegistry, type ArcadeGame, type ArcadeService } from './registry.js'
+import { feedingFrenzy, fishMessages } from './fish.js'
 import { whack } from './whack.js'
 import { match3, match3Messages } from './match3.js'
 import { zuma, zumaMessages } from './zuma.js'
@@ -26,6 +27,7 @@ export default {
     const t = (key: keyof typeof en, params?: Record<string, number>) => ctx.$(`${id}.${key}`, params)
     const ready = Promise.all([
       ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }),
+      ctx.i18n.define('arcadeFish', fishMessages),
       ctx.i18n.define('arcadeMatch3', match3Messages),
       ctx.i18n.define('arcadeZuma', zumaMessages),
     ]).then(
@@ -36,6 +38,7 @@ export default {
     let refresh: (() => void) | undefined
     let close: (() => void) | undefined
     const { register, games } = createGameRegistry(() => refresh?.())
+    register(feedingFrenzy((key, vars) => ctx.$('arcadeFish.' + key, vars)))
     register(whack(t))
     register(match3((key, vars) => ctx.$('arcadeMatch3.' + key, vars)))
     register(zuma(key => ctx.$('arcadeZuma.' + key)))
