@@ -48,10 +48,8 @@ export function literalReplace(before: string, find: string, replace: string): R
 }
 
 interface Article {
-  ns: number
   pageid?: number
   title: string
-  redirect?: boolean
   actions?: { edit?: boolean }
   revisions?: Array<{ revid: number; slots?: { main?: { contentmodel?: string; content?: string } } }>
 }
@@ -73,7 +71,7 @@ export async function reviewArticle(api: Api, title: string, find: string, repla
   const page = data?.query?.pages?.[0]
   const rev = page?.revisions?.[0]
   const slot = rev?.slots?.main
-  if (!page?.pageid || page.ns !== 0 || page.redirect || page.actions?.edit !== true ||
+  if (!page?.pageid || page.actions?.edit !== true ||
       !rev?.revid || !data?.curtimestamp || slot?.contentmodel !== 'wikitext' || typeof slot.content !== 'string') return
   const replacement = literalReplace(slot.content, find, replace)
   if (!replacement) return
