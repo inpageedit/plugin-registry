@@ -22,7 +22,8 @@ export default {
     const normalize = (raw: string) => {
       if (raw.startsWith(':') || /[\x00-\x1f\x7f#<>[\]{}|]|%[\da-f]{2}|&(?:#|\w+;)|^\w+:\/\//i.test(raw)) return
       try {
-        return ctx.wikiTitle.newTitle(raw).getPrefixedText()
+        const title = ctx.wikiTitle.newTitle(raw)
+        if (title.getNamespaceId() >= 0) return title.getPrefixedText()
       } catch { /* invalid title */ }
     }
 
