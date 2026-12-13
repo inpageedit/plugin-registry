@@ -196,6 +196,7 @@ export default {
           more.className = 'ipe-modal-btn ipe-is-small'
           more.addEventListener('click', showNext)
           function showNext() {
+            if (shown >= matches.length) return
             const diff = document.createElement('pre')
             const chunk = matches.slice(shown, shown + diffPageSize)
             diff.textContent = chunk.map(({ start, end }) => {
@@ -205,8 +206,9 @@ export default {
             }).join('\n\n')
             block.insertBefore(diff, more)
             shown += chunk.length
-            more.hidden = shown >= matches.length
-            more.textContent = t('moreMatches', { count: Math.min(diffPageSize, matches.length - shown) })
+            const remaining = matches.length - shown
+            if (remaining === 0) more.remove()
+            else more.textContent = t('moreMatches', { count: Math.min(diffPageSize, remaining) })
           }
           block.addEventListener('toggle', () => {
             if (!block.open || shown) return
