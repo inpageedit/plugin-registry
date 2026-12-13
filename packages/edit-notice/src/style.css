@@ -1,0 +1,42 @@
+.ipe-edit-notice {
+  position: relative;
+  display: inline-flex;
+}
+
+.ipe-ui .ipe-edit-notice__button {
+  color: var(--ipe-color-warning, #f59e0b);
+}
+
+.ipe-edit-notice__tip {
+  position: absolute;
+  top: calc(100% + 0.5em);
+  inset-inline-end: 0;
+  /* Above editor toolbars below the tab bar (CodeMirror panels, WikiEditor). Each modal is
+     its own stacking context, so this stays inside the editor. */
+  z-index: 1000;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 0.3em 0.6em;
+  border-radius: calc(var(--ipe-radius, 8px) * 0.75);
+  background: #fff;
+  color: #252525;
+  box-shadow: 0 0 0.5em rgb(127 127 127 / 0.5);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.ipe-edit-notice.is-announced .ipe-edit-notice__tip,
+.ipe-edit-notice:hover .ipe-edit-notice__tip,
+.ipe-edit-notice__button:focus-visible + .ipe-edit-notice__tip {
+  opacity: 1;
+}
+
+.ipe-edit-notice__body {
+  padding: 0.75em 1em;
+  border-radius: var(--ipe-radius, 8px);
+}
+
+.ipe-edit-notice__body img {
+  max-inline-size: 100%;
+}

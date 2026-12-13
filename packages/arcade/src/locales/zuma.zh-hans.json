@@ -1,0 +1,11 @@
+{
+  "zumaTitle": "弹珠轨道（祖马）",
+  "zumaStart": "开始",
+  "zumaRetry": "再玩一次",
+  "zumaRules": "点击或轻触轨道发射。聚焦棋盘时，用方向键瞄准，按回车或空格发射。让三个相同弹珠相连，别让弹珠抵达终点。",
+  "zumaCleared": "已消除",
+  "zumaWon": "轨道清空！",
+  "zumaLost": "弹珠到达终点了。",
+  "zumaCurrent": "当前弹珠",
+  "zumaNext": "下一颗"
+}

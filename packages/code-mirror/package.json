@@ -1,8 +1,8 @@
 {
-  "name": "inpageedit-plugin-code-mirror",
+  "name": "ipe-plugin-code-mirror",
   "description": "CodeMirror6 for InPageEdit",
   "author": "bhsd-harry",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
@@ -15,8 +15,8 @@
     }
   },
   "scripts": {
-    "dev": "unbuild --watch",
-    "build": "unbuild"
+    "dev": "vite build --watch",
+    "build": "vite build"
   },
   "$ipe": {
     "name": "CodeMirror6",
@@ -26,12 +26,19 @@
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",
-      "styles": [],
+      "styles": [
+        "dist/style.css"
+      ],
       "main_export": "default"
     },
     "dev_loader": {
       "entry": "src/index.ts",
-      "styles": []
+      "styles": [
+        "src/style.scss"
+      ]
     }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
   }
 }

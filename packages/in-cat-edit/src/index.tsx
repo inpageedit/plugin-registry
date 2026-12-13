@@ -1,6 +1,5 @@
 import './style.scss'
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
-import type { IWikiTitle } from '@inpageedit/core'
+import type { InArticleLink, InPageEdit, IWikiTitle } from '@inpageedit/core'
 
 // JSX Components
 const EditButton = ({
@@ -13,7 +12,7 @@ const EditButton = ({
   (
     <a
       href="#ipe://quick-edit/"
-      class={`ipe-quick-edit ${isRedLink ? 'ipe-quick-edit--create-only' : ''}`}
+      class={`ipe-in-cat-edit__edit ${isRedLink ? 'ipe-in-cat-edit__edit--create' : ''}`}
       style="user-select: none; margin-left: 0.2em;"
       onClick={onClick}
     >
@@ -27,7 +26,7 @@ const EditButton = ({
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        class="icon icon-tabler icons-tabler-outline icon-tabler-pencil-bolt ipe-icon"
+        class="ipe-icon ipe-icon--pencil-bolt"
       >
         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
         <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
@@ -71,7 +70,7 @@ const CounterpartLinks = ({
 }
 
 type AnchorModel = {
-  $el: HTMLAnchorElement
+  anchor: HTMLAnchorElement
   titlePrefixed: string
   counterpart?: {
     title: IWikiTitle
@@ -79,15 +78,17 @@ type AnchorModel = {
   }
 }
 
-export default defineIPEPlugin({
+export default {
   name: 'in-cat-edit',
-  inject: ['quickEdit', 'inArticleLinks', 'api', 'wiki'],
-  apply: (ctx) => {
+  inject: ['quickEditUI', 'inArticleLinks'],
+  apply: (ctx: InPageEdit) => {
     // Only run in Category namespace
-    const ns = ctx.wiki.mwConfig.get('wgNamespaceNumber')
-    if (ns !== 14) return
+    if (ctx.currentPage.wikiTitle?.getNamespaceId() !== 14) return
 
-    mw.hook('wikipage.content').add(async ($content: any) => {
+    // Per instance, so a re-enabled plugin decorates the anchors again
+    const processed = new WeakSet<HTMLAnchorElement>()
+
+    const onContent = async ($content: JQuery) => {
       const content = $content[0]
       if (!content) return
 
@@ -104,7 +105,7 @@ export default defineIPEPlugin({
 
       if (!uniqueContainers.length) return
 
-      const anchors: any[] = []
+      const anchors: InArticleLink[] = []
       uniqueContainers.forEach((container) => {
         anchors.push(...ctx.inArticleLinks.scanAnchors(container))
       })
@@ -113,13 +114,13 @@ export default defineIPEPlugin({
       const titlesToCheck: string[] = []
 
       // Build models
-      for (const { $el, title } of anchors) {
+      for (const { anchor, title } of anchors) {
         if (!title) continue
 
         const titlePrefixed = title.getPrefixedText()
         const counterpartTitle = getCounterpartTitle(title)
 
-        const model: AnchorModel = { $el, titlePrefixed }
+        const model: AnchorModel = { anchor, titlePrefixed }
 
         if (counterpartTitle) {
           const counterpartPrefixed = counterpartTitle.getPrefixedText()
@@ -134,11 +135,13 @@ export default defineIPEPlugin({
       }
 
       const missingTitles = await getMissingTitles(titlesToCheck, ctx.api)
+      // Disposed while the request was pending
+      if (!ctx.scope.isActive) return
 
       // Render
-      for (const { $el, titlePrefixed, counterpart } of models) {
-        if ($el.dataset.ipeInCatEditProcessed) continue
-        $el.dataset.ipeInCatEditProcessed = '1'
+      for (const { anchor, titlePrefixed, counterpart } of models) {
+        if (processed.has(anchor)) continue
+        processed.add(anchor)
 
         const fragment = document.createDocumentFragment()
 
@@ -148,10 +151,7 @@ export default defineIPEPlugin({
             isRedLink={false}
             onClick={(e) => {
               e.preventDefault()
-              ctx.quickEdit.showModal({
-                title: titlePrefixed,
-                createOnly: false,
-              })
+              void ctx.quickEditUI.open({ title: titlePrefixed })
             }}
           />
         )
@@ -167,23 +167,23 @@ export default defineIPEPlugin({
               isMissing={isMissing}
               onCounterpartEditClick={(e) => {
                 e.preventDefault()
-                ctx.quickEdit.showModal({
-                  title: counterpartPrefixed,
-                  createOnly: isMissing,
-                })
+                void ctx.quickEditUI.open({ title: counterpartPrefixed })
               }}
             />
           )
         }
 
-        const parent = $el.parentNode
-        if (parent) {
-          parent.insertBefore(fragment, $el.nextSibling)
-        }
+        ctx.mount(anchor, fragment, 'after')
       }
+    }
+
+    ctx.effect(() => {
+      const hook = mw.hook('wikipage.content')
+      hook.add(onContent)
+      return () => void hook.remove(onContent)
     })
   },
-})
+}
 
 const getCounterpartTitle = (title: IWikiTitle): IWikiTitle | null => {
   const subject = title.getSubjectPage()
@@ -195,7 +195,7 @@ const getCounterpartTitle = (title: IWikiTitle): IWikiTitle | null => {
 
 const getMissingTitles = async (
   titles: string[],
-  api: any,
+  api: InPageEdit['api'],
   chunkSize = 50
 ): Promise<Set<string>> => {
   const missing = new Set<string>()

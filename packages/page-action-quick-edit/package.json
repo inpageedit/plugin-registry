@@ -1,0 +1,45 @@
+{
+  "name": "ipe-plugin-page-action-quick-edit",
+  "description": "Add quick edit and/or a lead-section shortcut next to the native edit action. Supports Vector, Vector 2022, Citizen, Timeless, MonoBook, and MoeSkin.",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "$ipe": {
+    "name": "Page Action Quick Edit",
+    "categories": [
+      "editor"
+    ],
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-rc.1"
+  },
+  "author": { "name": "Hoshi4mi", "url": "https://github.com/lovelyCARDINAL" },
+  "license": "MIT"
+}

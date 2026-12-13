@@ -1,4 +1,10 @@
 packages:
-  - i18n
   - 'packages/*'
   - 'plugins/*'
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  rollup: true
+# Our own packages: a new IPE release is installed the day it is published
+minimumReleaseAgeExclude:
+  - '@inpageedit/*'

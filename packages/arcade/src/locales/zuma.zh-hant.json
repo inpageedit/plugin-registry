@@ -1,0 +1,11 @@
+{
+  "zumaTitle": "彈珠軌道（祖馬）",
+  "zumaStart": "開始",
+  "zumaRetry": "再玩一次",
+  "zumaRules": "點擊或輕觸軌道發射。聚焦棋盤時，用方向鍵瞄準，按 Enter 或空白鍵發射。讓三個相同彈珠相連，別讓彈珠抵達終點。",
+  "zumaCleared": "已消除",
+  "zumaWon": "軌道清空！",
+  "zumaLost": "彈珠抵達終點了。",
+  "zumaCurrent": "目前彈珠",
+  "zumaNext": "下一顆"
+}

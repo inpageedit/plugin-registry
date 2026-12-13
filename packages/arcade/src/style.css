@@ -1,0 +1,60 @@
+#ipe-edit-toolbox #ipe-toolbox__arcade-btn { --ipe-toolbox-btn-color: #43a047; }
+
+.ipe-arcade {
+  max-inline-size: 32rem;
+  margin-inline: auto;
+}
+.ipe-arcade__menu,
+.ipe-arcade__grid {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.ipe-arcade__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ipe-arcade button {
+  box-sizing: border-box;
+  min-block-size: 44px;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ipe-arcade button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ipe-arcade button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.ipe-arcade__grid button {
+  min-block-size: 3.5rem;
+}
+.ipe-arcade__grid [data-kind="target"] {
+  background: #185a40;
+  color: #fff;
+}
+.ipe-arcade__grid [data-kind="trap"] {
+  background: #a92332;
+  color: #fff;
+}
+.ipe-arcade__counters {
+  font-variant-numeric: tabular-nums;
+}
+.ipe-arcade__fish {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 0.75rem;
+  background: #09223e;
+  touch-action: none;
+}
+.ipe-arcade__fish:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

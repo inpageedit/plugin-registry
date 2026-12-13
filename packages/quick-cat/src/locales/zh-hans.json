@@ -1,0 +1,29 @@
+{
+  "tooltip": "快速分类",
+  "modalTitle": "快速分类",
+  "namePh": "分类名",
+  "sortKeyPh": "排序键",
+  "drag": "拖动排序",
+  "selectAll": "全选",
+  "selectedCount": "已选 {count} 项",
+  "deleteSelected": "删除所选",
+  "defaultSort": "默认排序键",
+  "noCategories": "此页面没有直接书写的分类。",
+  "loadFailed": "分类加载失败",
+  "invalidTitle": "分类名无效",
+  "invalidTitleDesc": "分类名不能为空，且不能包含 [ ] | # < > { } 等字符。",
+  "duplicate": "该分类已存在",
+  "savedDesc": "页面分类已成功更新。",
+  "reloadAfterSave": "保存后刷新页面",
+  "noChange": "无更改",
+  "notEditable": "不可编辑",
+  "saved": "您的更改已保存。",
+  "submissionError": "提交失败",
+  "retry": "您可以尝试再次提交以忽略警告。",
+  "prefs": {
+    "title": "快速分类选项",
+    "defaultSummary": "快速分类的默认编辑摘要",
+    "defaultMinor": "默认勾选“小编辑”",
+    "outSideClose": "点击窗口外部时关闭窗口"
+  }
+}

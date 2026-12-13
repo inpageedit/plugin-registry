@@ -1,9 +1,14 @@
-import { defineIPEPlugin } from '~~/defineIPEPlugin.js'
+import type { InPageEdit } from '@inpageedit/core'
+import en from './locales/en.json'
+import ja from './locales/ja.json'
+import zhHans from './locales/zh-hans.json'
+import zhHant from './locales/zh-hant.json'
 
-export default defineIPEPlugin({
+export default {
   name: 'edit-any-page',
-  inject: ['toolbox', 'quickEdit', 'modal'],
-  apply(ctx) {
+  inject: ['toolbox', 'quickEditUI'],
+  apply(ctx: InPageEdit) {
+    void ctx.i18n.define('editAnyPage', { en, ja, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const PencilBolt = () => {
       const i = document.createElement('i')
       i.classList.add('x-icon')
@@ -13,37 +18,43 @@ export default defineIPEPlugin({
     ctx.toolbox.addButton({
       id: 'edit-any-page',
       icon: PencilBolt(),
-      tooltip: 'Edit any page',
+      tooltip: () => ctx.$('.title'),
       onClick: () => {
         const form = document.createElement('form')
         const input = document.createElement('input')
         input.type = 'text'
-        input.placeholder = 'Enter page name'
-        input.value = mw.config.get('wgPageName')
+        input.placeholder = ctx.$('.pageNameHint')
+        input.value = ctx.currentPage.wikiTitle?.getPrefixedText() ?? ''
         input.style.width = '100%'
         form.appendChild(input)
-        ctx.modal.confirm(
+        const submit = () => {
+          const pageName = input.value.trim()
+          if (!pageName) return false
+          void ctx.quickEditUI.open({ title: pageName })
+          return true
+        }
+        const modal = ctx.modal.confirm(
           {
-            title: 'Edit any page',
+            title: ctx.$('.title'),
             content: form,
             center: true,
             className: 'in-page-edit',
           },
           (result) => {
-            if (!result) return true
-            const pageName = input.value.trim()
-            if (!pageName) return false
-            ctx.quickEdit({
-              title: pageName,
-            })
-            return true
+            if (result) submit()
           }
         )
+        // Press Enter to confirm
+        form.addEventListener('submit', (e) => {
+          e.preventDefault()
+          if (submit()) modal.close()
+        })
+        // Auto focus and select all once the modal is mounted
+        requestAnimationFrame(() => {
+          input.focus()
+          input.select()
+        })
       },
     })
-
-    ctx.on('dispose', () => {
-      ctx.toolbox.removeButton('edit-any-page')
-    })
   },
-})
+}

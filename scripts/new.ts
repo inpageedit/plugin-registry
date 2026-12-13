@@ -32,7 +32,7 @@ async function main() {
   // normalize package name
   let pkgName = normalizePkgName(name)
   if (!pkgName.includes('plugin-')) {
-    pkgName = `inpageedit-plugin-${pkgName}`
+    pkgName = `ipe-plugin-${pkgName}`
   }
   const dirName = pkgName.split('plugin-').pop() || pkgName
   if (!pkgName) {

@@ -1,4 +1,3 @@
-import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
@@ -10,10 +9,5 @@ export default defineConfig({
       cssFileName: 'style',
     },
     sourcemap: true,
-  },
-  resolve: {
-    alias: {
-      '~~': resolve(import.meta.dirname, '../../common'),
-    },
   },
 })

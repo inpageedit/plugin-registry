@@ -1,7 +1,7 @@
 {
-  "name": "inpageedit-plugin-april-fool-2023",
+  "name": "ipe-plugin-april-fool-2023",
   "description": "My Little IPE",
-  "version": "1.0.0",
+  "version": "2.0.1",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
@@ -35,5 +35,8 @@
       "entry": "src/index.ts",
       "styles": []
     }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
   }
 }

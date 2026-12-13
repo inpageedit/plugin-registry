@@ -1,0 +1,33 @@
+.ipe-page-action-timeless {
+  white-space: nowrap;
+}
+
+.ipe-page-action-timeless > svg {
+  margin-inline-end: 0.25em;
+  vertical-align: middle;
+}
+
+/* Timeless hides the text in its inline action bar at this breakpoint. */
+@media screen and (max-width: 850px) {
+  .skin-timeless .tools-inline li > .ipe-page-action-timeless {
+    display: inline-flex;
+    align-items: center;
+    text-indent: 0;
+  }
+
+  .ipe-page-action-timeless > svg {
+    flex: none;
+    margin: 0;
+  }
+
+  .ipe-page-action-timeless > span {
+    display: none;
+  }
+}
+
+/* MoeSkin's page-tool links are square, icon-only controls. */
+.ipe-page-action-moeskin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

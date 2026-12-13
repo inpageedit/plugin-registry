@@ -34,5 +34,8 @@
         "src/style.scss"
       ]
     }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
   }
 }

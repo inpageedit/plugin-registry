@@ -1,0 +1,22 @@
+# Plugins the registry maintainers vouch for: they get the verified badge in the IPE market.
+# One id (directory under packages/) per line. Authors cannot set this in package.json.
+april-fool-2021
+april-fool-2023
+april-fool-2024
+april-fool-2026
+batch-edit
+code-mirror
+disambiguation-assistant
+edit-any-page
+edit-notice
+in-cat-edit
+page-action-quick-edit
+quick-batch-categories
+quick-cat
+quick-delete
+quick-mass-move
+quick-patrol
+quick-thank
+retro-ads
+revision-usage
+wiki-editor

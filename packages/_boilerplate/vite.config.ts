@@ -1,4 +1,3 @@
-import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
@@ -14,11 +13,6 @@ export default defineConfig({
       output: {
         inlineDynamicImports: false,
       },
-    },
-  },
-  resolve: {
-    alias: {
-      '~~': resolve(import.meta.dirname, '../../common'),
     },
   },
 })
