@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-retro-ads",
   "description": "Fill the screen with fake 2005-style ads, inspired by dsh-ads",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",

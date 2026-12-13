@@ -1,8 +1,10 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createMoveRowsIcon } from './icon.js'
 import { moveOne, parsePairs, pause, PlanError, prepare, type MoveOptions, type Row } from './move.js'
 import en from './locales/en.json'
 import zhHans from './locales/zh-hans.json'
 import zhHant from './locales/zh-hant.json'
+import './style.css'
 
 const id = 'quick-mass-move'
 
@@ -44,7 +46,7 @@ export default {
       dialog?.abort()
     })
     ctx.toolbox.addButton({
-      id, icon: '↪', tooltip: () => t('title'),
+      id, icon: createMoveRowsIcon(), tooltip: () => t('title'),
       disabled: () => !ctx.wiki.hasRight('move'),
       async onClick() {
         if (!await ready || !enabled || writing || dialog) return

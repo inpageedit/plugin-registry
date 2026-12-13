@@ -1,3 +1,5 @@
+#ipe-edit-toolbox #ipe-toolbox__arcade-btn { --ipe-toolbox-btn-color: #43a047; }
+
 .ipe-arcade {
   max-inline-size: 32rem;
   margin-inline: auto;

@@ -1,3 +1,5 @@
+#ipe-edit-toolbox #ipe-toolbox__quick-batch-categories-btn { --ipe-toolbox-btn-color: #ef8c12; }
+
 .ipe-quick-batch-categories {
   display: flex;
   flex-direction: column;

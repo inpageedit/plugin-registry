@@ -1,13 +1,13 @@
 # IPE Arcade / IPE 游戏厅
 
-Open 🎮 in the IPE toolbox. The built-in games run offline, do not persist scores, and never call the wiki API.
+Click the gamepad icon in the IPE toolbox. The built-in games run offline, do not persist scores, and never call the wiki API.
 
 - **Big Fish, Little Fish:** Steer with the arrow keys, or tap and drag across the water. Eat smaller fish to grow and avoid bigger fish.
 - **Button Whack:** Hit Edit, Preview, or Diff and avoid Submit. A round lasts 30 seconds. Click, tap, or press 1–9 while focused on the board.
 - **Wiki Match:** Swap adjacent tiles to match at least three. Click or tap, or use arrows and Enter.
 - **Marble Trail (Zuma):** Aim at the moving chain and clear groups of at least three matching marbles before it reaches the end.
 
-从 IPE 工具盒点 🎮 进入游戏厅。内置「大鱼吃小鱼」「按钮打地鼠」「维基消消乐」和「弹珠轨道（祖马）」。不写 Wiki、不联网、不保存分数。
+从 IPE 工具盒点击手柄图标进入游戏厅。内置「大鱼吃小鱼」「按钮打地鼠」「维基消消乐」和「弹珠轨道（祖马）」。不写 Wiki、不联网、不保存分数。
 
 ## Register a game / 接入其他游戏
 

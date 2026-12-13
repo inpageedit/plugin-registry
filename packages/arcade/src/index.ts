@@ -1,4 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createGamepadIcon } from './icon.js'
 import { createGameRegistry, type ArcadeGame, type ArcadeService } from './registry.js'
 import { feedingFrenzy, fishMessages } from './fish.js'
 import { whack } from './whack.js'
@@ -51,7 +52,7 @@ export default {
 
     ctx.toolbox.addButton({
       id,
-      icon: '🎮',
+      icon: createGamepadIcon(),
       tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !active || close) return

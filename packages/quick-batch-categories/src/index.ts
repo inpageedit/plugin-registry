@@ -1,4 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createFolderIcon } from './icon.js'
 import { existingCategory, listMembers, previewMember, saveMember, waitForEditInterval, type Member, type PlannedEdit } from './batch.js'
 import type { CategoryOperation, NormalizeCategory } from './category.js'
 import en from './locales/en.json'
@@ -45,7 +46,7 @@ export default {
       dialog?.abort()
     })
     ctx.toolbox.addButton({
-      id, icon: '📂', tooltip: () => t('title'),
+      id, icon: createFolderIcon(), tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !active || opened || writing) return
         const currentTitle = ctx.currentPage.wikiTitle

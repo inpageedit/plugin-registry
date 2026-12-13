@@ -1,4 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createListEditIcon } from './icon.js'
 import { readTitles, reviewArticle, saveArticle, waitBetweenEdits, type ReviewedEdit } from './batch.js'
 import en from './locales/en.json'
 import zhHans from './locales/zh-hans.json'
@@ -44,7 +45,7 @@ export default {
     let dialog: AbortController | undefined
     ctx.effect(() => () => { enabled = false; dialog?.abort() })
     ctx.toolbox.addButton({
-      id, icon: '✎', tooltip: () => t('title'),
+      id, icon: createListEditIcon(), tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !enabled || opened || writing) return
         const { id: userId, name: user } = ctx.wiki.userInfo
