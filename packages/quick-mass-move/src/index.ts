@@ -27,6 +27,7 @@ export default {
     }
     let enabled = true
     let writing = false
+    let modalSeq = 0
     let dialog: AbortController | undefined
     ctx.effect(() => () => {
       enabled = false
@@ -42,30 +43,56 @@ export default {
         const controller = dialog = new AbortController()
         const current = () => enabled && !controller.signal.aborted && ctx.wiki.hasRight('move') &&
           ctx.wiki.userInfo.id === viewer.id && ctx.wiki.userInfo.name === viewer.name
-        const form = document.createElement('div')
-        const instruction = document.createElement('p')
-        instruction.textContent = t('instructions', { count: limit() })
+        const fieldId = `${id}-${++modalSeq}`
+        const form = document.createElement('form')
+        form.className = 'ipe-quick-mass-move'
+        form.style.cssText = 'display:flex;flex-direction:column;gap:1rem'
+        form.addEventListener('submit', e => e.preventDefault())
+
+        const pairsBox = document.createElement('div')
+        pairsBox.className = 'ipe-input-box'
+        const pairsLabel = document.createElement('label')
+        pairsLabel.htmlFor = `${fieldId}-pairs`
+        pairsLabel.textContent = t('pairs')
         const pairs = document.createElement('textarea')
+        pairs.id = `${fieldId}-pairs`
         pairs.rows = 8
-        pairs.style.width = '100%'
         pairs.placeholder = 'Old title → New title'
-        pairs.setAttribute('aria-label', t('pairs'))
+        const instruction = document.createElement('div')
+        instruction.className = 'ipe-input-box__help'
+        instruction.textContent = t('instructions', { count: limit() })
+        pairsBox.append(pairsLabel, pairs, instruction)
+
+        const reasonBox = document.createElement('div')
+        reasonBox.className = 'ipe-input-box'
+        const reasonLabel = document.createElement('label')
+        reasonLabel.htmlFor = `${fieldId}-reason`
+        reasonLabel.textContent = t('reason')
         const reason = document.createElement('input')
+        reason.id = `${fieldId}-reason`
         reason.type = 'text'
         reason.placeholder = t('reason')
-        reason.setAttribute('aria-label', t('reason'))
+        reasonBox.append(reasonLabel, reason)
+
         const optionsGroup = document.createElement('fieldset')
+        optionsGroup.style.cssText = 'border:0;margin:0;padding:0;min-width:0'
         const legend = document.createElement('legend')
+        legend.style.cssText = 'font-size:13px;font-weight:700;margin-bottom:6px;padding:0'
         legend.textContent = t('options')
-        optionsGroup.append(legend)
+        const optionsRow = document.createElement('div')
+        optionsRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center'
+        optionsGroup.append(legend, optionsRow)
         function checkbox(key: keyof typeof en, checked = false) {
           const label = document.createElement('label')
+          label.className = 'ipe-checkbox'
           const box = document.createElement('input')
           box.type = 'checkbox'
           box.checked = checked
-          label.append(box, t(key))
-          optionsGroup.append(label, ' ')
-          return box
+          const text = document.createElement('span')
+          text.textContent = t(key)
+          label.append(box, text)
+          optionsRow.append(label)
+          return { label, box }
         }
         const talk = checkbox('moveTalk', true)
         const subpages = checkbox('moveSubpages')
@@ -75,27 +102,17 @@ export default {
           (!options.noRedirect || ctx.wiki.hasRight('suppressredirect'))
         const status = document.createElement('p')
         status.setAttribute('role', 'status')
-        const mapping = document.createElement('ol')
-        mapping.style.maxHeight = '35vh'
-        mapping.style.overflow = 'auto'
-        const makeButton = (key: keyof typeof en, callback: () => void) => {
-          const button = document.createElement('button')
-          button.type = 'button'
-          button.textContent = t(key)
-          button.addEventListener('click', callback)
-          return button
+        status.style.margin = '0'
+        status.hidden = true
+        const setStatus = (text: string) => {
+          status.textContent = text
+          status.hidden = !text
         }
-        const preview = makeButton('preview', () => void preflight())
-        const submit = makeButton('confirm', () => void run())
-        const reset = makeButton('back', () => {
-          if (busy || !current()) return
-          plan = undefined
-          mapping.replaceChildren()
-          status.textContent = ''
-          render()
-        })
-        form.append(instruction, pairs, reason, optionsGroup, preview, submit, ' ', reset, status, mapping)
-        const modal = ctx.modal.show({ title: t('title'), content: form, center: true })
+        const mapping = document.createElement('ol')
+        mapping.style.cssText = 'margin:0;padding-inline-start:1.5em;max-height:35vh;overflow:auto'
+        mapping.hidden = true
+        form.append(pairsBox, reasonBox, optionsGroup, status, mapping)
+        const modal = ctx.modal.show({ title: t('title'), content: form, center: true, sizeClass: 'smallToMedium' })
         const close = () => {
           controller.abort()
           if (dialog === controller) dialog = undefined
@@ -104,28 +121,58 @@ export default {
         modal.on(modal.Event.Destroy, close)
 
         let busy = false
+        let confirmMode: boolean | undefined
         let plan: { rows: Row[]; reason: string; options: MoveOptions } | undefined
+        const resetPlan = () => {
+          if (busy || !current()) return
+          plan = undefined
+          mapping.replaceChildren()
+          setStatus('')
+          render()
+        }
         function render() {
-          pairs.disabled = reason.disabled = busy || !!plan
-          optionsGroup.disabled = busy || !!plan
-          subpages.disabled = !ctx.wiki.hasRight('move-subpages')
-          noRedirect.disabled = !ctx.wiki.hasRight('suppressredirect')
-          preview.hidden = !!plan
-          preview.disabled = busy
-          submit.hidden = reset.hidden = !plan
-          submit.disabled = reset.disabled = busy
+          const locked = busy || !!plan
+          pairs.disabled = reason.disabled = locked
+          optionsGroup.disabled = locked
+          for (const item of [talk, subpages, noRedirect]) {
+            item.label.classList.toggle('ipe-is-disabled', locked)
+          }
+          const syncPermission = (item: typeof talk, allowed: boolean) => {
+            item.label.hidden = !allowed
+            item.label.style.display = allowed ? '' : 'none'
+            item.box.disabled = !allowed
+            if (!allowed) item.box.checked = false
+          }
+          syncPermission(subpages, ctx.wiki.hasRight('move-subpages'))
+          syncPermission(noRedirect, ctx.wiki.hasRight('suppressredirect'))
+          status.hidden = !status.textContent
+          mapping.hidden = !mapping.childElementCount
+          if (confirmMode !== !!plan) {
+            confirmMode = !!plan
+            modal.setButtons(confirmMode
+              ? [
+                  { label: t('back'), method: resetPlan },
+                  { label: t('confirm'), className: 'ipe-is-primary', method: () => void run() },
+                ]
+              : [
+                  { label: t('preview'), className: 'ipe-is-primary', method: () => void preflight() },
+                ])
+          }
+          for (const button of modal.get$buttons().querySelectorAll('button')) {
+            button.disabled = busy
+          }
         }
 
         async function preflight() {
           if (!current() || busy || plan) return
           busy = true
           mapping.replaceChildren()
+          setStatus(t('checking'))
           render()
-          status.textContent = t('checking')
           try {
-            const options = { talk: talk.checked, subpages: subpages.checked, noRedirect: noRedirect.checked }
+            const options = { talk: talk.box.checked, subpages: subpages.box.checked, noRedirect: noRedirect.box.checked }
             if (!optionsAllowed(options)) {
-              status.textContent = t('optionsDenied')
+              setStatus(t('optionsDenied'))
               return
             }
             const rows = await prepare(ctx.api, parsePairs(pairs.value, normalize, limit()), viewer.name, current, options)
@@ -136,14 +183,14 @@ export default {
               mapping.append(item)
             }
             plan = { rows, reason: reason.value.trim() || t('defaultReason'), options }
-            status.textContent = [
+            setStatus([
               t('warning', { count: rows.length }),
               t(options.talk ? 'talkOn' : 'talkOff'),
               t(options.subpages ? 'subpagesOn' : 'subpagesOff'),
               t(options.noRedirect ? 'redirectOff' : 'redirectOn'),
-            ].join(' ')
+            ].join(' '))
           } catch (error) {
-            if (current()) status.textContent = error instanceof PlanError ? t(error.code, { detail: error.detail }) : t('failed')
+            if (current()) setStatus(error instanceof PlanError ? t(error.code, { detail: error.detail }) : t('failed'))
           } finally {
             busy = false
             render()
@@ -153,7 +200,7 @@ export default {
         async function run() {
           if (!current() || busy || !plan) return
           if (plan.rows.length > limit()) {
-            status.textContent = t('limit', { detail: String(limit()) })
+            setStatus(t('limit', { detail: String(limit()) }))
             return
           }
           const { rows, reason: summary, options } = plan
@@ -166,37 +213,37 @@ export default {
               if (index && !await pause(interval, controller.signal)) return
               if (!current()) return
               if (!optionsAllowed(options)) {
-                status.textContent = `${t('optionsDenied')} ${t('done', { count })}`
+                setStatus(`${t('optionsDenied')} ${t('done', { count })}`)
                 return
               }
-              status.textContent = t('moving', { detail: row.from })
+              setStatus(t('moving', { detail: row.from }))
               const mark = (result: keyof typeof en) => {
                 if (current()) mapping.children[index]?.append(` — ${t(result)}`)
               }
               try {
                 const moved = await moveOne(ctx.api, row, viewer.name, summary, () => current() && optionsAllowed(options), options)
                 if (!moved) {
-                  if (current()) status.textContent = `${t('optionsDenied')} ${t('done', { count })}`
+                  if (current()) setStatus(`${t('optionsDenied')} ${t('done', { count })}`)
                   return
                 }
                 count++
                 if (moved !== 'moved') {
                   mark(moved)
-                  if (current()) status.textContent = `${t(moved, { detail: row.from })} ${t('done', { count })}`
+                  if (current()) setStatus(`${t(moved, { detail: row.from })} ${t('done', { count })}`)
                   return
                 }
                 mark('moved')
               } catch (error) {
                 mark(error instanceof PlanError ? 'notMoved' : 'unconfirmed')
                 if (current()) {
-                  status.textContent = error instanceof PlanError
+                  setStatus(error instanceof PlanError
                     ? `${t(error.code, { detail: error.detail })} ${t('done', { count })}`
-                    : t('stopped', { detail: row.from, count })
+                    : t('stopped', { detail: row.from, count }))
                 }
                 return
               }
             }
-            if (current()) status.textContent = t('done', { count })
+            if (current()) setStatus(t('done', { count }))
           } finally {
             plan = undefined
             writing = busy = false
