@@ -3,6 +3,7 @@
   "interval": "Interval between moves (whole seconds, 0–60)",
   "instructions": "Enter up to {count} pairs, one per line, separated by a spaced arrow ( → or -> ), or by a tab when pasting two columns from a spreadsheet. Files and MediaWiki pages are not supported.",
   "pairs": "Old and new title pairs",
+  "pairsPlaceholder": "Old title → New title",
   "reason": "Move reason",
   "defaultReason": "Default batch move reason",
   "preview": "Check title pairs",

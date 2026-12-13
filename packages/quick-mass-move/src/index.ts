@@ -69,7 +69,7 @@ export default {
         const pairs = document.createElement('textarea')
         pairs.id = `${fieldId}-pairs`
         pairs.rows = 8
-        pairs.placeholder = 'Old title → New title'
+        pairs.placeholder = t('pairsPlaceholder')
         const instruction = document.createElement('div')
         instruction.className = 'ipe-input-box__help'
         instruction.textContent = t('instructions', { count: limit() })
