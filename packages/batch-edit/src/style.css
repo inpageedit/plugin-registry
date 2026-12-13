@@ -4,7 +4,7 @@
 .ipe-batch-edit__inputs { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: .75rem; }
 .ipe-batch-edit__status { margin: 0; }
 .ipe-batch-edit__outcome { color: var(--ipe-color-muted); }
-.ipe-batch-edit-results { max-height: 52vh; overflow: auto; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: .35rem; }
+.ipe-batch-edit-results:not([hidden]) { max-height: 52vh; overflow: auto; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: .35rem; }
 .ipe-batch-edit-results p { margin: 0; }
 .ipe-batch-edit-results pre { white-space: pre-wrap; max-height: 42vh; overflow: auto; padding: .4em; }
 .ipe-batch-edit-results details { margin-block-end: .35em; }
