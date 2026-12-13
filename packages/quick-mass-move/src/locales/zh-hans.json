@@ -4,7 +4,7 @@
   "instructions": "每行一对标题，用 Tab 或两侧带空格的「 → 」或「 -> 」分隔，最多 {count} 对。不支持文件和 MediaWiki 页面。",
   "pairs": "旧标题与新标题",
   "reason": "移动理由",
-  "defaultReason": "快速批量移动",
+  "defaultReason": "默认批量移动理由",
   "preview": "预检标题清单",
   "confirm": "确认移动",
   "back": "返回编辑清单",

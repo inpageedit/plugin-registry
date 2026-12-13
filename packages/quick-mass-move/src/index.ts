@@ -12,8 +12,18 @@ export default {
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
-      schema: ctx.Schema.object({ interval: ctx.Schema.natural().max(60).default(3) }),
-      form: { category: 'editor', title: '.title', fields: [{ key: 'interval', type: 'number', label: '.interval' }] },
+      schema: ctx.Schema.object({
+        reason: ctx.Schema.string().default('[IPE-NEXT] Quick batch move'),
+        interval: ctx.Schema.natural().max(60).default(3),
+      }),
+      form: {
+        category: 'editor',
+        title: '.title',
+        fields: [
+          { key: 'reason', type: 'text', label: '.defaultReason' },
+          { key: 'interval', type: 'number', label: '.interval' },
+        ],
+      },
     })
     const t = (key: keyof typeof en, params: { detail?: string; count?: number } = {}) => ctx.$(`${id}.${key}`, params)
     const limit = () => ctx.wiki.hasRight('apihighlimits') ? 500 : 50
@@ -72,6 +82,7 @@ export default {
         reason.id = `${fieldId}-reason`
         reason.type = 'text'
         reason.placeholder = t('reason')
+        reason.value = prefs.get('reason')
         reasonBox.append(reasonLabel, reason)
 
         const optionsGroup = document.createElement('fieldset')
@@ -182,7 +193,7 @@ export default {
               item.textContent = `${row.from} → ${row.to}`
               mapping.append(item)
             }
-            plan = { rows, reason: reason.value.trim() || t('defaultReason'), options }
+            plan = { rows, reason: reason.value.trim(), options }
             setStatus([
               t('warning', { count: rows.length }),
               t(options.talk ? 'talkOn' : 'talkOff'),
