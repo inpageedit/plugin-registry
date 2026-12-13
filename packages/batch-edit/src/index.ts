@@ -278,11 +278,13 @@ export default {
               try {
                 await saveArticle(ctx.api, draft, user, reason)
               } catch {
-                outcome.textContent = ` · ${t('unconfirmed')}`
-                if (current()) setStatus(t('stopped', { title: draft.title, count: saved }))
+                if (current()) {
+                  outcome.textContent = ` · ${t('unconfirmed')}`
+                  setStatus(t('stopped', { title: draft.title, count: saved }))
+                }
                 return
               }
-              outcome.textContent = ` · ${t('saved')}`
+              if (current()) outcome.textContent = ` · ${t('saved')}`
               saved++
             }
             if (current()) setStatus(t(signal.aborted && saved < selected.length ? 'saveStopped' : 'done', { count: saved }))
