@@ -343,8 +343,10 @@ export default {
           } finally {
             work = undefined
             writing = busy = false
-            for (const [pageid, box] of boxes) box.checked = selected.has(pageid)
-            render()
+            if (current()) {
+              for (const [pageid, box] of boxes) box.checked = selected.has(pageid)
+              render()
+            }
           }
         }
         await loadMore()

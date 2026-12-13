@@ -74,6 +74,7 @@ export default {
         const active = () => enabled && !closed
 
         const setBusy = (value: boolean) => {
+          if (!active()) return
           busy = value
           for (const el of wrapper.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,button')) el.disabled = value
           for (const btn of modal.get$buttons().querySelectorAll('button')) btn.disabled = value
