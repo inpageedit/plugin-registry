@@ -8,6 +8,7 @@ import './style.css'
 
 const id = 'disambiguation-assistant'
 const maxLinks = 25
+const contextRadius = 80
 
 export default {
   name: id,
@@ -47,19 +48,21 @@ export default {
         queryButton.type = 'submit'
         queryButton.className = 'ipe-modal-btn ipe-is-primary'
         queryButton.textContent = t('find')
-        const status = document.createElement('p')
-        status.className = 'ipe-disambiguation-assistant__status'
+        const status = document.createElement('div')
+        status.className = 'ipe-alert ipe-disambiguation-assistant__status'
         status.setAttribute('role', 'status')
         status.hidden = true
-        const setStatus = (text: string) => {
+        const setStatus = (text: string, tone: 'info' | 'warning' | 'error' = 'info') => {
           status.textContent = text
+          status.classList.toggle('ipe-alert--warning', tone === 'warning')
+          status.classList.toggle('ipe-alert--error', tone === 'error')
           status.hidden = !text
         }
         const panel = document.createElement('section')
         panel.hidden = true
         searchForm.append(input, queryButton)
         wrapper.append(searchForm, status, panel)
-        const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true, sizeClass: 'smallToMedium' })
+        const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true, sizeClass: 'medium' })
         opened = true
         let closed = false
         let busy = false
@@ -81,9 +84,12 @@ export default {
         }
 
         const renderBacklinks = () => {
-          setStatus(pages.length && dab
-            ? t(dab.isDisambiguation ? 'pick' : 'manualPick', { title: dab.title })
-            : t('none'))
+          setStatus(
+            pages.length && dab
+              ? t(dab.isDisambiguation ? 'pick' : 'manualPick', { title: dab.title })
+              : t('none'),
+            pages.length && dab && !dab.isDisambiguation ? 'warning' : 'info',
+          )
           const list = document.createElement('ul')
           list.className = 'ipe-disambiguation-assistant__backlinks'
           for (const page of pages) {
@@ -120,7 +126,7 @@ export default {
             if (cursor) cursors.add(cursor.blcontinue)
             renderBacklinks()
           } catch {
-            if (active()) setStatus(t('failed'))
+            if (active()) setStatus(t('failed'), 'error')
           } finally { setBusy(false) }
         }
 
@@ -128,7 +134,7 @@ export default {
           event.preventDefault()
           if (!active() || busy) return
           const title = normalize(input.value)
-          if (!title) { setStatus(t('invalid')); return }
+          if (!title) { setStatus(t('invalid'), 'warning'); return }
           setBusy(true)
           setStatus(t('loading'))
           panel.replaceChildren()
@@ -141,11 +147,11 @@ export default {
           try {
             const source = await loadSource(ctx.api, { title })
             if (!active()) return
-            if (!source) { setStatus(t('invalid')); return }
+            if (!source) { setStatus(t('invalid'), 'warning'); return }
             dab = source
             choices = linkCandidates(dab.text, dab.title, normalize)
           } catch {
-            if (active()) setStatus(t('failed'))
+            if (active()) setStatus(t('failed'), 'error')
           } finally { setBusy(false) }
           if (dab) await fetchBacklinks()
         })
@@ -157,10 +163,10 @@ export default {
           try {
             const source = await loadSource(ctx.api, { pageid: page.pageid })
             if (!active()) return
-            if (!source || source.title !== page.title) { setStatus(t('changed')); return }
+            if (!source || source.title !== page.title) { setStatus(t('changed'), 'warning'); return }
             const links = plainLinks(source.text).filter(link => normalize(link.target) === dab?.title)
             if (!links.length || links.length > maxLinks) {
-              setStatus(t(links.length ? 'tooMany' : 'noDirect', { title: source.title, count: maxLinks }))
+              setStatus(t(links.length ? 'tooMany' : 'noDirect', { title: source.title, count: maxLinks }), 'warning')
               return
             }
             setStatus(t('review', { title: source.title }))
@@ -174,12 +180,18 @@ export default {
             }
             const rows = links.map(link => {
               const row = document.createElement('li')
-              const context = document.createElement('p')
-              const excerpt = source.text.slice(Math.max(0, link.start - 55), link.start) + '【' +
-                source.text.slice(link.start, link.end) + '】' + source.text.slice(link.end, link.end + 55)
-              context.textContent = excerpt
+              const start = Math.max(0, link.start - contextRadius)
+              const end = Math.min(source.text.length, link.end + contextRadius)
+              const context = document.createElement('pre')
+              context.className = 'ipe-disambiguation-assistant__context'
+              const before = (start > 0 ? '…' : '') + source.text.slice(start, link.start)
+              const match = document.createElement('mark')
+              match.textContent = source.text.slice(link.start, link.end)
+              const after = source.text.slice(link.end, end) + (end < source.text.length ? '…' : '')
+              context.append(before, match, after)
               const field = document.createElement('input')
               field.type = 'text'
+              field.className = 'ipe-disambiguation-assistant__target'
               field.placeholder = t('target')
               field.setAttribute('aria-label', t('target'))
               field.setAttribute('list', suggestions.id)
@@ -208,21 +220,21 @@ export default {
               for (const { link, field } of rows) {
                 if (!field.value.trim()) continue
                 const target = normalize(field.value)
-                if (!target || target === dab.title) { setStatus(t('badTarget')); return }
+                if (!target || target === dab.title) { setStatus(t('badTarget'), 'warning'); return }
                 selections.push({ link, target })
               }
-              if (!selections.length) { setStatus(t('choose')); return }
+              if (!selections.length) { setStatus(t('choose'), 'warning'); return }
               setBusy(true)
               try {
                 const titles = selections.map(row => row.target)
                 const valid = await existingTargets(ctx.api, titles)
                 if (!active()) return
-                if (!valid || titles.some(title => !valid.has(title))) { setStatus(t('badTarget')); return }
+                if (!valid || titles.some(title => !valid.has(title))) { setStatus(t('badTarget'), 'warning'); return }
                 const view = await ctx.quickEditUI.open({ pageId: source.pageid })
                 if (!active()) return
                 if (!view || view.session.revision?.id !== source.revid ||
                     view.session.originalText !== source.text || view.getText() !== source.text) {
-                  setStatus(t('changed'))
+                  setStatus(t('changed'), 'warning')
                   return
                 }
                 view.setText(applySelections(source.text, selections))
@@ -234,7 +246,7 @@ export default {
               } finally { setBusy(false) }
             }
           } catch {
-            if (active()) setStatus(t('failed'))
+            if (active()) setStatus(t('failed'), 'error')
           } finally { setBusy(false) }
         }
       },
