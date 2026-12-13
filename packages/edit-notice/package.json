@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-edit-notice",
   "description": "Show MediaWiki namespace and page edit notices in Quick Edit.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
