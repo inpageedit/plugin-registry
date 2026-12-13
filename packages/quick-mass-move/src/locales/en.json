@@ -1,7 +1,7 @@
 {
   "title": "Quick Batch Move",
   "interval": "Interval between moves (whole seconds, 0–60)",
-  "instructions": "Enter up to {count} pairs, one per line, separated by a spaced arrow ( → or -> ), or by a tab when pasting two columns from a spreadsheet. Files and MediaWiki pages are not supported.",
+  "instructions": "Enter up to {count} pairs, one per line, separated by a spaced arrow ( → or -> ), or by a tab when pasting two columns from a spreadsheet.",
   "pairs": "Old and new title pairs",
   "pairsPlaceholder": "Old title → New title",
   "reason": "Move reason",
