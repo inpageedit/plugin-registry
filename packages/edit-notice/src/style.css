@@ -11,7 +11,9 @@
   position: absolute;
   top: calc(100% + 0.5em);
   inset-inline-end: 0;
-  z-index: 2;
+  /* Above editor toolbars below the tab bar (CodeMirror panels, WikiEditor). Each modal is
+     its own stacking context, so this stays inside the editor. */
+  z-index: 1000;
   white-space: nowrap;
   font-size: 12px;
   padding: 0.3em 0.6em;
