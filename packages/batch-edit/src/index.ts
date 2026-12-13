@@ -11,7 +11,7 @@ const diffPageSize = 100
 
 export default {
   name: id,
-  inject: ['toolbox'],
+  inject: { toolbox: { required: true }, quickDiffUI: { required: false } },
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
@@ -176,7 +176,7 @@ export default {
         function showDraft(draft: ReviewedEdit, findText: string, replaceText: string) {
           const block = document.createElement('details')
           const name = document.createElement('summary')
-          name.textContent = t('previewTitle', { title: draft.title, rev: draft.revid, count: draft.replacement.matches.length })
+          name.textContent = t('previewTitle', { rev: draft.revid, count: draft.replacement.matches.length })
           const select = document.createElement('input')
           select.type = 'checkbox'
           select.checked = true
@@ -188,6 +188,27 @@ export default {
           const outcome = document.createElement('span')
           outcome.className = 'ipe-batch-edit__outcome'
           label.append(select, text, outcome)
+          const header = document.createElement('div')
+          header.className = 'ipe-batch-edit__header'
+          header.append(label)
+          if (ctx.get('quickDiffUI')) {
+            const diff = document.createElement('button')
+            diff.type = 'button'
+            diff.className = 'ipe-modal-btn ipe-is-small'
+            diff.textContent = t('viewDiff')
+            diff.addEventListener('click', () => {
+              if (!current()) return
+              // Use the same text comparison as Quick Edit's Diff tab.
+              ctx.get('quickDiffUI')?.open({
+                fromtitle: draft.title,
+                fromtext: draft.before,
+                totitle: draft.title,
+                totext: draft.replacement.after,
+                topst: true,
+              })
+            })
+            header.append(diff)
+          }
           block.append(name)
           const matches = draft.replacement.matches
           let shown = 0
@@ -197,14 +218,19 @@ export default {
           more.addEventListener('click', showNext)
           function showNext() {
             if (shown >= matches.length) return
-            const diff = document.createElement('pre')
             const chunk = matches.slice(shown, shown + diffPageSize)
-            diff.textContent = chunk.map(({ start, end }) => {
+            for (const { start, end } of chunk) {
               const prefix = draft.before.slice(Math.max(0, start - 35), start)
               const suffix = draft.before.slice(end, end + 35)
-              return `− ${prefix}⟦${findText}⟧${suffix}\n+ ${prefix}⟦${replaceText}⟧${suffix}`
-            }).join('\n\n')
-            block.insertBefore(diff, more)
+              const snippet = document.createElement('div')
+              snippet.className = 'ipe-batch-edit__snippet'
+              const removed = document.createElement('del')
+              const added = document.createElement('ins')
+              removed.textContent = findText
+              added.textContent = replaceText
+              snippet.append(prefix, removed, added, suffix)
+              more.before(snippet)
+            }
             shown += chunk.length
             const remaining = matches.length - shown
             if (remaining === 0) more.remove()
@@ -215,7 +241,7 @@ export default {
             block.append(more)
             showNext()
           })
-          results.append(label, block)
+          results.append(header, block)
           results.hidden = false
           rows.push({ draft, label, select, outcome })
         }
