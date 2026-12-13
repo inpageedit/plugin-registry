@@ -33,6 +33,9 @@
 .ipe-quick-batch-categories__members {
   list-style: none;
   padding: 0;
+  /* Leave room for native checkbox edges and focus rings without shifting the labels. */
+  padding-inline-start: 4px;
+  margin-inline-start: -4px;
   display: flex;
   flex-direction: column;
   gap: 6px;
