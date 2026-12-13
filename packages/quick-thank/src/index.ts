@@ -73,6 +73,7 @@ export default {
         opened = true
         let closed = false
         let busy = false
+        let footerKey: 'confirm' | 'all' | 'empty' | undefined
         let confirmRows: Revision[] | undefined
         let revisions: Revision[] = []
         const close = () => {
@@ -126,28 +127,33 @@ export default {
           }
           list.hidden = !revisions.length
           if (confirmRows) {
-            const snapshot = confirmRows
-            confirmHint.textContent = t('confirm', { count: snapshot.length })
+            confirmHint.textContent = t('confirm', { count: confirmRows.length })
             confirmHint.hidden = false
-            modal.setButtons([
-              { label: t('cancel'), method: () => { confirmRows = undefined; render() } },
-              { label: t('send'), className: 'ipe-is-primary', method: () => void send(snapshot) },
-            ])
           } else {
             confirmHint.textContent = ''
             confirmHint.hidden = true
-            const candidates = revisions.filter(eligible)
-            modal.setButtons(candidates.length
-              ? [{
-                  label: t('all'),
-                  className: 'ipe-is-primary',
-                  method: () => {
-                    if (!current() || busy) return
-                    confirmRows = candidates
-                    render()
-                  },
-                }]
-              : [])
+          }
+          const nextFooterKey = confirmRows ? 'confirm' : revisions.some(eligible) ? 'all' : 'empty'
+          if (footerKey !== nextFooterKey) {
+            footerKey = nextFooterKey
+            modal.setButtons(nextFooterKey === 'confirm'
+              ? [
+                  { label: t('cancel'), method: () => { confirmRows = undefined; render() } },
+                  { label: t('send'), className: 'ipe-is-primary', method: () => { if (confirmRows) void send(confirmRows) } },
+                ]
+              : nextFooterKey === 'all'
+                ? [{
+                    label: t('all'),
+                    className: 'ipe-is-primary',
+                    method: () => {
+                      if (!current() || busy) return
+                      const candidates = revisions.filter(eligible)
+                      if (!candidates.length) return
+                      confirmRows = candidates
+                      render()
+                    },
+                  }]
+                : [])
           }
           for (const btn of modal.get$buttons().querySelectorAll('button')) {
             btn.disabled = busy
