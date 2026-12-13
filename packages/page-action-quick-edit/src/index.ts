@@ -1,6 +1,6 @@
 import './style.css'
 import type { InPageEdit, IWikiTitle } from '@inpageedit/core'
-import { editAnchors, editPlacement, mountActions } from './skin'
+import { editAnchors, editPlacement, mountActions, type MoeSkinPageTools } from './skin'
 import en from './locales/en.json'
 import ja from './locales/ja.json'
 import zhHans from './locales/zh-hans.json'
@@ -87,6 +87,7 @@ export default {
     let previousKey = ''
     let previousPlacement: Element | undefined
     let buttons: HTMLElement[] = []
+    let moeSkinTools: MoeSkinPageTools | undefined
     const initialUrl = documentUrl(ctx.currentPage.url)
     const msg = (key: keyof typeof messages.en) => ctx.$(`${namespace}.${key}`)
     const prefs = ctx.preferences.define(namespace, {
@@ -142,7 +143,8 @@ export default {
       const leadLabel = msg('editLead')
       const placement = editPlacement(anchor)
       const destination = placement.overflow ?? placement.reference
-      const key = JSON.stringify([anchor.href, options, quick, lead, label, leadLabel])
+      const nativeTools = placement.nativeItem.classList.contains('page-tool-link') ? moeSkinTools : undefined
+      const key = JSON.stringify([anchor.href, options, quick, lead, label, leadLabel, !!nativeTools])
       if (previousAnchor === anchor && previousPlacement === destination && previousKey === key &&
           buttons.every((item) => item.isConnected && item.parentElement ===
             (placement.overflow ?? placement.reference.parentElement))) return
@@ -157,21 +159,21 @@ export default {
         if (anchor.classList.contains('cdx-button')) {
           link.classList.add('cdx-button', 'cdx-button--fake-button')
         }
-        link.addEventListener('click', (event) => {
+        link.onclick = (event) => {
           if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
           const current = nativeEditTitle(ctx, anchor)
           const target = current && editTarget(ctx, current, initialUrl)
           event.preventDefault()
           if (!target || (section === 0 && !canEditLead(ctx, target, initialUrl))) return
           void ctx.quickEditUI.open(section === 0 ? { section } : target)
-        })
+        }
         return link
       }
 
       const links = []
       if (quick) links.push(newLink(label, anchor.href))
       if (lead) links.push(newLink(leadLabel, native.getURL({ action: 'edit', section: '0' }).href, 0))
-      buttons = mountActions(placement, links)
+      buttons = mountActions(placement, links, nativeTools)
       previousAnchor = anchor
       previousPlacement = destination
       previousKey = key
@@ -185,11 +187,16 @@ export default {
       })
     }
 
+    const onPageTools = (tools?: MoeSkinPageTools) => {
+      moeSkinTools = typeof tools?.addPageToolsButton === 'function' ? tools : undefined
+      schedule()
+    }
+
     ctx.effect(() => {
       const content = typeof mw === 'undefined' ? undefined : mw.hook('wikipage.content')
       const tools = typeof mw === 'undefined' ? undefined : mw.hook('moeskin.pagetools')
       content?.add(schedule)
-      tools?.add(schedule)
+      tools?.add(onPageTools)
       const breakpoints = ['(max-width: 719.98px)', '(max-width: 550px)']
         .map((query) => window.matchMedia(query))
       for (const breakpoint of breakpoints) breakpoint.addEventListener('change', schedule)
@@ -204,7 +211,7 @@ export default {
         active = false
         if (scheduled) cancelAnimationFrame(scheduled)
         content?.remove(schedule)
-        tools?.remove(schedule)
+        tools?.remove(onPageTools)
         portlet?.remove(schedule)
         for (const breakpoint of breakpoints) breakpoint.removeEventListener('change', schedule)
         window.removeEventListener('inpageedit:historychange', schedule)

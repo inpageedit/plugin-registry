@@ -85,23 +85,47 @@ function addIcon(link: HTMLAnchorElement, label: string, lead: boolean, keepText
   } else {
     link.replaceChildren(icon)
   }
+  return icon
+}
+
+export interface MoeSkinPageTools {
+  addPageToolsButton(icon: string, tooltip: string): ArrayLike<unknown>
 }
 
 export function mountActions(
   placement: ReturnType<typeof editPlacement>,
-  links: HTMLAnchorElement[]
+  links: HTMLAnchorElement[],
+  moeSkinTools?: MoeSkinPageTools,
 ): HTMLElement[] {
   const { reference, nativeItem, layout, overflow } = placement
   const isLead = (link: HTMLAnchorElement) => link.classList.contains('ipe-page-action-edit-lead')
   if (layout === 'inline') {
-    if (nativeItem.classList.contains('page-tool-link')) {
-      for (const link of links) {
-        link.classList.add('page-tool-link', 'ipe-page-action-moeskin')
-        addIcon(link, link.textContent ?? '', isLead(link))
-      }
-    }
-    reference.after(...links)
-    return links
+    const mounted = nativeItem.classList.contains('page-tool-link')
+      ? links.map((link) => {
+          const label = link.textContent ?? ''
+          const icon = addIcon(link, label, isLead(link))
+          // The factory adds the scope and tooltip markup used by MoeSkin's own styles.
+          let button: unknown
+          try {
+            button = moeSkinTools?.addPageToolsButton(icon.outerHTML, label)?.[0]
+          } catch {
+            // If the skin cannot create the control, keep our own themed link.
+          }
+          if (button instanceof HTMLAnchorElement) {
+            button.removeAttribute('id')
+            button.classList.add(...link.classList)
+            button.href = link.href
+            button.setAttribute('aria-label', label)
+            button.onclick = link.onclick
+            return button
+          }
+          link.classList.add('page-tool-link', 'ipe-page-action-moeskin')
+          return link
+        })
+      : links
+    // Move only our own buttons after the selected edit link, not every matching ID.
+    reference.after(...mounted)
+    return mounted
   }
   const items = links.map((link) => {
     const item = document.createElement('li')
