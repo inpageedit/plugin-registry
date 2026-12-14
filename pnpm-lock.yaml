@@ -305,6 +305,12 @@ importers:
         specifier: ^8.1.6
         version: 8.1.6
 
+  packages/inline-diff-fallback:
+    devDependencies:
+      '@inpageedit/core':
+        specifier: 1.1.0
+        version: 1.1.0
+
   packages/page-action-quick-edit:
     dependencies:
       '@inpageedit/core':
@@ -726,6 +732,9 @@ packages:
   '@inpageedit/core@1.0.1':
     resolution: {integrity: sha512-toqJEhhTM8Zn7SYMHB6r+OhazU3nV78tJ3a7kHAFlfVsxpmQNc16boEg8VM3eY5OKoaLLRQDzA/3dgc7q9OzwA==}
 
+  '@inpageedit/core@1.1.0':
+    resolution: {integrity: sha512-CfVjbzguksJm1PUAU7UIO9IArb88A33ju/224pQ+m0vYP6SBZhPLtcuwfmq+tKy9UAh86+gPiUYfGbikUEnDnA==}
+
   '@inpageedit/engine@1.0.0':
     resolution: {integrity: sha512-SkXFKWHwivvxmNp08c5iAePENPCx/TLdeJURyf7gtd7lyWsIksEGoWFx3Btv0oIt5fAXHApy7ZxR+bG7P3csnA==}
 
@@ -734,6 +743,9 @@ packages:
 
   '@inpageedit/engine@1.0.1':
     resolution: {integrity: sha512-HfUZ/UH6kTderlOxFnxpo07iYAwqyWCnw3yzg61cxxkxtNDLS0B0uZGx548bQoaU4UhpZrLb/3pN5lI3hd/A/A==}
+
+  '@inpageedit/engine@1.1.0':
+    resolution: {integrity: sha512-B/gH6Lv/soeFkTM4UrsYlwmuIf1uL/2u1JkmUoT9bCwlxJ5kWzvLChxdEkNnsCpVNKHAd0NSBlc+whFV6aMQBA==}
 
   '@inpageedit/logger@0.2.0':
     resolution: {integrity: sha512-3eGnDt97nXDvMrrE3LnyWEwawvnWpHGR0F22yLF+bl4lTzFeTlDl0FjjoGkXsnvFONAgFaXQU708xNm9rCkqZg==}
@@ -1401,6 +1413,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
@@ -2352,6 +2365,14 @@ snapshots:
       cosmokit: 1.8.1
       solid-js: 2.0.5
 
+  '@inpageedit/core@1.1.0':
+    dependencies:
+      '@inpageedit/engine': 1.1.0
+      '@inpageedit/modal': 2.0.0
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      cosmokit: 1.8.1
+      solid-js: 2.0.5
+
   '@inpageedit/engine@1.0.0':
     dependencies:
       '@cordisjs/core': 3.18.1
@@ -2367,6 +2388,13 @@ snapshots:
       wiki-saikou: 7.8.1
 
   '@inpageedit/engine@1.0.1':
+    dependencies:
+      '@cordisjs/core': 3.18.1
+      '@inpageedit/logger': 0.2.0
+      schemastery: 3.18.0
+      wiki-saikou: 7.8.1
+
+  '@inpageedit/engine@1.1.0':
     dependencies:
       '@cordisjs/core': 3.18.1
       '@inpageedit/logger': 0.2.0
