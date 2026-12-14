@@ -41,7 +41,13 @@ export const MarketPackageSchema = z.object({
   license: optionalString,
   homepage: optionalString,
   repository: optionalString,
+  /** The first of `categories`; released 1.0.x cores read only this */
   category: optionalString,
+  categories: z.array(z.string()).nullish(),
+  /** Localized `name` / `description`, keyed by locale code */
+  i18n: z
+    .record(z.string(), z.object({ name: optionalString, description: optionalString }))
+    .nullish(),
   verified: z.boolean().nullish(),
   insecure: z.boolean().nullish(),
   deprecated: z.boolean().nullish(),
