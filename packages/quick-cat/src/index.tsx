@@ -176,6 +176,9 @@ async function openDialog(
       // className lands on the modal window: compact footer buttons plus a hook
       // for the plugin's own flex layout; plugin styles live on the content root
       className: 'ipe-modal-compact-buttons ipe-quick-cat-modal',
+      // 640px card on desktop, like Quick Move and Quick Redirect; without it the modal
+      // falls back to the 'auto' default and stretches to 92vw of the screen
+      sizeClass: 'smallToMedium',
       center: true,
       // Fill the screen on phones, like IPE's own quick edit and preferences
       narrowFullscreen: true,

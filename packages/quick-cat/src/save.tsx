@@ -57,12 +57,17 @@ export async function saveCategories(
   }
 
   const newText = buildWikitext(state.content, state.rows, state.defaultSort, state.categories, nsInfo)
+  // Only a signed-in editor is asserted: if the session expired while the dialog was open,
+  // the edit fails instead of being saved anonymously. An anonymous reader stays anonymous,
+  // since the wiki decides whether they may edit at all.
+  const { id: viewerId, name: viewerName } = qc.ctx.wiki.userInfo
   m.setLoadingState(true)
   try {
     await state.page.edit({
       text: newText,
       summary: state.summary || DEFAULT_SUMMARY,
       minor: state.minor,
+      ...(viewerId && viewerName ? { assert: 'user', assertuser: viewerName } : {}),
       // Detect conflicts; after a warning (forceSave) next submit overwrites
       ...(state.forceSave || state.page.lastrevid <= 0 ? {} : { baserevid: state.page.lastrevid }),
     })
