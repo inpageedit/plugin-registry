@@ -1,0 +1,28 @@
+.ipe-inline-diff-fallback .ipe-inline-diff-fallback-line {
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1fr);
+  gap: 0.4em;
+  padding-inline-start: 0.35em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ipe-inline-diff-fallback-marker {
+  color: var(--ipe-color-muted);
+  user-select: none;
+}
+
+.ipe-inline-diff-fallback .mw-diff-inline-added {
+  border-inline-start: 3px solid var(--ipe-color-primary);
+  background: var(--ipe-color-primary-soft);
+}
+
+.ipe-inline-diff-fallback .mw-diff-inline-deleted {
+  border-inline-start: 3px solid var(--ipe-color-warning);
+  background: var(--ipe-color-warning-soft);
+}
+
+.ipe-inline-diff-fallback ins,
+.ipe-inline-diff-fallback del {
+  font-weight: bold;
+}
