@@ -527,10 +527,21 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
+        align-items: center;
         gap: 8px 20px;
         margin-top: 48px;
         color: var(--ipe-color-muted);
         font-size: 14px;
+      }
+      .footer select {
+        height: 30px;
+        padding: 0 10px;
+        border: 2px solid var(--ipe-color-border);
+        border-radius: var(--ipe-radius-round);
+        background: var(--ipe-color-bg);
+        color: var(--ipe-color-text);
+        font: inherit;
+        cursor: pointer;
       }
 
       @media (max-width: 720px) {
@@ -634,6 +645,7 @@
           >GitHub</a
         >
         <a href="registry.v1.json" data-i18n="legacy">Registry for 0.19</a>
+        <select id="lang" aria-label="Language"></select>
       </footer>
     </div>
 
@@ -676,7 +688,7 @@
           errorTitle: 'The bricks fell apart',
           errorHint: 'Failed to load the registry: ',
         },
-        zh: {
+        'zh-hans': {
           title: '插件注册表',
           subtitle: '为 InPageEdit 挑几块新积木',
           submit: '上架你的插件',
@@ -711,22 +723,117 @@
           errorTitle: '积木散架了',
           errorHint: '注册表加载失败：',
         },
+        'zh-hant': {
+          title: '外掛註冊表',
+          subtitle: '為 InPageEdit 挑幾塊新積木',
+          submit: '上架你的外掛',
+          install: '安裝 InPageEdit',
+          loading: '正在堆積木…',
+          website: 'InPageEdit 官網',
+          legacy: '0.19 版舊源',
+          sourceLabel: '註冊表網址',
+          sourceHint: 'InPageEdit 外掛市集從這個網址讀取外掛清單。',
+          copy: '複製',
+          copied: '已複製',
+          plugins: '個外掛',
+          updated: '最後更新',
+          search: '搜尋外掛名稱、作者、描述…',
+          searchLabel: '搜尋外掛',
+          categories: '分類',
+          all: '全部',
+          editor: '編輯器',
+          toolbox: '工具盒',
+          administration: '管理',
+          theme: '主題',
+          fun: '娛樂',
+          other: '其他',
+          verified: '已認證',
+          deprecated: '已棄用',
+          insecure: '不安全',
+          noDescription: '這塊積木還沒有介紹。',
+          homepage: '首頁',
+          repository: '儲存庫',
+          emptyTitle: '找不到這塊積木',
+          emptyHint: '換個關鍵字或分類試試',
+          errorTitle: '積木散掉了',
+          errorHint: '註冊表載入失敗：',
+        },
+        ja: {
+          title: 'プラグインレジストリ',
+          subtitle: 'InPageEdit に新しいブロックを',
+          submit: 'プラグインを公開する',
+          install: 'InPageEdit をインストール',
+          loading: 'ブロックを積んでいます…',
+          website: 'InPageEdit 公式サイト',
+          legacy: '0.19 用レジストリ',
+          sourceLabel: 'レジストリ URL',
+          sourceHint: 'InPageEdit のプラグインマーケットはこの URL からプラグイン一覧を読み込みます。',
+          copy: 'コピー',
+          copied: 'コピーしました',
+          plugins: 'プラグイン',
+          updated: '最終更新',
+          search: '名前・作者・説明で検索…',
+          searchLabel: 'プラグインを検索',
+          categories: 'カテゴリ',
+          all: 'すべて',
+          editor: 'エディター',
+          toolbox: 'ツールボックス',
+          administration: '管理',
+          theme: 'テーマ',
+          fun: 'お楽しみ',
+          other: 'その他',
+          verified: '認証済み',
+          deprecated: '非推奨',
+          insecure: '安全でない',
+          noDescription: 'このブロックにはまだ説明がありません。',
+          homepage: 'ホームページ',
+          repository: 'リポジトリ',
+          emptyTitle: 'ブロックが見つかりません',
+          emptyHint: '別のキーワードやカテゴリを試してください。',
+          errorTitle: 'ブロックが崩れました',
+          errorHint: 'レジストリを読み込めませんでした：',
+        },
       }
-      const BROWSER_LANG = navigator.languages[0] || navigator.language
-      const LANG = /^zh\b/i.test(BROWSER_LANG) ? 'zh' : 'en'
+      const LANGUAGES = {
+        en: { name: 'English', locale: 'en' },
+        'zh-hans': { name: '简体中文', locale: 'zh-CN' },
+        'zh-hant': { name: '繁體中文', locale: 'zh-TW' },
+        ja: { name: '日本語', locale: 'ja' },
+      }
+      const LANG_KEY = 'ipe-registry-lang'
+      // A browser language tag to one of LANGUAGES, or undefined
+      const languageOf = (tag) => {
+        if (/^zh\b/i.test(tag)) return /hant|tw|hk|mo/i.test(tag) ? 'zh-hant' : 'zh-hans'
+        if (/^ja\b/i.test(tag)) return 'ja'
+        if (/^en\b/i.test(tag)) return 'en'
+      }
+      const saved = localStorage.getItem(LANG_KEY)
+      const LANG = MESSAGES[saved]
+        ? saved
+        : [...navigator.languages, navigator.language].map(languageOf).find(Boolean) || 'en'
       // Locales tried for a plugin's `i18n` name and description, before its own `name` / `description`
-      const PLUGIN_LOCALES =
-        LANG === 'en'
-          ? ['en']
-          : /hant|tw|hk|mo/i.test(BROWSER_LANG)
-            ? ['zh-hant', 'zh-hans']
-            : ['zh-hans', 'zh-hant']
-      const LOCALE = LANG === 'zh' ? 'zh-CN' : 'en'
+      const PLUGIN_LOCALES = {
+        en: ['en'],
+        'zh-hans': ['zh-hans', 'zh-hant'],
+        'zh-hant': ['zh-hant', 'zh-hans'],
+        ja: ['ja'],
+      }[LANG]
+      const LOCALE = LANGUAGES[LANG].locale
       const t = (key) => MESSAGES[LANG][key]
       document.documentElement.lang = LOCALE
       document
         .querySelectorAll('[data-i18n]')
         .forEach((el) => (el.textContent = t(el.dataset.i18n)))
+
+      const langSelect = document.getElementById('lang')
+      langSelect.innerHTML = Object.entries(LANGUAGES)
+        .map(([code, { name }]) => `<option value="${code}">${name}</option>`)
+        .join('')
+      langSelect.value = LANG
+      langSelect.addEventListener('change', () => {
+        localStorage.setItem(LANG_KEY, langSelect.value)
+        location.reload()
+      })
 
       // The seven dots of the InPageEdit logo
       const DOTS = ['#e91e63', '#ff5722', '#ffc107', '#009688', '#2196f3', '#00bcd4', '#3f51b5']
