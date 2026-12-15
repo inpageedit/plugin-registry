@@ -1,0 +1,22 @@
+{
+  "title": "工具盒佈局",
+  "description": "按住工具盒的 + 按鈕可以拖到螢幕任意位置，按鈕總是朝螢幕中間展開。在這裡選一個角落，會把它放回那個角落。",
+  "corner": "角落",
+  "corners": {
+    "bottom-right": "右下角",
+    "bottom-left": "左下角",
+    "top-right": "右上角",
+    "top-left": "左上角"
+  },
+  "orderHint": "按鈕順序，從靠近開關的一端算起，改動立即生效。",
+  "groups": {
+    "group1": "直排",
+    "group2": "橫排"
+  },
+  "actions": {
+    "up": "移向開關",
+    "down": "移離開關",
+    "switch": "移到另一排"
+  },
+  "reset": "恢復預設順序"
+}

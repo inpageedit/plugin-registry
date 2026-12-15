@@ -12,7 +12,7 @@
     "validate": "tsx scripts/validate.ts"
   },
   "devDependencies": {
-    "@inpageedit/core": "^1.0.0-rc.1",
+    "@inpageedit/core": "^1.1.0",
     "@types/node": "^24.13.2",
     "consola": "^3.4.2",
     "rimraf": "^6.1.3",
