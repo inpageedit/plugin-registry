@@ -31,17 +31,11 @@ const FLING_WINDOW = 80
 /** Pointer travel (px) before a press on the toggler becomes a drag instead of a click. */
 const DRAG_THRESHOLD = 5
 
-// `toolbox.buttons()` / `arrange()` arrive with the core release after 1.0.1.
-interface ToolboxArrange {
-  buttons(): { id: string; group: Group; index?: number; tooltip: string }[]
-  arrange(id: string, place: { group?: Group; index?: number }): () => void
-}
-
 export default {
   name: 'toolbox-plus',
   inject: ['toolbox', 'preferences', 'i18n'],
   apply(ctx: InPageEdit) {
-    const toolbox = ctx.toolbox as typeof ctx.toolbox & ToolboxArrange
+    const toolbox = ctx.toolbox
     ctx.i18n.define(NS, { en, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const prefs = ctx.preferences.define(NS, {
       schema: ctx.Schema.object({
