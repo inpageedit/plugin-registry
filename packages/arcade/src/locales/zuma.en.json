@@ -1,0 +1,11 @@
+{
+  "zumaTitle": "Marble Trail (Zuma)",
+  "zumaStart": "Start",
+  "zumaRetry": "Play again",
+  "zumaRules": "Tap or click the track to shoot. On the board, use arrow keys to aim and Enter or Space to shoot. Line up three matching marbles before the chain reaches the gate.",
+  "zumaCleared": "Cleared",
+  "zumaWon": "Trail clear!",
+  "zumaLost": "The chain reached the gate.",
+  "zumaCurrent": "Current marble",
+  "zumaNext": "Next marble"
+}

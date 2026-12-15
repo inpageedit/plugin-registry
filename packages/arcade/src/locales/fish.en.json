@@ -1,0 +1,9 @@
+{
+  "title": "Big Fish, Little Fish",
+  "rules": "Steer the gold fish with arrow keys, or tap and drag in the water. Eat 12 smaller fish to win. Avoid bigger fish!",
+  "start": "Start swimming",
+  "again": "Play again",
+  "progress": "Fish eaten: {count}/{goal}",
+  "won": "You ate {count} fish and won!",
+  "lost": "A bigger fish ate you! Fish eaten: {count}."
+}

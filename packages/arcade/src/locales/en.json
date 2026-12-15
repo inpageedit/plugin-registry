@@ -1,0 +1,16 @@
+{
+  "title": "IPE Arcade",
+  "whack": "Button Whack",
+  "back": "Back to games",
+  "error": "This game could not be opened.",
+  "instructions": "Hit the Edit, Preview, or Diff buttons. Avoid Submit. Click, tap, or use 1–9 while focused on the board.",
+  "start": "Start 30-second game",
+  "again": "Play again",
+  "edit": "Edit",
+  "preview": "Preview",
+  "diff": "Diff",
+  "submit": "Submit",
+  "cell": "Slot {number}",
+  "counters": "Score: {score} · Time: {seconds}s",
+  "finished": "Time is up! Final score: {score}."
+}

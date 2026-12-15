@@ -1,4 +1,5 @@
 import './style.scss'
+import { createTvIcon } from './icon.js'
 import { makeLottery } from './lottery.js'
 import en from './locales/en.json'
 import ja from './locales/ja.json'
@@ -81,7 +82,7 @@ export default {
       if (lifetime.signal.aborted) return
       ctx.toolbox.addButton({
         id: 'retro-ads-open',
-        icon: '📺',
+        icon: createTvIcon(),
         tooltip: () => t('toolbox.tooltip'),
         onClick: () => open(),
       })

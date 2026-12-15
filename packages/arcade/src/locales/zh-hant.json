@@ -1,0 +1,16 @@
+{
+  "title": "IPE 遊戲廳",
+  "whack": "按鈕打地鼠",
+  "back": "回到遊戲清單",
+  "error": "無法開啟這個遊戲。",
+  "instructions": "點亮起的「編輯」「預覽」或「差異」，別點「提交」。可點擊、觸碰，或聚焦棋盤後按 1–9。",
+  "start": "開始 30 秒挑戰",
+  "again": "再玩一次",
+  "edit": "編輯",
+  "preview": "預覽",
+  "diff": "差異",
+  "submit": "提交",
+  "cell": "第 {number} 格",
+  "counters": "得分：{score} · 剩餘 {seconds} 秒",
+  "finished": "時間到！最終得分：{score}。"
+}

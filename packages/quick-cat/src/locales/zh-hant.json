@@ -1,8 +1,29 @@
 {
+  "tooltip": "快速分類",
+  "modalTitle": "快速分類",
+  "namePh": "分類名",
+  "sortKeyPh": "排序鍵",
+  "drag": "拖曳排序",
+  "selectAll": "全選",
+  "selectedCount": "已選 {count} 項",
+  "deleteSelected": "刪除所選",
+  "defaultSort": "預設排序鍵",
+  "noCategories": "此頁面沒有直接書寫的分類。",
+  "loadFailed": "分類載入失敗",
+  "invalidTitle": "分類名無效",
+  "invalidTitleDesc": "分類名不能為空，且不能包含 [ ] | # < > { } 等字元。",
+  "duplicate": "該分類已存在",
+  "savedDesc": "頁面分類已成功更新。",
   "reloadAfterSave": "儲存後重新載入",
   "noChange": "無變更",
   "notEditable": "不可編輯",
   "saved": "您的變更已儲存。",
   "submissionError": "提交錯誤",
-  "retry": "您可以嘗試再次提交以忽略警告。"
+  "retry": "您可以嘗試再次提交以忽略警告。",
+  "prefs": {
+    "title": "快速分類選項",
+    "defaultSummary": "快速分類的預設編輯摘要",
+    "defaultMinor": "預設勾選「小編輯」",
+    "outSideClose": "點擊視窗外時關閉視窗"
+  }
 }

@@ -1,4 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createLinkIcon } from './icon.js'
 import { applySelections, linkCandidates, plainLinks } from './links.js'
 import { existingTargets, listBacklinks, loadSource, type Backlink, type Cursor } from './wiki.js'
 import en from './locales/en.json'
@@ -8,6 +9,7 @@ import './style.css'
 
 const id = 'disambiguation-assistant'
 const maxLinks = 25
+const contextRadius = 80
 
 export default {
   name: id,
@@ -27,7 +29,7 @@ export default {
     let opened = false
     ctx.effect(() => () => { enabled = false })
     ctx.toolbox.addButton({
-      id, icon: '🔗', tooltip: () => t('title'),
+      id, icon: createLinkIcon(), tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !enabled || opened) return
         const { wikiTitle, url } = ctx.currentPage
@@ -37,6 +39,7 @@ export default {
         const wrapper = document.createElement('div')
         wrapper.className = 'ipe-disambiguation-assistant'
         const searchForm = document.createElement('form')
+        searchForm.className = 'ipe-disambiguation-assistant__search'
         const input = document.createElement('input')
         input.type = 'text'
         input.value = initial ?? ''
@@ -44,13 +47,23 @@ export default {
         input.placeholder = t('page')
         const queryButton = document.createElement('button')
         queryButton.type = 'submit'
+        queryButton.className = 'ipe-modal-btn ipe-is-primary'
         queryButton.textContent = t('find')
-        const status = document.createElement('p')
+        const status = document.createElement('div')
+        status.className = 'ipe-alert ipe-disambiguation-assistant__status'
         status.setAttribute('role', 'status')
+        status.hidden = true
+        const setStatus = (text: string, tone: 'info' | 'warning' | 'error' = 'info') => {
+          status.textContent = text
+          status.classList.toggle('ipe-alert--warning', tone === 'warning')
+          status.classList.toggle('ipe-alert--error', tone === 'error')
+          status.hidden = !text
+        }
         const panel = document.createElement('section')
-        searchForm.append(input, ' ', queryButton)
+        panel.hidden = true
+        searchForm.append(input, queryButton)
         wrapper.append(searchForm, status, panel)
-        const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true })
+        const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true, sizeClass: 'medium' })
         opened = true
         let closed = false
         let busy = false
@@ -64,41 +77,46 @@ export default {
         modal.on(modal.Event.Destroy, close)
         const active = () => enabled && !closed
 
-        const addButton = (parent: HTMLElement, key: keyof typeof en, callback: () => void) => {
-          const button = document.createElement('button')
-          button.type = 'button'
-          button.textContent = t(key)
-          button.addEventListener('click', callback)
-          parent.append(button)
-          return button
-        }
         const setBusy = (value: boolean) => {
+          if (!active()) return
           busy = value
           for (const el of wrapper.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,button')) el.disabled = value
+          for (const btn of modal.get$buttons().querySelectorAll('button')) btn.disabled = value
         }
 
         const renderBacklinks = () => {
-          status.textContent = pages.length && dab
-            ? t(dab.isDisambiguation ? 'pick' : 'manualPick', { title: dab.title })
-            : t('none')
+          setStatus(
+            pages.length && dab
+              ? t(dab.isDisambiguation ? 'pick' : 'manualPick', { title: dab.title })
+              : t('none'),
+            pages.length && dab && !dab.isDisambiguation ? 'warning' : 'info',
+          )
           const list = document.createElement('ul')
-          panel.replaceChildren(list)
+          list.className = 'ipe-disambiguation-assistant__backlinks'
           for (const page of pages) {
             const item = document.createElement('li')
             const label = document.createElement('button')
             label.type = 'button'
+            label.className = 'ipe-modal-btn ipe-is-ghost ipe-is-small'
             label.textContent = page.title
             label.addEventListener('click', () => void review(page))
             item.append(label)
             list.append(item)
           }
-          if (cursor) addButton(panel, 'more', () => void fetchBacklinks())
+          if (pages.length) {
+            panel.replaceChildren(list)
+            panel.hidden = false
+          } else {
+            panel.replaceChildren()
+            panel.hidden = true
+          }
+          modal.setButtons(cursor ? [{ label: t('more'), method: () => void fetchBacklinks() }] : [])
         }
 
         async function fetchBacklinks() {
           if (!dab || busy || !active()) return
           setBusy(true)
-          status.textContent = t('loading')
+          setStatus(t('loading'))
           try {
             const response = await listBacklinks(ctx.api, dab.pageid, cursor)
             if (!active()) return
@@ -109,7 +127,7 @@ export default {
             if (cursor) cursors.add(cursor.blcontinue)
             renderBacklinks()
           } catch {
-            if (active()) status.textContent = t('failed')
+            if (active()) setStatus(t('failed'), 'error')
           } finally { setBusy(false) }
         }
 
@@ -117,10 +135,12 @@ export default {
           event.preventDefault()
           if (!active() || busy) return
           const title = normalize(input.value)
-          if (!title) { status.textContent = t('invalid'); return }
+          if (!title) { setStatus(t('invalid'), 'warning'); return }
           setBusy(true)
-          status.textContent = t('loading')
+          setStatus(t('loading'))
           panel.replaceChildren()
+          panel.hidden = true
+          modal.setButtons([])
           dab = undefined
           pages = []
           cursor = undefined
@@ -128,11 +148,11 @@ export default {
           try {
             const source = await loadSource(ctx.api, { title })
             if (!active()) return
-            if (!source) { status.textContent = t('invalid'); return }
+            if (!source) { setStatus(t('invalid'), 'warning'); return }
             dab = source
             choices = linkCandidates(dab.text, dab.title, normalize)
           } catch {
-            if (active()) status.textContent = t('failed')
+            if (active()) setStatus(t('failed'), 'error')
           } finally { setBusy(false) }
           if (dab) await fetchBacklinks()
         })
@@ -140,17 +160,17 @@ export default {
         async function review(page: Backlink) {
           if (!dab || !active() || busy) return
           setBusy(true)
-          status.textContent = t('loading')
+          setStatus(t('loading'))
           try {
             const source = await loadSource(ctx.api, { pageid: page.pageid })
             if (!active()) return
-            if (!source || source.title !== page.title) { status.textContent = t('changed'); return }
+            if (!source || source.title !== page.title) { setStatus(t('changed'), 'warning'); return }
             const links = plainLinks(source.text).filter(link => normalize(link.target) === dab?.title)
             if (!links.length || links.length > maxLinks) {
-              status.textContent = t(links.length ? 'tooMany' : 'noDirect', { title: source.title, count: maxLinks })
+              setStatus(t(links.length ? 'tooMany' : 'noDirect', { title: source.title, count: maxLinks }), 'warning')
               return
             }
-            status.textContent = t('review', { title: source.title })
+            setStatus(t('review', { title: source.title }))
             const list = document.createElement('ol')
             const suggestions = document.createElement('datalist')
             suggestions.id = `${id}-${modal.modalId}`
@@ -161,12 +181,18 @@ export default {
             }
             const rows = links.map(link => {
               const row = document.createElement('li')
-              const context = document.createElement('p')
-              const excerpt = source.text.slice(Math.max(0, link.start - 55), link.start) + '【' +
-                source.text.slice(link.start, link.end) + '】' + source.text.slice(link.end, link.end + 55)
-              context.textContent = excerpt
+              const start = Math.max(0, link.start - contextRadius)
+              const end = Math.min(source.text.length, link.end + contextRadius)
+              const context = document.createElement('pre')
+              context.className = 'ipe-disambiguation-assistant__context'
+              const before = (start > 0 ? '…' : '') + source.text.slice(start, link.start)
+              const match = document.createElement('mark')
+              match.textContent = source.text.slice(link.start, link.end)
+              const after = source.text.slice(link.end, end) + (end < source.text.length ? '…' : '')
+              context.append(before, match, after)
               const field = document.createElement('input')
               field.type = 'text'
+              field.className = 'ipe-disambiguation-assistant__target'
               field.placeholder = t('target')
               field.setAttribute('aria-label', t('target'))
               field.setAttribute('list', suggestions.id)
@@ -175,31 +201,41 @@ export default {
               return { link, field }
             })
             panel.replaceChildren(suggestions, list)
-            addButton(panel, 'back', () => {
-              if (!busy && active()) renderBacklinks()
-            })
-            addButton(panel, 'draft', () => void handOff())
+            panel.hidden = false
+            modal.setButtons([
+              {
+                label: t('back'),
+                method: () => {
+                  if (!busy && active()) renderBacklinks()
+                },
+              },
+              {
+                label: t('draft'),
+                className: 'ipe-is-primary',
+                method: () => void handOff(),
+              },
+            ])
             async function handOff() {
               if (!source || !dab || busy || !active()) return
               const selections = []
               for (const { link, field } of rows) {
                 if (!field.value.trim()) continue
                 const target = normalize(field.value)
-                if (!target || target === dab.title) { status.textContent = t('badTarget'); return }
+                if (!target || target === dab.title) { setStatus(t('badTarget'), 'warning'); return }
                 selections.push({ link, target })
               }
-              if (!selections.length) { status.textContent = t('choose'); return }
+              if (!selections.length) { setStatus(t('choose'), 'warning'); return }
               setBusy(true)
               try {
                 const titles = selections.map(row => row.target)
                 const valid = await existingTargets(ctx.api, titles)
                 if (!active()) return
-                if (!valid || titles.some(title => !valid.has(title))) { status.textContent = t('badTarget'); return }
+                if (!valid || titles.some(title => !valid.has(title))) { setStatus(t('badTarget'), 'warning'); return }
                 const view = await ctx.quickEditUI.open({ pageId: source.pageid })
                 if (!active()) return
                 if (!view || view.session.revision?.id !== source.revid ||
                     view.session.originalText !== source.text || view.getText() !== source.text) {
-                  status.textContent = t('changed')
+                  setStatus(t('changed'), 'warning')
                   return
                 }
                 view.setText(applySelections(source.text, selections))
@@ -207,11 +243,11 @@ export default {
                 modal.close()
                 view.activateTab('diff')
               } catch {
-                if (active()) status.textContent = t('failed')
+                if (active()) setStatus(t('failed'))
               } finally { setBusy(false) }
             }
           } catch {
-            if (active()) status.textContent = t('failed')
+            if (active()) setStatus(t('failed'), 'error')
           } finally { setBusy(false) }
         }
       },

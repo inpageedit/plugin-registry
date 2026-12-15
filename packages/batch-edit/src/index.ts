@@ -1,4 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createListEditIcon } from './icon.js'
 import { readTitles, reviewArticle, saveArticle, waitBetweenEdits, type ReviewedEdit } from './batch.js'
 import en from './locales/en.json'
 import zhHans from './locales/zh-hans.json'
@@ -10,12 +11,22 @@ const diffPageSize = 100
 
 export default {
   name: id,
-  inject: ['toolbox'],
+  inject: { toolbox: { required: true }, quickDiffUI: { required: false } },
   apply(ctx: InPageEdit) {
     const ready = ctx.i18n.define(id, { en, 'zh-hans': zhHans, 'zh-hant': zhHant }).then(() => true, () => false)
     const prefs = ctx.preferences.define(id, {
-      schema: ctx.Schema.object({ editInterval: ctx.Schema.natural().max(60).default(3) }),
-      form: { category: 'editor', title: '.title', fields: [{ key: 'editInterval', type: 'number', label: '.interval' }] },
+      schema: ctx.Schema.object({
+        summary: ctx.Schema.string().default('[IPE-NEXT] Quick batch edit'),
+        editInterval: ctx.Schema.natural().max(60).default(3),
+      }),
+      form: {
+        category: 'editor',
+        title: '.title',
+        fields: [
+          { key: 'summary', type: 'text', label: '.defaultSummary' },
+          { key: 'editInterval', type: 'number', label: '.interval' },
+        ],
+      },
     })
     const t = (key: keyof typeof en, params: { title?: string; count?: number; total?: number; rev?: number } = {}) =>
       ctx.$(`${id}.${key}`, params)
@@ -23,17 +34,18 @@ export default {
       if (raw.startsWith(':') || /[\x00-\x1f\x7f#<>[\]{}|]|%[\da-f]{2}|&(?:#|\w+;)|^\w+:\/\//i.test(raw)) return
       try {
         const title = ctx.wikiTitle.newTitle(raw)
-        if (title.getNamespaceId() === 0) return title.getPrefixedText()
+        if (title.getNamespaceId() >= 0) return title.getPrefixedText()
       } catch { /* invalid title */ }
     }
 
     let enabled = true
     let opened = false
     let writing = false
+    let modalSeq = 0
     let dialog: AbortController | undefined
     ctx.effect(() => () => { enabled = false; dialog?.abort() })
     ctx.toolbox.addButton({
-      id, icon: '✎', tooltip: () => t('title'),
+      id, icon: createListEditIcon(), tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !enabled || opened || writing) return
         const { id: userId, name: user } = ctx.wiki.userInfo
@@ -42,50 +54,48 @@ export default {
           return
         }
 
+        const fieldId = `${id}-${++modalSeq}`
         const root = document.createElement('div')
-        const hint = document.createElement('p')
+        root.className = 'ipe-batch-edit'
+        const hint = document.createElement('div')
+        hint.className = 'ipe-input-box__help'
         hint.textContent = t('hint', { count: getLimit() })
         const inputs = document.createElement('fieldset')
+        inputs.className = 'ipe-batch-edit__inputs'
         const statuses = document.createElement('p')
         statuses.setAttribute('role', 'status')
+        statuses.className = 'ipe-batch-edit__status'
+        statuses.hidden = true
+        const setStatus = (text: string) => {
+          statuses.textContent = text
+          statuses.hidden = !text
+        }
         const results = document.createElement('div')
         results.className = 'ipe-batch-edit-results'
-        const controls = document.createElement('div')
-        root.append(hint, inputs, statuses, results, controls)
+        results.hidden = true
+        root.append(hint, inputs, statuses, results)
 
         function field(key: keyof typeof en, rows?: number) {
+          const box = document.createElement('div')
+          box.className = 'ipe-input-box'
           const label = document.createElement('label')
-          label.className = 'ipe-batch-edit-field'
+          label.htmlFor = `${fieldId}-${key}`
+          label.textContent = t(key)
           const control = document.createElement(rows ? 'textarea' : 'input')
+          control.id = `${fieldId}-${key}`
           if (rows) (control as HTMLTextAreaElement).rows = rows
-          label.append(t(key), control)
-          inputs.append(label)
+          else (control as HTMLInputElement).type = 'text'
+          box.append(label, control)
+          inputs.append(box)
           return control
         }
         const pages = field('pages', 5)
         const find = field('find', 2)
         const replace = field('replace', 2)
         const summary = field('summary')
-        summary.value = t('defaultSummary')
+        summary.value = prefs.get('summary')
 
-        function button(key: keyof typeof en, action: () => void) {
-          const btn = document.createElement('button')
-          btn.type = 'button'
-          btn.textContent = t(key)
-          btn.className = 'ipe-batch-edit-button'
-          btn.addEventListener('click', action)
-          controls.append(btn)
-          return btn
-        }
-        const previewButton = button('preview', () => void preview())
-        const saveButton = button('save', () => void save())
-        const back = button('back', () => reset())
-        const stop = button('stop', () => {
-          operation?.abort()
-          statuses.textContent = t('stopping')
-          render()
-        })
-        const modal = ctx.modal.show({ title: t('title'), content: root, center: true })
+        const modal = ctx.modal.show({ title: t('title'), content: root, center: true, sizeClass: 'smallToMedium' })
         opened = true
         const controller = dialog = new AbortController()
         const close = () => {
@@ -102,28 +112,58 @@ export default {
         controller.signal.addEventListener('abort', () => operation?.abort(), { once: true })
         const busy = () => !!operation
         let phase: 'input' | 'review' | 'done' = 'input'
-        let rows: Array<{ draft: ReviewedEdit; select: HTMLInputElement; outcome: HTMLSpanElement }> = []
+        let footerKey: string | undefined
+        let rows: Array<{ draft: ReviewedEdit; label: HTMLLabelElement; select: HTMLInputElement; outcome: HTMLSpanElement }> = []
 
         function getLimit() { return ctx.wiki.hasRight('apihighlimits') ? 500 : 50 }
         function render() {
           if (!current()) return
-          inputs.disabled = busy() || phase !== 'input'
-          previewButton.hidden = phase !== 'input'
-          previewButton.disabled = busy()
-          saveButton.hidden = phase !== 'review'
-          saveButton.disabled = busy() || !rows.some(row => row.select.checked)
-          back.hidden = phase === 'input'
-          back.disabled = busy()
-          stop.hidden = !busy()
-          stop.disabled = !!operation?.signal.aborted
-          for (const { select } of rows) select.disabled = busy() || phase !== 'review'
+          const isBusy = busy()
+          inputs.disabled = isBusy || phase !== 'input'
+          results.hidden = !results.childElementCount
+          const rowLocked = isBusy || phase !== 'review'
+          for (const { label, select } of rows) {
+            select.disabled = rowLocked
+            label.classList.toggle('ipe-is-disabled', rowLocked)
+          }
+          const nextFooterKey = `${phase}:${isBusy ? 1 : 0}`
+          if (footerKey !== nextFooterKey) {
+            footerKey = nextFooterKey
+            const buttons = phase === 'input'
+              ? [{ id: `${fieldId}-preview`, label: t('preview'), className: 'ipe-is-primary', method: () => void preview() }]
+              : phase === 'review'
+                ? [
+                    { id: `${fieldId}-back`, label: t('back'), method: reset },
+                    { id: `${fieldId}-save`, label: t('save'), className: 'ipe-is-primary', method: () => void save() },
+                  ]
+                : [{ id: `${fieldId}-back`, label: t('back'), method: reset }]
+            if (isBusy) {
+              buttons.push({
+                id: `${fieldId}-stop`,
+                label: t('stop'),
+                className: 'ipe-is-danger',
+                method: () => {
+                  operation?.abort()
+                  setStatus(t('stopping'))
+                  render()
+                },
+              })
+            }
+            modal.setButtons(buttons)
+          }
+          const canSave = rows.some(row => row.select.checked)
+          for (const btn of modal.get$buttons().querySelectorAll('button')) {
+            if (btn.id === `${fieldId}-stop`) btn.disabled = !!operation?.signal.aborted
+            else if (btn.id === `${fieldId}-save`) btn.disabled = isBusy || !canSave
+            else btn.disabled = isBusy
+          }
         }
         function reset() {
           if (busy() || !current()) return
           phase = 'input'
           rows = []
           results.replaceChildren()
-          statuses.textContent = ''
+          setStatus('')
           render()
         }
 
@@ -131,46 +171,79 @@ export default {
           const item = document.createElement('p')
           item.textContent = message
           results.append(item)
+          results.hidden = false
         }
         function showDraft(draft: ReviewedEdit, findText: string, replaceText: string) {
           const block = document.createElement('details')
           const name = document.createElement('summary')
-          name.textContent = t('previewTitle', { title: draft.title, rev: draft.revid, count: draft.replacement.matches.length })
+          name.textContent = t('previewTitle', { rev: draft.revid, count: draft.replacement.matches.length })
           const select = document.createElement('input')
           select.type = 'checkbox'
           select.checked = true
           select.addEventListener('change', render)
           const label = document.createElement('label')
-          label.append(select, ' ', t('include', { title: draft.title }))
-          block.append(name)
+          label.className = 'ipe-checkbox'
+          const text = document.createElement('span')
+          text.textContent = t('include', { title: draft.title })
           const outcome = document.createElement('span')
-          label.append(outcome)
+          outcome.className = 'ipe-batch-edit__outcome'
+          label.append(select, text, outcome)
+          const header = document.createElement('div')
+          header.className = 'ipe-batch-edit__header'
+          header.append(label)
+          if (ctx.get('quickDiffUI')) {
+            const diff = document.createElement('button')
+            diff.type = 'button'
+            diff.className = 'ipe-modal-btn ipe-is-small'
+            diff.textContent = t('viewDiff')
+            diff.addEventListener('click', () => {
+              if (!current()) return
+              // Use the same text comparison as Quick Edit's Diff tab.
+              ctx.get('quickDiffUI')?.open({
+                fromtitle: draft.title,
+                fromtext: draft.before,
+                totitle: draft.title,
+                totext: draft.replacement.after,
+                topst: true,
+              })
+            })
+            header.append(diff)
+          }
+          block.append(name)
           const matches = draft.replacement.matches
           let shown = 0
           const more = document.createElement('button')
           more.type = 'button'
-          more.className = 'ipe-batch-edit-button'
+          more.className = 'ipe-modal-btn ipe-is-small'
           more.addEventListener('click', showNext)
           function showNext() {
-            const diff = document.createElement('pre')
+            if (shown >= matches.length) return
             const chunk = matches.slice(shown, shown + diffPageSize)
-            diff.textContent = chunk.map(({ start, end }) => {
+            for (const { start, end } of chunk) {
               const prefix = draft.before.slice(Math.max(0, start - 35), start)
               const suffix = draft.before.slice(end, end + 35)
-              return `− ${prefix}⟦${findText}⟧${suffix}\n+ ${prefix}⟦${replaceText}⟧${suffix}`
-            }).join('\n\n')
-            block.insertBefore(diff, more)
+              const snippet = document.createElement('div')
+              snippet.className = 'ipe-batch-edit__snippet'
+              const removed = document.createElement('del')
+              const added = document.createElement('ins')
+              removed.textContent = findText
+              added.textContent = replaceText
+              snippet.append(prefix, removed, added, suffix)
+              more.before(snippet)
+            }
             shown += chunk.length
-            more.hidden = shown >= matches.length
-            more.textContent = t('moreMatches', { count: Math.min(diffPageSize, matches.length - shown) })
+            const remaining = matches.length - shown
+            if (remaining === 0) more.remove()
+            else more.textContent = t('moreMatches', { count: Math.min(diffPageSize, remaining) })
           }
           block.addEventListener('toggle', () => {
             if (!block.open || shown) return
             block.append(more)
             showNext()
           })
-          results.append(label, block)
-          rows.push({ draft, select, outcome })
+          results.append(header, block)
+          results.hidden = false
+          rows.push({ draft, label, select, outcome })
         }
 
         async function preview() {
@@ -178,23 +251,23 @@ export default {
           const selection = readTitles(pages.value, normalize)
           const findText = find.value
           const replaceText = replace.value
-          if (selection.invalid) { statuses.textContent = t('invalid', { title: selection.invalid }); return }
-          if (!selection.titles.length || !findText || findText === replaceText || !summary.value.trim()) {
-            statuses.textContent = t('required'); return
+          if (selection.invalid) { setStatus(t('invalid', { title: selection.invalid })); return }
+          if (!selection.titles.length || !findText || findText === replaceText) {
+            setStatus(t('required')); return
           }
           const limit = getLimit()
-          if (selection.titles.length > limit) { statuses.textContent = t('limit', { count: limit }); return }
+          if (selection.titles.length > limit) { setStatus(t('limit', { count: limit })); return }
           const { signal } = operation = new AbortController()
-          render()
           rows = []
           results.replaceChildren()
+          render()
           const seen = new Set<number>()
           let checked = 0
           try {
             for (const [index, title] of selection.titles.entries()) {
               if (!current()) return
               if (signal.aborted) break
-              statuses.textContent = t('checking', { count: index + 1, total: selection.titles.length })
+              setStatus(t('checking', { count: index + 1, total: selection.titles.length }))
               try {
                 const draft = await reviewArticle(ctx.api, title, findText, replaceText)
                 if (!current()) return
@@ -209,9 +282,9 @@ export default {
             }
             if (!current()) return
             phase = rows.length ? 'review' : 'input'
-            statuses.textContent = signal.aborted
+            setStatus(signal.aborted
               ? t('previewStopped', { count: checked, total: selection.titles.length })
-              : rows.length ? t('confirm', { count: rows.length }) : t('nothing')
+              : rows.length ? t('confirm', { count: rows.length }) : t('nothing'))
           } finally {
             operation = undefined
             render()
@@ -223,7 +296,7 @@ export default {
           const selected = rows.filter(row => row.select.checked)
           if (!selected.length) return
           const limit = getLimit()
-          if (selected.length > limit) { statuses.textContent = t('limit', { count: limit }); return }
+          if (selected.length > limit) { setStatus(t('limit', { count: limit })); return }
           const reason = summary.value.trim()
           const interval = prefs.get('editInterval')
           phase = 'done'
@@ -239,19 +312,21 @@ export default {
               if (saved && !await waitBetweenEdits(interval, signal)) break
               if (!current()) return
               if (signal.aborted) break
-              statuses.textContent = t('saving', { title: draft.title, count: saved + 1, total: selected.length })
+              setStatus(t('saving', { title: draft.title, count: saved + 1, total: selected.length }))
               outcome.textContent = ` · ${t('sending')}`
               try {
                 await saveArticle(ctx.api, draft, user, reason)
               } catch {
-                outcome.textContent = ` · ${t('unconfirmed')}`
-                if (current()) statuses.textContent = t('stopped', { title: draft.title, count: saved })
+                if (current()) {
+                  outcome.textContent = ` · ${t('unconfirmed')}`
+                  setStatus(t('stopped', { title: draft.title, count: saved }))
+                }
                 return
               }
-              outcome.textContent = ` · ${t('saved')}`
+              if (current()) outcome.textContent = ` · ${t('saved')}`
               saved++
             }
-            if (current()) statuses.textContent = t(signal.aborted && saved < selected.length ? 'saveStopped' : 'done', { count: saved })
+            if (current()) setStatus(t(signal.aborted && saved < selected.length ? 'saveStopped' : 'done', { count: saved }))
           } finally {
             operation = undefined
             writing = false

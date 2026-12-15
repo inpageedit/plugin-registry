@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-disambiguation-assistant",
   "description": "Review direct backlinks to a disambiguation page and prepare link fixes in Quick Edit.",
-  "version": "1.0.0",
+  "version": "1.0.4",
   "author": {
     "name": "Hoshi4mi",
     "url": "https://github.com/lovelyCARDINAL"

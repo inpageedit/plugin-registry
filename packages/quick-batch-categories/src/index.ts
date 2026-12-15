@@ -1,4 +1,5 @@
 import type { InPageEdit } from '@inpageedit/core'
+import { createFolderIcon } from './icon.js'
 import { existingCategory, listMembers, previewMember, saveMember, waitForEditInterval, type Member, type PlannedEdit } from './batch.js'
 import type { CategoryOperation, NormalizeCategory } from './category.js'
 import en from './locales/en.json'
@@ -38,13 +39,14 @@ export default {
     let active = true
     let opened = false
     let writing = false
+    let modalSeq = 0
     let dialog: AbortController | undefined
     ctx.effect(() => () => {
       active = false
       dialog?.abort()
     })
     ctx.toolbox.addButton({
-      id, icon: '📂', tooltip: () => t('title'),
+      id, icon: createFolderIcon(), tooltip: () => t('title'),
       async onClick() {
         if (!await ready || !active || opened || writing) return
         const currentTitle = ctx.currentPage.wikiTitle
@@ -58,8 +60,11 @@ export default {
         }
 
         const selectionLimit = () => ctx.wiki.hasRight('apihighlimits') ? 500 : 50
+        const fieldId = `${id}-${++modalSeq}`
         const wrapper = document.createElement('div')
         wrapper.className = 'ipe-quick-batch-categories'
+        const controls = document.createElement('div')
+        controls.className = 'ipe-quick-batch-categories__controls'
         const mode = document.createElement('select')
         mode.setAttribute('aria-label', t('operation'))
         for (const op of operations) mode.add(new Option(t(op), op))
@@ -67,40 +72,27 @@ export default {
         targetInput.type = 'text'
         targetInput.placeholder = t('target')
         targetInput.setAttribute('aria-label', t('target'))
-        const note = document.createElement('p')
+        controls.append(mode, targetInput)
+        const note = document.createElement('div')
+        note.className = 'ipe-input-box__help'
         note.textContent = t('hint', { count: selectionLimit(), title: source.text })
         const status = document.createElement('p')
+        status.className = 'ipe-quick-batch-categories__status'
         status.setAttribute('role', 'status')
         status.setAttribute('aria-live', 'polite')
-        const membersList = document.createElement('ul')
-        const results = document.createElement('ul')
-        const buttons = document.createElement('div')
-        buttons.className = 'ipe-quick-batch-categories__buttons'
-        const button = (label: string, callback: () => void) => {
-          const el = document.createElement('button')
-          el.type = 'button'
-          el.textContent = label
-          el.addEventListener('click', callback)
-          return el
+        status.hidden = true
+        const setStatus = (text: string) => {
+          status.textContent = text
+          status.hidden = !text
         }
-        const load = button(t('more'), () => void loadMore())
-        const preview = button(t('preview'), () => void prepare())
-        const apply = button(t('apply'), () => void submit())
-        const cancel = button(t('cancel'), () => {
-          planned = undefined
-          results.replaceChildren()
-          status.textContent = ''
-          render()
-        })
-        const stop = button(t('stop'), () => {
-          if (!work || work.signal.aborted) return
-          work.abort()
-          status.textContent = t('stopping')
-          render()
-        })
-        buttons.append(load, preview, apply, cancel, stop)
-        wrapper.append(note, mode, ' ', targetInput, status, membersList, results, buttons)
-        const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true })
+        const membersList = document.createElement('ul')
+        membersList.className = 'ipe-quick-batch-categories__members'
+        membersList.hidden = true
+        const results = document.createElement('ul')
+        results.className = 'ipe-quick-batch-categories__results'
+        results.hidden = true
+        wrapper.append(note, controls, status, membersList, results)
+        const modal = ctx.modal.show({ title: t('title'), content: wrapper, center: true, sizeClass: 'smallToMedium' })
         opened = true
         const controller = dialog = new AbortController()
         let work: AbortController | undefined
@@ -121,30 +113,70 @@ export default {
         let cursor: { continue: string; cmcontinue: string } | undefined
         let exhausted = false
         let busy = false
+        let footerKey: string | undefined
         let planned: { rows: PlannedEdit[]; summary: string; operation: CategoryOperation } | undefined
         mode.addEventListener('change', render)
 
         function render() {
           if (!current()) return
           const reviewing = !!planned
-          mode.disabled = targetInput.disabled = busy || reviewing
+          const locked = busy || reviewing
+          mode.disabled = targetInput.disabled = locked
           targetInput.hidden = mode.value === 'remove'
-          membersList.hidden = reviewing
-          for (const check of membersList.querySelectorAll<HTMLInputElement>('input')) check.disabled = busy || reviewing
-          load.disabled = busy
-          load.hidden = exhausted || reviewing
-          preview.disabled = busy || !selected.size
-          preview.hidden = reviewing
-          apply.disabled = busy
-          apply.hidden = cancel.hidden = !reviewing
-          stop.hidden = !work
-          stop.disabled = !!work?.signal.aborted
+          membersList.hidden = reviewing || !membersList.childElementCount
+          results.hidden = !results.childElementCount
+          for (const check of membersList.querySelectorAll<HTMLInputElement>('input')) check.disabled = locked
+          for (const label of membersList.querySelectorAll<HTMLLabelElement>('label.ipe-checkbox')) {
+            label.classList.toggle('ipe-is-disabled', locked)
+          }
+          const nextFooterKey = `${reviewing ? 1 : 0}:${exhausted ? 1 : 0}:${work ? 1 : 0}`
+          if (footerKey !== nextFooterKey) {
+            footerKey = nextFooterKey
+            const buttons = []
+            if (reviewing) {
+              buttons.push(
+                {
+                  id: `${fieldId}-cancel`,
+                  label: t('cancel'),
+                  method: () => {
+                    planned = undefined
+                    results.replaceChildren()
+                    setStatus('')
+                    render()
+                  },
+                },
+                { id: `${fieldId}-apply`, label: t('apply'), className: 'ipe-is-primary', method: () => void submit() },
+              )
+            } else {
+              if (!exhausted) buttons.push({ id: `${fieldId}-load`, label: t('more'), method: () => void loadMore() })
+              buttons.push({ id: `${fieldId}-preview`, label: t('preview'), className: 'ipe-is-primary', method: () => void prepare() })
+            }
+            if (work) {
+              buttons.push({
+                id: `${fieldId}-stop`,
+                label: t('stop'),
+                className: 'ipe-is-danger',
+                method: () => {
+                  if (!work || work.signal.aborted) return
+                  work.abort()
+                  setStatus(t('stopping'))
+                  render()
+                },
+              })
+            }
+            modal.setButtons(buttons)
+          }
+          for (const btn of modal.get$buttons().querySelectorAll('button')) {
+            if (btn.id === `${fieldId}-stop`) btn.disabled = !!work?.signal.aborted
+            else if (btn.id === `${fieldId}-preview`) btn.disabled = busy || !selected.size
+            else btn.disabled = busy
+          }
         }
 
         async function loadMore() {
           if (!current() || busy || exhausted || planned) return
           busy = true
-          status.textContent = t('loading')
+          setStatus(t('loading'))
           render()
           try {
             const response = await listMembers(ctx.api, source!, cursor)
@@ -153,6 +185,7 @@ export default {
               if (!member.pageid || !member.title || boxes.has(member.pageid) || removed.has(member.pageid)) continue
               const li = document.createElement('li')
               const label = document.createElement('label')
+              label.className = 'ipe-checkbox'
               const checkbox = document.createElement('input')
               checkbox.type = 'checkbox'
               boxes.set(member.pageid, checkbox)
@@ -160,24 +193,26 @@ export default {
                 const limit = selectionLimit()
                 if (checkbox.checked && selected.size >= limit) {
                   checkbox.checked = false
-                  status.textContent = t('limit', { count: limit })
+                  setStatus(t('limit', { count: limit }))
                   return
                 }
                 if (checkbox.checked) selected.set(member.pageid, member)
                 else selected.delete(member.pageid)
-                status.textContent = t('selected', { count: selected.size })
+                setStatus(t('selected', { count: selected.size }))
                 render()
               })
-              label.append(checkbox, ' ', member.title)
+              const text = document.createElement('span')
+              text.textContent = member.title
+              label.append(checkbox, text)
               li.append(label)
               membersList.append(li)
             }
             cursor = response.cursor
             exhausted = !cursor || cursors.has(cursor.cmcontinue)
             if (cursor) cursors.add(cursor.cmcontinue)
-            status.textContent = boxes.size ? t('selected', { count: selected.size }) : t('empty')
+            setStatus(boxes.size ? t('selected', { count: selected.size }) : t('empty'))
           } catch {
-            if (current()) status.textContent = t('loadFailed')
+            if (current()) setStatus(t('loadFailed'))
           } finally {
             busy = false
             render()
@@ -188,19 +223,20 @@ export default {
           const li = document.createElement('li')
           li.textContent = `${title}: ${detail}`
           results.append(li)
+          results.hidden = false
         }
 
         async function prepare() {
           if (!current() || busy || planned || !selected.size) return
           const limit = selectionLimit()
           if (selected.size > limit) {
-            status.textContent = t('limit', { count: limit })
+            setStatus(t('limit', { count: limit }))
             return
           }
           const operation = mode.value as CategoryOperation
           const target = operation === 'remove' ? undefined : categoryTitle(targetInput.value, true)
           if (operation !== 'remove' && (!target || target.key === source!.key)) {
-            status.textContent = t('invalidTarget')
+            setStatus(t('invalidTarget'))
             return
           }
           results.replaceChildren()
@@ -208,12 +244,12 @@ export default {
           const running = () => current() && !job.signal.aborted
           const total = selected.size
           let checked = 0
-          status.textContent = t('checking', { count: checked, total })
+          setStatus(t('checking', { count: checked, total }))
           busy = true
           render()
           try {
             if (target && !await existingCategory(ctx.api, target)) {
-              if (running()) status.textContent = t('invalidTarget')
+              if (running()) setStatus(t('invalidTarget'))
               return
             }
             const rows: PlannedEdit[] = []
@@ -230,7 +266,7 @@ export default {
                 if (!running()) return
                 addResult(member.title, t('checkFailed'))
               }
-              status.textContent = t('checking', { count: ++checked, total })
+              setStatus(t('checking', { count: ++checked, total }))
             }
             if (!running()) return
             if (rows.length) {
@@ -239,13 +275,13 @@ export default {
                 : t('summaryAdd', { title: target!.text })
               planned = { rows, summary, operation }
             }
-            status.textContent = rows.length ? t('confirm', { count: rows.length }) : t('nothing')
+            setStatus(rows.length ? t('confirm', { count: rows.length }) : t('nothing'))
           } catch {
-            if (running()) status.textContent = t('loadFailed')
+            if (running()) setStatus(t('loadFailed'))
           } finally {
             if (current() && job.signal.aborted) {
               results.replaceChildren()
-              status.textContent = t('previewStopped')
+              setStatus(t('previewStopped'))
             }
             work = undefined
             busy = false
@@ -257,7 +293,7 @@ export default {
           if (!current() || busy || writing || !planned) return
           const limit = selectionLimit()
           if (planned.rows.length > limit) {
-            status.textContent = t('limit', { count: limit })
+            setStatus(t('limit', { count: limit }))
             return
           }
           const { rows, summary, operation } = planned
@@ -269,7 +305,7 @@ export default {
           const total = rows.length
           let confirmed = 0
           let failed = false
-          status.textContent = t('saving', { count: confirmed, total })
+          setStatus(t('saving', { count: confirmed, total }))
           results.replaceChildren()
           render()
 
@@ -294,22 +330,24 @@ export default {
                 boxes.delete(pageid)
               }
               addResult(title, t('saved'))
-              if (!job.signal.aborted) status.textContent = t('saving', { count: confirmed, total })
+              if (!job.signal.aborted) setStatus(t('saving', { count: confirmed, total }))
             }
             const outcome = failed
               ? t('stopped', { count: confirmed })
               : confirmed === total
                 ? t('done', { count: confirmed })
                 : t('saveStopped', { count: confirmed, total })
-            if (current()) status.textContent = outcome
+            if (current()) setStatus(outcome)
             else if (active && controller.signal.aborted && ctx.wiki.userInfo.id === viewerId && ctx.wiki.userInfo.name === viewer) {
               ctx.modal.notify(failed ? 'warning' : 'info', { title: outcome, closeAfter: 5000 })
             }
           } finally {
             work = undefined
             writing = busy = false
-            for (const [pageid, box] of boxes) box.checked = selected.has(pageid)
-            render()
+            if (current()) {
+              for (const [pageid, box] of boxes) box.checked = selected.has(pageid)
+              render()
+            }
           }
         }
         await loadMore()

@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-quick-cat",
-  "description": "Edit page categories: add, remove, rename, sort keys, default sort, autocomplete and drag-to-reorder.",
-  "version": "2.0.0",
+  "description": "Edit a page's categories in one dialog, with drag-to-reorder and autocomplete.",
+  "version": "2.1.1",
   "author": "Wecury",
   "license": "MIT",
   "private": true,
@@ -21,11 +21,21 @@
   },
   "$ipe": {
     "name": "Quick Cat",
-    "description": "Edit page categories: add, remove, rename, sort keys, default sort, autocomplete and drag-to-reorder.",
+    "description": "Edit a page's categories in one dialog, with drag-to-reorder and autocomplete.",
     "categories": [
       "editor",
-      "utility"
+      "toolbox"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速分类",
+        "description": "在一个弹窗中快速编辑页面分类，支持拖拽排序和自动补全。"
+      },
+      "zh-hant": {
+        "name": "快速分類",
+        "description": "在一個彈窗中快速編輯頁面分類，支援拖曳排序和自動補全。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",
@@ -42,6 +52,6 @@
     "jsx-dom": "^8.1.6"
   },
   "peerDependencies": {
-    "@inpageedit/core": "^1.0.0-rc.0"
+    "@inpageedit/core": "^1.0.0"
   }
 }

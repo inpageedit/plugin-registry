@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-quick-batch-categories",
   "description": "Preview and apply category changes to selected pages from the current category.",
-  "version": "1.0.0",
+  "version": "1.0.4",
   "author": {
     "name": "Hoshi4mi",
     "url": "https://github.com/lovelyCARDINAL"
