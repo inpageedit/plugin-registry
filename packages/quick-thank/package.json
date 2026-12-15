@@ -25,7 +25,8 @@
   "$ipe": {
     "name": "Quick Thank",
     "categories": [
-      "utility"
+      "utility",
+      "fun"
     ],
     "i18n": {
       "zh-hans": {
