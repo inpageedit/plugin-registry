@@ -1,0 +1,22 @@
+{
+  "title": "工具盒布局",
+  "description": "按住工具盒的 + 按钮可以拖到屏幕任意位置，按钮总是朝屏幕中间展开。在这里选一个角落，会把它放回那个角落。",
+  "corner": "角落",
+  "corners": {
+    "bottom-right": "右下角",
+    "bottom-left": "左下角",
+    "top-right": "右上角",
+    "top-left": "左上角"
+  },
+  "orderHint": "按钮顺序，从靠近开关的一端算起，改动立即生效。",
+  "groups": {
+    "group1": "竖排",
+    "group2": "横排"
+  },
+  "actions": {
+    "up": "移向开关",
+    "down": "移离开关",
+    "switch": "移到另一排"
+  },
+  "reset": "恢复默认顺序"
+}

@@ -1,0 +1,100 @@
+/* Corners: the toolbox mirrors itself so both rows still grow away from the toggler. */
+#ipe-edit-toolbox .ipe-toolbox__toggler {
+  touch-action: none;
+}
+#ipe-edit-toolbox.tbp-is-dragging,
+#ipe-edit-toolbox.tbp-is-dragging .ipe-toolbox__toggler {
+  cursor: grabbing;
+}
+#ipe-edit-toolbox.tbp-is-moving .ipe-toolbox__toggler {
+  will-change: transform;
+}
+
+/* The groups are lists; their default start padding only shows once they hang from the left. */
+#ipe-edit-toolbox[data-tbp-corner] .ipe-toolbox__group {
+  padding: 0;
+}
+
+/* Free placement: a distance from the two edges of the corner, kept on screen when the window
+   shrinks (3em is the toggler; 8px the closest it may come to an edge). */
+#ipe-edit-toolbox[data-tbp-corner] {
+  --tbp-left-max: calc(100vw - 3em - 8px);
+  --tbp-top-max: calc(100vh - 3em - 8px);
+  right: clamp(8px, var(--tbp-x, 2em), var(--tbp-left-max));
+  bottom: clamp(8px, var(--tbp-y, 2em), var(--tbp-top-max));
+}
+#ipe-edit-toolbox[data-tbp-corner$='left'] {
+  right: auto;
+  left: clamp(8px, var(--tbp-x, 2em), var(--tbp-left-max));
+}
+#ipe-edit-toolbox[data-tbp-corner^='top'] {
+  bottom: auto;
+  top: clamp(8px, var(--tbp-y, 2em), var(--tbp-top-max));
+}
+#ipe-edit-toolbox[data-tbp-corner$='left'] .ipe-toolbox__toggler {
+  right: auto;
+  left: 0;
+}
+#ipe-edit-toolbox[data-tbp-corner^='top'] .ipe-toolbox__toggler {
+  bottom: auto;
+  top: 0;
+}
+
+#ipe-edit-toolbox[data-tbp-corner$='left'] .ipe-toolbox__group--group1 {
+  right: auto;
+  left: 0.375em;
+}
+#ipe-edit-toolbox[data-tbp-corner^='top'] .ipe-toolbox__group--group1 {
+  bottom: auto;
+  top: 3.5em;
+  flex-direction: column-reverse !important;
+}
+#ipe-edit-toolbox[data-tbp-corner$='left'] .ipe-toolbox__group--group2 {
+  right: auto;
+  left: 3.375em;
+  flex-direction: row-reverse !important;
+}
+#ipe-edit-toolbox[data-tbp-corner^='top'] .ipe-toolbox__group--group2 {
+  bottom: auto;
+  top: 0.25em;
+}
+
+/* Closed buttons tuck in towards the toggler, whichever side it is on. */
+#ipe-edit-toolbox[data-tbp-corner^='top']:not(.ipe-is-persistent, .ipe-is-hovered)
+  .ipe-toolbox__group--group1
+  .ipe-toolbox__item {
+  transform: translate3d(0, -100%, 0);
+}
+#ipe-edit-toolbox[data-tbp-corner$='left']:not(.ipe-is-persistent, .ipe-is-hovered)
+  .ipe-toolbox__group--group2
+  .ipe-toolbox__item {
+  transform: translate3d(-100%, 0, 0);
+}
+
+/* Order editor in Preferences */
+.tbp-order h4 {
+  margin: 0.75em 0 0.25em;
+}
+.tbp-order ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+.tbp-order li {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.15em 0;
+}
+.tbp-order li > span {
+  flex: 1;
+}
+.tbp-order li > button {
+  min-inline-size: 2em;
+}
+.tbp-order__hint {
+  margin: 0;
+  opacity: 0.75;
+}
+.tbp-order__reset {
+  margin-block-start: 0.75em;
+}

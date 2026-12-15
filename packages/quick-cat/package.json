@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-quick-cat",
   "description": "Edit a page's categories in one dialog, with drag-to-reorder and autocomplete.",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "author": "Wecury",
   "license": "MIT",
   "private": true,
