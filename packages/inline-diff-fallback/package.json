@@ -51,7 +51,7 @@
     }
   },
   "peerDependencies": {
-    "@inpageedit/core": ">1.1.0 <2"
+    "@inpageedit/core": ">=1.1.1 <2"
   },
   "devDependencies": {
     "@inpageedit/core": "1.1.0"
