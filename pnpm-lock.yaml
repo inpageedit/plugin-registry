@@ -365,6 +365,12 @@ importers:
         specifier: ^1.0.1
         version: 1.1.0
 
+  packages/remote-preferences:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.1.0
+        version: 1.1.0
+
   packages/retro-ads:
     dependencies:
       '@inpageedit/core':

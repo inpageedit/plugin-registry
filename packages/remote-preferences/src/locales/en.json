@@ -1,0 +1,5 @@
+{
+  "title": "Remote preferences",
+  "url": "HTTPS JSON URL",
+  "help": "Use a trusted, public HTTPS URL. Supported settings are locked after InPageEdit starts. Clear the URL to disable this feature. Reload the page after changing the URL."
+}
