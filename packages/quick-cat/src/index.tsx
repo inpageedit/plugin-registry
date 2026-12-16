@@ -169,7 +169,6 @@ async function openDialog(
 
   const m = modal
     .createObject({
-      title: `${t('modalTitle')}: ${title}`,
       content: (
         <div className="ipe-quick-cat ipe-quick-cat--loading" />
       ),
@@ -187,10 +186,13 @@ async function openDialog(
     .init()
 
   {
-    const titleFrag = document.createDocumentFragment()
-    titleFrag.append(document.createTextNode(`${t('modalTitle')}: `))
-    titleFrag.append(<u>{title}</u>)
-    m.setTitle(titleFrag)
+    const titleNode = (
+      <div style="display: contents;">
+        {`${t('modalTitle')}: `}
+        <span class="ipe-title-page">{title}</span>
+      </div>
+    ) as HTMLDivElement
+    m.setTitle(titleNode)
   }
 
   let state: CategoryState | null = null
