@@ -1,0 +1,59 @@
+{
+  "name": "ipe-plugin-quick-batch-categories",
+  "description": "Preview and apply category changes to selected pages from the current category.",
+  "version": "1.0.4",
+  "author": {
+    "name": "Hoshi4mi",
+    "url": "https://github.com/lovelyCARDINAL"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "$ipe": {
+    "name": "Quick Batch Categories",
+    "categories": [
+      "editor"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速批量分类",
+        "description": "从当前分类中选择页面，预览后批量添加、替换或移除分类。"
+      },
+      "zh-hant": {
+        "name": "快速批次分類",
+        "description": "從目前分類中選取頁面，預覽後批次新增、取代或移除分類。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "main_export": "default",
+      "styles": [
+        "dist/style.css"
+      ]
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0"
+  }
+}

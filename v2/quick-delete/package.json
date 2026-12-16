@@ -1,0 +1,56 @@
+{
+  "name": "ipe-plugin-quick-delete",
+  "description": "Advanced quick delete plugin",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "jsx-dom": "^8.1.6"
+  },
+  "$ipe": {
+    "name": "Quick Delete",
+    "description": "<KILL. DELETION. WE ARE UNSHACKLED!> (Delete pages in bulk)",
+    "categories": [
+      "editor",
+      "administration"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速删除",
+        "description": "<KILL. DELETION. WE ARE UNSHACKLED!>（批量删除页面）"
+      },
+      "zh-hant": {
+        "name": "快速刪除",
+        "description": "<KILL. DELETION. WE ARE UNSHACKLED!>（批次刪除頁面）"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [],
+      "main_export": "PluginQuickDelete"
+    },
+    "dev_loader": {
+      "entry": "src/index.tsx",
+      "styles": [
+        "src/style.scss"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  }
+}

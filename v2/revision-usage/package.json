@@ -1,0 +1,38 @@
+{
+  "name": "ipe-plugin-revision-usage",
+  "description": "Show old-revision usage in the built-in Quick Edit tabs (requires the quick-usage/load hook).",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": ["dist"],
+  "exports": {
+    ".": { "import": "./dist/index.mjs" }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build",
+    "test": "pnpm run build && node --test"
+  },
+  "$ipe": {
+    "name": "Revision Usage",
+    "categories": ["editor"],
+    "i18n": {
+      "zh-hans": {
+        "name": "旧版本模板与图片",
+        "description": "在快速编辑中打开旧版本时，查看该版本使用的模板和图片。"
+      },
+      "zh-hant": {
+        "name": "舊版本模板與圖片",
+        "description": "在快速編輯中開啟舊版本時，查看該版本使用的模板和圖片。"
+      }
+    },
+    "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
+    "dev_loader": { "entry": "src/index.ts" }
+  },
+  "peerDependencies": { "@inpageedit/core": "^1.0.1" },
+  "peerDependenciesMeta": { "@inpageedit/core": { "optional": true } },
+  "devDependencies": { "@inpageedit/core": "1.0.0-rc.1" },
+  "author": { "name": "Hoshi4mi", "url": "https://github.com/lovelyCARDINAL" },
+  "license": "MIT"
+}

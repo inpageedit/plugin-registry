@@ -1,0 +1,57 @@
+{
+  "name": "ipe-plugin-quick-cat",
+  "description": "Edit a page's categories in a dialog or a Quick Edit tab, with drag-to-reorder and autocomplete.",
+  "version": "2.2.0",
+  "author": "Wecury",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "$ipe": {
+    "name": "Quick Cat",
+    "description": "Edit a page's categories in a dialog or a Quick Edit tab, with drag-to-reorder and autocomplete.",
+    "categories": [
+      "editor",
+      "toolbox"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速分类",
+        "description": "在弹窗或快速编辑选项卡中快速编辑页面分类，支持拖拽排序和自动补全。"
+      },
+      "zh-hant": {
+        "name": "快速分類",
+        "description": "在彈窗或快速編輯分頁中快速編輯頁面分類，支援拖曳排序和自動補全。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.tsx"
+    }
+  },
+  "dependencies": {
+    "jsx-dom": "^8.1.6"
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0"
+  }
+}
