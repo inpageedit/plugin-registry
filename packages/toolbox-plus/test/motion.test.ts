@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DRAG, moveButton, nearestCorner, SNAP, settled, springEasing, step, type Axis } from '../src/motion.js'
+import {
+  DRAG,
+  iconColorFor,
+  nearestCorner,
+  rowsOf,
+  SNAP,
+  settled,
+  spreadOf,
+  springEasing,
+  step,
+  type Axis,
+} from '../src/motion.js'
 
 function run(spring: typeof SNAP, from: number, to: number) {
   let axis: Axis = { x: from, v: 0 }
@@ -14,15 +25,13 @@ function run(spring: typeof SNAP, from: number, to: number) {
   return { axis, peak, frames }
 }
 
-test('the snap spring overshoots, then settles within a second or so', () => {
-  const { peak, frames } = run(SNAP, 0, 100)
-  assert.ok(peak > 105, `overshoot ${peak}`)
-  assert.ok(frames < 90, `${frames} frames`)
-})
-
-test('the drag spring settles on the pointer', () => {
-  const { axis } = run(DRAG, 0, 300)
-  assert.ok(Math.abs(axis.x - 300) < 0.5)
+test('both springs settle on the target without overshooting', () => {
+  for (const spring of [DRAG, SNAP]) {
+    const { axis, peak, frames } = run(spring, 0, 300)
+    assert.ok(Math.abs(axis.x - 300) < 0.5)
+    assert.ok(peak <= 300.5, `overshoot ${peak}`)
+    assert.ok(frames < 60, `${frames} frames`)
+  }
 })
 
 test('nearestCorner picks the quadrant', () => {
@@ -32,39 +41,45 @@ test('nearestCorner picks the quadrant', () => {
   assert.equal(nearestCorner(10, 790, 1000, 800), 'bottom-left')
 })
 
-test('springEasing starts at 0, ends at 1 and overshoots', () => {
+test('springEasing starts at 0 and ends at 1', () => {
   const values = springEasing(SNAP).slice(7, -1).split(', ').map(Number)
   assert.equal(values[0], 0)
   assert.equal(values.at(-1), 1)
-  assert.ok(Math.max(...values) > 1)
 })
 
-const current = [
-  { id: 'edit', group: 'group1' },
-  { id: 'move', group: 'group1' },
-  { id: 'upload', group: 'group2' },
-] as const
-
-test('moveButton reorders within a group and moves across groups', () => {
-  assert.deepEqual(
-    moveButton([], current, 'move', { delta: -1 }).map((p) => p.id),
-    ['move', 'edit', 'upload']
-  )
-  assert.deepEqual(moveButton([], current, 'edit', { group: 'group2' }).at(-1), {
-    id: 'edit',
-    group: 'group2',
-  })
-})
-
-test('moveButton keeps unloaded buttons and steps over them', () => {
+test('rowsOf lists saved buttons first, unloaded ones included, then new ones', () => {
   const saved = [
-    { id: 'edit', group: 'group1' },
-    { id: 'gone', group: 'group1' },
+    { id: 'thank', group: 'group1', name: 'Thank' },
     { id: 'move', group: 'group1' },
   ] as const
-  const list = moveButton(saved, current, 'move', { delta: -1 })
+  const current = [
+    { id: 'edit', group: 'group1', name: 'Edit' },
+    { id: 'move', group: 'group1', name: 'Move' },
+    { id: 'upload', group: 'group2', name: 'Upload' },
+  ] as const
+  assert.deepEqual(rowsOf(saved, current, 'group1'), [
+    { id: 'thank', group: 'group1', name: 'Thank', loaded: false },
+    { id: 'move', group: 'group1', name: 'Move', loaded: true },
+    { id: 'edit', group: 'group1', name: 'Edit', loaded: true },
+  ])
   assert.deepEqual(
-    list.map((p) => p.id),
-    ['move', 'edit', 'gone', 'upload']
+    rowsOf(saved, current, 'group2').map((r) => r.id),
+    ['upload'],
   )
+})
+
+test('spreadOf spreads along an edge with room, and keeps the L near a corner', () => {
+  const at = (x: number, y: number) => ({ left: x, top: y, right: x + 48, bottom: y + 48 })
+  const lengths = { group1: 150, group2: 150 }
+  assert.equal(spreadOf(at(476, 720), 1000, 800, lengths), 'row')
+  assert.equal(spreadOf(at(20, 376), 1000, 800, lengths), 'column')
+  assert.equal(spreadOf(at(920, 720), 1000, 800, lengths), undefined)
+  assert.equal(spreadOf(at(476, 720), 1000, 800, { group1: 600, group2: 150 }), undefined)
+})
+
+test('iconColorFor picks black on light colours and white on dark ones', () => {
+  assert.equal(iconColorFor('#ffeb3b'), '#000')
+  assert.equal(iconColorFor('#ffffff'), '#000')
+  assert.equal(iconColorFor('#3f51b5'), '#fff')
+  assert.equal(iconColorFor('#000000'), '#fff')
 })
