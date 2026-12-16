@@ -22,6 +22,16 @@
     "categories": [
       "editor"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "页面操作：快速编辑",
+        "description": "在页面原有的编辑按钮旁添加「快速编辑」或「编辑序言」入口，也可同时显示两者。"
+      },
+      "zh-hant": {
+        "name": "頁面操作：快速編輯",
+        "description": "在頁面原有的編輯按鈕旁加入「快速編輯」或「編輯序言」入口，也可同時顯示兩者。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

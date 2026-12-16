@@ -28,6 +28,16 @@
     "categories": [
       "editor"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速批量分类",
+        "description": "从当前分类中选择页面，预览后批量添加、替换或移除分类。"
+      },
+      "zh-hant": {
+        "name": "快速批次分類",
+        "description": "從目前分類中選取頁面，預覽後批次新增、取代或移除分類。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

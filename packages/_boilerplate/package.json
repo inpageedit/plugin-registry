@@ -20,6 +20,16 @@
   "$ipe": {
     "name": "Sample Plugin",
     "categories": [],
+    "i18n": {
+      "zh-hans": {
+        "name": "示例插件",
+        "description": "演示如何为 InPageEdit 添加工具盒按钮。"
+      },
+      "zh-hant": {
+        "name": "範例外掛程式",
+        "description": "示範如何為 InPageEdit 加入工具盒按鈕。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

@@ -26,6 +26,16 @@
       "editor",
       "administration"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "批量删除",
+        "description": "输入多个页面标题并指定删除理由，批量删除页面，也可同时删除对应的讨论页。"
+      },
+      "zh-hant": {
+        "name": "批次刪除",
+        "description": "輸入多個頁面標題並指定刪除理由，批次刪除頁面，也可同時刪除對應的討論頁。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

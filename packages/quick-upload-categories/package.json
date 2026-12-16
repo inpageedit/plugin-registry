@@ -29,6 +29,16 @@
       "editor",
       "utility"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速上传分类",
+        "description": "在快速上传中搜索分类，上传前为所选文件添加分类。"
+      },
+      "zh-hant": {
+        "name": "快速上傳分類",
+        "description": "在快速上傳中搜尋分類，上傳前為所選檔案加入分類。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

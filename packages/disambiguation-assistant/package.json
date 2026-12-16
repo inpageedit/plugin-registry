@@ -28,6 +28,16 @@
     "categories": [
       "editor"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "消歧义助手",
+        "description": "查找直接链接到消歧义页的页面，在快速编辑中修正链接。"
+      },
+      "zh-hant": {
+        "name": "消歧義助手",
+        "description": "找出直接連結到消歧義頁的頁面，在快速編輯中修正連結。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

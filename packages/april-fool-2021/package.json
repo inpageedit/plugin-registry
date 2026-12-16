@@ -19,6 +19,16 @@
       "april-fool",
       "skin"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "IPE 1977 复古主题",
+        "description": "用星空动图、彩虹按钮和 Comic Sans 字体装饰编辑窗口。2021 年愚人节限定主题。"
+      },
+      "zh-hant": {
+        "name": "IPE 1977 復古主題",
+        "description": "用星空動圖、彩虹按鈕和 Comic Sans 字型裝飾編輯視窗。2021 年愚人節限定主題。"
+      }
+    },
     "loader": {
       "kind": "styles",
       "styles": [

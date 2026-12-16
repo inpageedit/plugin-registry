@@ -23,6 +23,16 @@
     "categories": [
       "toolbox"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "工具盒增强",
+        "description": "拖动工具盒并让它吸附到屏幕角落，在首选项中调整按钮顺序和横竖排列。"
+      },
+      "zh-hant": {
+        "name": "工具盒增強",
+        "description": "拖曳工具盒並讓它吸附到螢幕角落，在偏好設定中調整按鈕順序和橫直排列。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",
