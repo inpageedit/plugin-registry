@@ -21,17 +21,18 @@
   },
   "$ipe": {
     "name": "WikiEditor",
+    "description": "The legendary WikiEditor toolbar, now in Quick Edit!",
     "categories": [
       "editor"
     ],
     "i18n": {
       "zh-hans": {
         "name": "WikiEditor 工具栏",
-        "description": "在快速编辑中使用 MediaWiki 的 WikiEditor 编辑工具栏。"
+        "description": "传说中的 MediaWiki 编辑工具栏，现已登陆快速编辑！"
       },
       "zh-hant": {
         "name": "WikiEditor 工具列",
-        "description": "在快速編輯中使用 MediaWiki 的 WikiEditor 編輯工具列。"
+        "description": "傳說中的 MediaWiki 編輯工具列，現已登陸快速編輯！"
       }
     },
     "loader": {

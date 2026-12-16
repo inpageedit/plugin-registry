@@ -19,7 +19,7 @@
   },
   "$ipe": {
     "name": "My Little IPE",
-    "description": "IPE Chan - Your powerful MediaWiki AI assistant (April Fool's Day 2023)",
+    "description": "IPE Chan, the super-intelligent AI editing assistant, is finally here! (April Fool's Day 2023)",
     "categories": [
       "fun",
       "april-fool",
@@ -28,11 +28,11 @@
     "i18n": {
       "zh-hans": {
         "name": "小小 IPE 酱",
-        "description": "让自称 AI 编辑助手的 IPE 酱陪你编辑 Wiki。2023 年愚人节插件。"
+        "description": "超智能 AI 编辑助手——IPE 酱——堂堂登场！（2023 愚人节活动）"
       },
       "zh-hant": {
         "name": "小小 IPE 醬",
-        "description": "讓自稱 AI 編輯助手的 IPE 醬陪你編輯 Wiki。2023 年愚人節外掛程式。"
+        "description": "超智能 AI 編輯助手——IPE 醬——堂堂登場！（2023 愚人節活動）"
       }
     },
     "loader": {

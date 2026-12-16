@@ -12,8 +12,8 @@
     "style.css"
   ],
   "$ipe": {
-    "name": "IPE 1977",
-    "description": "The limited-edition 1977 skin: starry GIF windows, Comic Sans everywhere, rainbow buttons (April Fool's Day 2021)",
+    "name": "IPE 1977 Modern",
+    "description": "What if, IPE backs to 1977? (April Fool's Day 2021)",
     "categories": [
       "fun",
       "april-fool",
@@ -21,12 +21,12 @@
     ],
     "i18n": {
       "zh-hans": {
-        "name": "IPE 1977 复古主题",
-        "description": "用星空动图、彩虹按钮和 Comic Sans 字体装饰编辑窗口。2021 年愚人节限定主题。"
+        "name": "IPE 1977 摩登主题",
+        "description": "让我们回到 1977 年，看看 IPE 会是什么样子？（2021 愚人节活动）"
       },
       "zh-hant": {
-        "name": "IPE 1977 復古主題",
-        "description": "用星空動圖、彩虹按鈕和 Comic Sans 字型裝飾編輯視窗。2021 年愚人節限定主題。"
+        "name": "IPE 1977 摩登主題",
+        "description": "讓我們回到 1977 年，看看 IPE 會是什麼樣子？（2021 愚人節活動）"
       }
     },
     "loader": {

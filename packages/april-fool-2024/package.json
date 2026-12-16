@@ -10,7 +10,7 @@
   ],
   "$ipe": {
     "name": "InPlusEdit",
-    "description": "A classic Wikiplus look for InPageEdit: mint windows, square corners, flat buttons (April Fool's Day 2024)",
+    "description": "Who knows what happened that night? (April Fool's Day 2024)",
     "categories": [
       "fun",
       "april-fool",
@@ -18,12 +18,12 @@
     ],
     "i18n": {
       "zh-hans": {
-        "name": "InPlusEdit 经典主题",
-        "description": "用薄荷绿窗口、方角和扁平按钮重现 Wikiplus 的经典外观。2024 年愚人节主题。"
+        "name": "InPlusEdit 主题",
+        "description": "那一夜，Wikiplus 和 IPE 都喝多了……（2024 愚人节活动）"
       },
       "zh-hant": {
-        "name": "InPlusEdit 經典主題",
-        "description": "用薄荷綠視窗、方角和扁平按鈕重現 Wikiplus 的經典外觀。2024 年愚人節主題。"
+        "name": "InPlusEdit 主題",
+        "description": "那一夜，Wikiplus 和 IPE 都喝多了……（2024 愚人節活動）"
       }
     },
     "loader": {

@@ -31,6 +31,7 @@
   },
   "$ipe": {
     "name": "ipe-cli",
+    "description": "Choosing a GUI just because the CLI is hard? That's loser thinking! (April Fool's Day 2026)",
     "categories": [
       "fun",
       "april-fool"
@@ -38,11 +39,11 @@
     "i18n": {
       "zh-hans": {
         "name": "ipe-cli 命令行",
-        "description": "用命令行操作 InPageEdit。2026 年愚人节插件。"
+        "description": "如果只是因为 CLI 难懂就选择 GUI？这是废物的思维！（2026 愚人节活动）"
       },
       "zh-hant": {
         "name": "ipe-cli 命令列",
-        "description": "用命令列操作 InPageEdit。2026 年愚人節外掛程式。"
+        "description": "如果只是因為 CLI 難懂就選擇 GUI？這是廢物的思維！（2026 愚人節活動）"
       }
     },
     "loader": {
