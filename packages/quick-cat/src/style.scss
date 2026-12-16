@@ -78,5 +78,14 @@
   border-top:1px solid var(--ipe-color-border); padding-top:14px;
 }
 .ipe-quick-cat__actions > .ipe-is-danger { margin-left:auto; }
+/* Quick Edit tab: give the category list the available height and scroll it, not the panel */
+.ipe-quick-edit__panels:not([hidden]):has(> .ipe-quick-edit__panel:not([hidden]) > .ipe-quick-cat--tab) {
+  display:flex; flex-direction:column; overflow:hidden !important;
+}
+.ipe-quick-edit__panel:not([hidden]):has(> .ipe-quick-cat--tab) {
+  display:flex; flex-direction:column; flex:1 1 0; min-height:0;
+}
+.ipe-quick-cat--tab { min-height:0; max-height:none; }
+.ipe-quick-cat--tab .ipe-quick-cat__list { min-height:0; }
 /* Toolbox disc color: set the variable, not background — IPE derives the 3D edge from it */
 #ipe-edit-toolbox #ipe-toolbox__quick-cat-btn { --ipe-toolbox-btn-color: #915bff; }
