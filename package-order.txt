@@ -2,6 +2,7 @@
 # characters. Each line takes the plugins it matches that no earlier line took, in file order;
 # %ANY_PACKAGE_ELSE% stands for every plugin no other line matches. Plugins one line takes sort
 # alphabetically.
+toolbox-plus
 %ANY_PACKAGE_ELSE%
 april-fool-*
 retro-ads
