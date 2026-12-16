@@ -139,7 +139,7 @@ export function attachAutocomplete(
   input: HTMLInputElement,
   suggest: HTMLElement,
   handlers: AutocompleteHandlers = {}
-): void {
+): () => void {
   // Render as a fixed portal on body so the scrollable list can't clip it
   let detachObserver: MutationObserver | null = null
   const hideSuggest = () => {
@@ -311,7 +311,10 @@ export function attachAutocomplete(
     return () => document.removeEventListener('click', onDocClick)
   })
   // Destroy without Close happens when the plugin is disposed with the modal open
+  let cleaned = false
   const cleanup = () => {
+    if (cleaned) return
+    cleaned = true
     hideSuggest()
     if (timer) {
       clearTimeout(timer)
@@ -321,4 +324,5 @@ export function attachAutocomplete(
   }
   m.on(m.Event.Close, cleanup)
   m.on(m.Event.Destroy, cleanup)
+  return cleanup
 }

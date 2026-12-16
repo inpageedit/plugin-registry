@@ -1,9 +1,9 @@
-import { endDrag, reorderRow, type CategoryState } from './categoryState.js'
+import { endDrag, reorderRow, type CategoryEditorState } from './categoryState.js'
 
 // Drag sort: one line marks the target slot, slid with transform (a row's own
 // box-shadow would be clipped by the list's overflow)
 export function attachDragHandlers(
-  state: CategoryState,
+  state: CategoryEditorState,
   list: HTMLDivElement,
   refreshList: () => void
 ): void {

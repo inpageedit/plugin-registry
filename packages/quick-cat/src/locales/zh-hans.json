@@ -1,6 +1,10 @@
 {
   "tooltip": "快速分类",
   "modalTitle": "快速分类",
+  "tab": "分类",
+  "writeToEditor": "写入编辑框",
+  "writtenToEditor": "已写入编辑框",
+  "writtenToEditorDesc": "分类已写入编辑框，切回“编辑”查看并保存。",
   "namePh": "分类名",
   "sortKeyPh": "排序键",
   "drag": "拖动排序",
@@ -24,6 +28,7 @@
     "title": "快速分类选项",
     "defaultSummary": "快速分类的默认编辑摘要",
     "defaultMinor": "默认勾选“小编辑”",
-    "outSideClose": "点击窗口外部时关闭窗口"
+    "outSideClose": "点击窗口外部时关闭窗口",
+    "quickEditTab": "在快速编辑中添加“分类”选项卡"
   }
 }

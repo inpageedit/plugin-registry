@@ -16,6 +16,7 @@ export const DEFAULT_SUMMARY = '[IPE-NEXT] Quick Cat'
 const STD_KEYS: Record<string, string> = {
   cancel: 'std.cancel',
   save: 'std.save',
+  refresh: 'std.refresh',
   add: 'std.add',
   remove: 'std.remove',
   minorEdit: 'std.minorEdit',
