@@ -1,22 +1,20 @@
 {
   "title": "Toolbox layout",
-  "description": "Drag the toolbox's + button anywhere on the screen; it springs into place and the buttons open towards the middle of the screen. Picking a corner here moves it back to that corner.",
-  "corner": "Corner",
-  "corners": {
-    "bottom-right": "Bottom right",
-    "bottom-left": "Bottom left",
-    "top-right": "Top right",
-    "top-left": "Top left"
-  },
-  "orderHint": "Button order, counted from the toggler outwards. Changes apply at once.",
+  "description": "Drag the toolbox's + button anywhere on the screen: it stays where you let go, and the buttons open towards the middle of the screen.",
+  "orderHint": "Drag ⠿ to reorder, or into the other list. The top of a list is the button farthest from the toggler; changes apply at once.",
   "groups": {
     "group1": "Column",
     "group2": "Row"
   },
-  "actions": {
-    "up": "Move towards the toggler",
-    "down": "Move away from the toggler",
-    "switch": "Move to the other row"
+  "drag": "Drag to move",
+  "color": "Button colour",
+  "notLoaded": "Not loaded",
+  "forget": "Forget",
+  "reset": "Reset layout",
+  "spread": "Spread out when there is room",
+  "spreadHelp": {
+    "off": "Buttons form an L, by the corner the toolbox is in.",
+    "on": "Along an edge with room on both sides, the two groups open to either side of the toggler; near a corner they form an L."
   },
-  "reset": "Reset order"
+  "restoreColor": "Restore the default colour"
 }

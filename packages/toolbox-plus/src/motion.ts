@@ -6,10 +6,12 @@ export interface Spring {
   damping: number
 }
 
-/** Follows the pointer while dragging: underdamped (about 3.9 Hz, ζ 0.45), so it trails and wobbles. */
-export const DRAG: Spring = { stiffness: 600, damping: 22 }
-/** Lands on a corner: softer and bouncier, overshooting before it settles. */
-export const SNAP: Spring = { stiffness: 260, damping: 12 }
+// Both springs are critically damped (damping = 2√stiffness): the toolbox is a large target, and
+// any overshoot or wobble on it reads as lag, not play.
+/** Follows the pointer while dragging, a few frames behind it. */
+export const DRAG: Spring = { stiffness: 1600, damping: 80 }
+/** Settles where the pointer let go, and moves the buttons that change sides. */
+export const SNAP: Spring = { stiffness: 400, damping: 40 }
 
 export interface Axis {
   x: number
@@ -32,22 +34,10 @@ export function nearestCorner(x: number, y: number, width: number, height: numbe
 }
 
 /**
- * Stretch along the motion and squash across it, by speed (px/s): a CSS transform for the
- * toggler. Capped so a fling never turns it into a noodle.
- */
-export function squash(vx: number, vy: number) {
-  const speed = Math.hypot(vx, vy)
-  const amount = Math.min(speed / 4000, 0.28)
-  if (amount < 0.01) return ''
-  const angle = Math.atan2(vy, vx)
-  return `rotate(${angle}rad) scale(${1 + amount}, ${1 - amount * 0.6}) rotate(${-angle}rad)`
-}
-
-/**
  * The spring as a CSS `linear()` easing from 0 to 1, for the buttons that swap sides when the
- * toolbox lands on another corner, so they bounce in step with the toggler.
+ * toolbox lands on another corner, so they move in step with the toggler.
  */
-export function springEasing(spring: Spring, duration = 0.7, samples = 40) {
+export function springEasing(spring: Spring, duration = 0.4, samples = 24) {
   const dt = 1 / 600
   const points: string[] = []
   let axis: Axis = { x: 0, v: 0 }
@@ -66,40 +56,73 @@ export function springEasing(spring: Spring, duration = 0.7, samples = 40) {
 export interface Placement {
   id: string
   group: Group
+  /** The button's name when it was last seen, to list it while its plugin is not loaded */
+  name?: string
+}
+
+export interface Row extends Placement {
+  loaded: boolean
 }
 
 /**
- * The saved order after moving `id` by `delta` within its group, or into `group`. Buttons that
- * are not loaded now keep their saved place; loaded ones missing from the saved order are
- * appended in their current order.
+ * The buttons of `group` as the settings list them: the saved ones in their saved order, loaded or
+ * not, then the loaded ones not saved yet in their current order (the toolbox places them after).
  */
-export function moveButton(
+export function rowsOf(
   saved: readonly Placement[],
   current: readonly Placement[],
-  id: string,
-  change: { delta?: number; group?: Group }
-): Placement[] {
+  group: Group,
+): Row[] {
+  const loaded = new Map(current.map((p) => [p.id, p]))
   const known = new Set(saved.map((p) => p.id))
-  const list = [...saved, ...current.filter((p) => !known.has(p.id))].map((p) => ({ ...p }))
-  const from = list.findIndex((p) => p.id === id)
-  if (from < 0) return list
-  const item = list[from]!
-  if (change.group && change.group !== item.group) {
-    list.splice(from, 1)
-    item.group = change.group
-    list.push(item)
-    return list
+  return [
+    ...saved
+      .filter((p) => p.group === group)
+      .map((p) => ({
+        ...p,
+        name: loaded.get(p.id)?.name ?? p.name,
+        loaded: loaded.has(p.id),
+      })),
+    ...current
+      .filter((p) => p.group === group && !known.has(p.id))
+      .map((p) => ({ ...p, loaded: true })),
+  ]
+}
+
+/** Both groups on either side of the toggler: a `row` along a top or bottom edge, a `column` along a side. */
+export type Spread = 'row' | 'column'
+
+/**
+ * Whether the toolbox can spread out where its toggler sits: along the edge it is closer to, with
+ * room on both sides for the group that opens there (`lengths`, px). The row (group2) takes the
+ * left or upper side, the column (group1) the right or lower one. Near a corner one side is short,
+ * so it stays an L.
+ */
+export function spreadOf(
+  toggler: { left: number; top: number; right: number; bottom: number },
+  width: number,
+  height: number,
+  lengths: { group1: number; group2: number },
+): Spread | undefined {
+  const toSides = Math.min(toggler.left, width - toggler.right)
+  const toEnds = Math.min(toggler.top, height - toggler.bottom)
+  if (toEnds <= toSides) {
+    if (toggler.left >= lengths.group2 && width - toggler.right >= lengths.group1) return 'row'
+  } else if (toggler.top >= lengths.group1 && height - toggler.bottom >= lengths.group2) {
+    return 'column'
   }
-  if (!change.delta) return list
-  const loaded = new Set(current.map((p) => p.id))
-  // Step over neighbours of the same group that are loaded, so a move is always visible.
-  const siblings = list
-    .map((p, i) => ({ p, i }))
-    .filter(({ p }) => p.group === item.group && (loaded.has(p.id) || p.id === id))
-  const at = siblings.findIndex(({ p }) => p.id === id)
-  const target = siblings[at + Math.sign(change.delta)]
-  if (!target) return list
-  list.splice(from, 1)
-  list.splice(target.i, 0, item)
-  return list
+}
+
+/**
+ * The icon colour that reads on a button of colour `hex` (#rrggbb): black or white, whichever has
+ * the higher WCAG contrast against it.
+ */
+export function iconColorFor(hex: string) {
+  const channel = (i: number) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+  // Contrast with black (L + 0.05) / 0.05 beats contrast with white 1.05 / (L + 0.05) above ~0.179
+  return (luminance + 0.05) / 0.05 > 1.05 / (luminance + 0.05) ? '#000' : '#fff'
 }

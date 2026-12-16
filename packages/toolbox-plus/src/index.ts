@@ -7,16 +7,19 @@ import {
   type Corner,
   DRAG,
   type Group,
-  moveButton,
   nearestCorner,
   type Placement,
+  type Row,
+  rowsOf,
   settled,
   SNAP,
   type Spring,
+  iconColorFor,
   springEasing,
-  squash,
+  spreadOf,
   step,
 } from './motion.js'
+import { createSpinner } from './spinner.js'
 import './style.css'
 
 const NS = 'toolboxPlus'
@@ -24,10 +27,6 @@ const CORNERS: Corner[] = ['bottom-right', 'bottom-left', 'top-right', 'top-left
 const DEFAULT_OFFSET = 32
 /** Closest the toggler may sit to the edge of the screen (px). */
 const EDGE = 8
-/** Pointer speed (px/s) over the last moments of a drag that counts as a fling into a corner. */
-const FLING_SPEED = 2500
-/** The pointer trail (ms) that a fling's speed is measured over. */
-const FLING_WINDOW = 80
 /** Pointer travel (px) before a press on the toggler becomes a drag instead of a click. */
 const DRAG_THRESHOLD = 5
 
@@ -47,9 +46,14 @@ export default {
           ctx.Schema.object({
             id: ctx.Schema.string().required(),
             group: ctx.Schema.union(['group1', 'group2'] as const).required(),
-          })
+            name: ctx.Schema.string().default(''),
+          }),
         ).default([]),
+        // Button id -> colour (#rrggbb) the user picked
+        colors: ctx.Schema.dict(ctx.Schema.string()).default({}),
+        spread: ctx.Schema.boolean().default(false),
       }),
+      // The button order and colours are edited in a custom panel below this form.
       form: {
         category: 'general',
         index: -69,
@@ -57,10 +61,10 @@ export default {
         description: '.description',
         fields: [
           {
-            key: 'corner',
-            type: 'select',
-            label: '.corner',
-            optionLabels: Object.fromEntries(CORNERS.map((c) => [c, `.corners.${c}`])),
+            key: 'spread',
+            type: 'boolean',
+            label: '.spread',
+            help: { false: '.spreadHelp.off', true: '.spreadHelp.on' },
           },
         ],
       },
@@ -72,7 +76,9 @@ export default {
       for (const undo of arranged) undo()
       const count = { group1: 0, group2: 0 }
       // Saved buttons go first, in the saved order; the rest keep their own order after them.
-      arranged = order.map(({ id, group }) => toolbox.arrange(id, { group, index: -1e6 + count[group]++ }))
+      arranged = order.map(({ id, group }) =>
+        toolbox.arrange(id, { group, index: -1e6 + count[group]++ }),
+      )
     }
     ctx.effect(() => () => {
       for (const undo of arranged) undo()
@@ -82,6 +88,7 @@ export default {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const easing = springEasing(SNAP)
     let container: HTMLElement | undefined
+    let spinner: ReturnType<typeof createSpinner> | undefined
     let toggler: HTMLElement | undefined
     let corner = prefs.get('corner')
     let place = { x: prefs.get('offsetX'), y: prefs.get('offsetY') }
@@ -90,6 +97,29 @@ export default {
       root.dataset.tbpCorner = corner
       root.style.setProperty('--tbp-x', `${place.x}px`)
       root.style.setProperty('--tbp-y', `${place.y}px`)
+      const spread = prefs.get('spread') ? spreadHere() : undefined
+      if (spread) root.dataset.tbpSpread = spread
+      else delete root.dataset.tbpSpread
+    }
+
+    /** Whether the toolbox spreads out at its resting place; see {@link spreadOf}. */
+    function spreadHere() {
+      const at = restPosition()
+      const size = toggler!.offsetWidth
+      // A button is 2.25em with 0.5em between, and the group starts 0.375em off the toggler.
+      const em = parseFloat(getComputedStyle(container!).fontSize)
+      const length = (group: Group) => {
+        const n = container!.querySelectorAll(
+          `.ipe-toolbox__group--${group} > .ipe-toolbox__item`,
+        ).length
+        return n ? (n * 2.75 - 0.5 + 0.375) * em + EDGE : 0
+      }
+      return spreadOf(
+        { left: at.x, top: at.y, right: at.x + size, bottom: at.y + size },
+        innerWidth,
+        innerHeight,
+        { group1: length('group1'), group2: length('group2') },
+      )
     }
     // Toggler's visual top-left (viewport px) while it moves on its own; undefined at rest.
     let motion: { x: Axis; y: Axis; target: { x: number; y: number }; spring: Spring } | undefined
@@ -109,7 +139,6 @@ export default {
       if (!motion) return
       const rest = restPosition()
       container!.style.translate = `${motion.x.x - rest.x}px ${motion.y.x - rest.y}px`
-      toggler!.style.transform = squash(motion.x.v, motion.y.v)
     }
 
     function tick(now: number) {
@@ -122,7 +151,11 @@ export default {
         motion.x = step(motion.x, motion.target.x, dt / 4, motion.spring)
         motion.y = step(motion.y, motion.target.y, dt / 4, motion.spring)
       }
-      if (motion.spring === SNAP && settled(motion.x, motion.target.x) && settled(motion.y, motion.target.y)) {
+      if (
+        motion.spring === SNAP &&
+        settled(motion.x, motion.target.x) &&
+        settled(motion.y, motion.target.y)
+      ) {
         rest()
         return
       }
@@ -141,19 +174,21 @@ export default {
       frame = 0
       motion = undefined
       container!.style.translate = ''
-      toggler!.style.transform = ''
       container!.classList.remove('tbp-is-moving')
     }
 
     /**
-     * Settle at `offset` from the edges of corner `next`. The buttons that change sides glide over
-     * with the same bounce (FLIP), and the toggler springs from wherever it is to its new place.
+     * Settle at `offset` from the edges of corner `next`: the toggler moves from wherever it is to
+     * its new place, and the buttons that change sides move over with it (FLIP).
      */
     function landOn(next: Corner, offset: { x: number; y: number }) {
       const items = [...container!.querySelectorAll<HTMLElement>('.ipe-toolbox__item')]
       const from = toggler!.getBoundingClientRect()
       const before = new Map(items.map((el) => [el, relative(el, from)]))
-      const start = motion ?? { x: { x: from.left, v: 0 }, y: { x: from.top, v: 0 } }
+      const start = motion ?? {
+        x: { x: from.left, v: 0 },
+        y: { x: from.top, v: 0 },
+      }
 
       corner = next
       place = offset
@@ -167,17 +202,38 @@ export default {
       motion = { x: start.x, y: start.y, target, spring: SNAP }
       container!.classList.add('tbp-is-moving')
       paint()
+      // A spinning toolbox has its buttons turned: their positions mean nothing to glide from
+      if (!spinner?.active()) glide(before)
+      animate()
+    }
+
+    /** Move the buttons from where they were around the toggler (`before`) to where they are now. */
+    function glide(before: Map<HTMLElement, { x: number; y: number }>) {
       const to = toggler!.getBoundingClientRect()
-      for (const el of items) {
-        const a = before.get(el)!
+      for (const [el, a] of before) {
         const b = relative(el, to)
         const dx = a.x - b.x
         const dy = a.y - b.y
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
-        el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 700, easing })
+        el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], {
+          duration: 400,
+          easing,
+        })
       }
-      animate()
     }
+
+    /** Re-decide the spread in place: the window, the buttons or the option changed. */
+    function relayout() {
+      if (!container || !toggler || motion) return
+      const was = container.dataset.tbpSpread
+      const from = toggler.getBoundingClientRect()
+      const items = [...container.querySelectorAll<HTMLElement>('.ipe-toolbox__item')]
+      const before = new Map(items.map((el) => [el, relative(el, from)]))
+      setPlace(container)
+      if (container.dataset.tbpSpread !== was && !reduced.matches && !spinner?.active())
+        glide(before)
+    }
+    const observer = new MutationObserver(relayout)
 
     /** A button's position relative to the toggler. */
     function relative(el: HTMLElement, anchor: DOMRect) {
@@ -195,7 +251,6 @@ export default {
           dragging: boolean
           /** Where the pointer puts the toggler's top-left now */
           target: { x: number; y: number }
-          trail: { t: number; x: number; y: number }[]
         }
       | undefined
     let swallowClick = false
@@ -211,7 +266,6 @@ export default {
         grabY: event.clientY - rect.top,
         dragging: false,
         target: { x: rect.left, y: rect.top },
-        trail: [],
       }
     }
 
@@ -231,10 +285,12 @@ export default {
         motion.spring = DRAG
         container!.classList.add('tbp-is-moving', 'tbp-is-dragging')
       }
-      press.target = { x: event.clientX - press.grabX, y: event.clientY - press.grabY }
+      press.target = {
+        x: event.clientX - press.grabX,
+        y: event.clientY - press.grabY,
+      }
       motion!.target = press.target
-      press.trail.push({ t: event.timeStamp, x: event.clientX, y: event.clientY })
-      while (press.trail.length > 2 && event.timeStamp - press.trail[0]!.t > FLING_WINDOW) press.trail.shift()
+      if (!reduced.matches) spinner?.feed(event)
       if (reduced.matches) {
         motion!.x = { x: motion!.target.x, v: 0 }
         motion!.y = { x: motion!.target.y, v: 0 }
@@ -245,47 +301,22 @@ export default {
     function onPointerUp(event: PointerEvent) {
       if (!press || event.pointerId !== press.id) return
       const ended = press
-      trail = ended.trail
       press = undefined
+      spinner?.release()
       container!.classList.remove('tbp-is-dragging')
       if (!ended.dragging) return
       swallowClick = true
+      // The toggler stays where the pointer left it, kept on screen. Its quadrant only decides which
+      // way the buttons open; the place is saved from the two nearest edges, so the toggler keeps
+      // its distance from them when the window is resized.
       const rect = toggler!.getBoundingClientRect()
-      const fling = flingVelocity(event.timeStamp)
-      let x: number
-      let y: number
-      if (fling && Math.hypot(fling.vx, fling.vy) >= FLING_SPEED) {
-        // A hard fling sticks it into the corner it was thrown at. An axis the throw hardly moves along
-        // (under 35% of the speed) keeps the side it is on, so a throw to the right stays up or down.
-        const speed = Math.hypot(fling.vx, fling.vy)
-        const right = Math.abs(fling.vx) > speed * 0.35 ? fling.vx > 0 : rect.left + rect.width / 2 > innerWidth / 2
-        const down = Math.abs(fling.vy) > speed * 0.35 ? fling.vy > 0 : rect.top + rect.height / 2 > innerHeight / 2
-        x = right ? innerWidth - rect.width - EDGE : EDGE
-        y = down ? innerHeight - rect.height - EDGE : EDGE
-      } else {
-        // Otherwise it stays where the pointer left it, kept on screen.
-        x = clamp(ended.target.x, EDGE, innerWidth - rect.width - EDGE)
-        y = clamp(ended.target.y, EDGE, innerHeight - rect.height - EDGE)
-      }
+      const x = clamp(ended.target.x, EDGE, innerWidth - rect.width - EDGE)
+      const y = clamp(ended.target.y, EDGE, innerHeight - rect.height - EDGE)
       const next = nearestCorner(x + rect.width / 2, y + rect.height / 2, innerWidth, innerHeight)
-      const left = next.endsWith('left')
-      const top = next.startsWith('top')
       landOn(next, {
-        x: Math.round(left ? x : innerWidth - x - rect.width),
-        y: Math.round(top ? y : innerHeight - y - rect.height),
+        x: Math.round(next.endsWith('left') ? x : innerWidth - x - rect.width),
+        y: Math.round(next.startsWith('top') ? y : innerHeight - y - rect.height),
       })
-    }
-
-    /** Pointer velocity (px/s) over the trail; none if the pointer paused before letting go. */
-    let trail: { t: number; x: number; y: number }[] = []
-    function flingVelocity(now: number) {
-      const recent = trail.filter((p) => now - p.t <= FLING_WINDOW)
-      if (recent.length < 2) return
-      const a = recent[0]!
-      const b = recent.at(-1)!
-      const dt = (b.t - a.t) / 1000
-      if (dt <= 0) return
-      return { vx: (b.x - a.x) / dt, vy: (b.y - a.y) / dt }
     }
 
     function clamp(value: number, min: number, max: number) {
@@ -305,7 +336,10 @@ export default {
       container = root
       toggler = root.querySelector<HTMLElement>('.ipe-toolbox__toggler') ?? undefined
       if (!toggler) return
+      spinner = createSpinner(root, toggler)
       setPlace(root)
+      observer.observe(root, { childList: true, subtree: true })
+      addEventListener('resize', relayout)
       root.addEventListener('pointerdown', onPointerDown)
       root.addEventListener('click', onClick, true)
       addEventListener('pointermove', onPointerMove)
@@ -320,7 +354,11 @@ export default {
         cancelAnimationFrame(id)
         if (!container) return
         rest()
+        spinner?.dispose()
+        observer.disconnect()
+        removeEventListener('resize', relayout)
         delete container.dataset.tbpCorner
+        delete container.dataset.tbpSpread
         container.style.removeProperty('--tbp-x')
         container.style.removeProperty('--tbp-y')
         container.removeEventListener('pointerdown', onPointerDown)
@@ -333,63 +371,211 @@ export default {
 
     applyOrder(prefs.get('order'))
     prefs.watch('order', (order) => applyOrder(order ?? []))
-    // Picking a corner in Preferences puts the toolbox at the default distance from it.
-    prefs.watch('corner', (value) => {
-      if (container && value && value !== corner) landOn(value, { x: DEFAULT_OFFSET, y: DEFAULT_OFFSET })
-    })
+    prefs.watch('spread', relayout)
 
-    // ---- Order editor, below the form in Preferences ------------------------------------
+    // ---- Colours --------------------------------------------------------------------------
+    // Core colours a button through --ipe-toolbox-btn-color on its id; the user's pick wins over
+    // the plugin's own rule whatever its specificity. The icon turns black on a light pick.
+    const colorStyle = document.createElement('style')
+    document.head.append(colorStyle)
+    ctx.effect(() => () => colorStyle.remove())
+    function applyColors(colors: Record<string, string>) {
+      colorStyle.textContent = Object.entries(colors)
+        .map(
+          ([id, color]) =>
+            `#ipe-edit-toolbox .ipe-toolbox-btn[data-id="${CSS.escape(id)}"] { --ipe-toolbox-btn-color: ${color} !important; color: ${iconColorFor(color)} !important; }`,
+        )
+        .join('\n')
+    }
+    // Schemastery types a dict of strings loosely
+    const colorsOf = () => prefs.get('colors') as Record<string, string>
+    applyColors(colorsOf())
+    prefs.watch('colors', () => applyColors(colorsOf()))
+
+    // ---- Layout editor, below the form in Preferences -------------------------------------
     ctx.inject(['preferencesUI'], (ctx) => {
       ctx.preferencesUI.customPanel(NS, (root) => {
         const panel = document.createElement('div')
-        panel.className = 'tbp-order'
+        panel.className = 'tbp-layout'
         root.append(panel)
 
-        function save(id: string, change: { delta?: number; group?: Group }) {
-          const current = toolbox.buttons().map(({ id, group }) => ({ id, group }))
-          void prefs.set('order', moveButton(prefs.get('order'), current, id, change)).then(render)
+        const liveButton = (id: string) =>
+          container?.querySelector<HTMLElement>(`.ipe-toolbox-btn[data-id="${CSS.escape(id)}"]`)
+
+        function row(item: Row) {
+          const el = document.createElement('div')
+          el.className = 'tbp-row'
+          el.classList.toggle('tbp-row--missing', !item.loaded)
+          el.dataset.id = item.id
+          el.dataset.name = item.name ?? ''
+
+          const handle = document.createElement('span')
+          handle.className = 'tbp-row__handle'
+          handle.textContent = '⠿'
+          handle.title = ctx.$(`${NS}.drag`)
+          handle.addEventListener('pointerdown', (event) => startSort(event, el))
+
+          const icon = document.createElement('span')
+          icon.className = 'tbp-row__icon'
+          const live = item.loaded ? liveButton(item.id) : undefined
+          if (live) {
+            icon.append(...[...live.childNodes].map((node) => node.cloneNode(true)))
+            icon.style.setProperty(
+              '--ipe-toolbox-btn-color',
+              getComputedStyle(live).getPropertyValue('--ipe-toolbox-btn-color'),
+            )
+          }
+
+          const name = document.createElement('span')
+          name.className = 'tbp-row__name'
+          name.textContent = item.name || item.id
+
+          el.append(handle, icon, name)
+          if (live) {
+            const picker = document.createElement('input')
+            picker.type = 'color'
+            picker.title = picker.ariaLabel = ctx.$(`${NS}.color`)
+            picker.value = toHex(getComputedStyle(live).getPropertyValue('--ipe-toolbox-btn-color'))
+            const custom = colorsOf()[item.id]
+            if (custom) icon.style.color = iconColorFor(custom)
+            picker.addEventListener('input', () => {
+              icon.style.setProperty('--ipe-toolbox-btn-color', picker.value)
+              icon.style.color = iconColorFor(picker.value)
+              restore.hidden = false
+              void prefs.set('colors', { ...colorsOf(), [item.id]: picker.value })
+            })
+            // Back to the colour the button's plugin gives it
+            const restore = document.createElement('button')
+            restore.type = 'button'
+            restore.className = 'tbp-row__restore'
+            restore.textContent = '↺'
+            restore.title = restore.ariaLabel = ctx.$(`${NS}.restoreColor`)
+            restore.hidden = !custom
+            restore.addEventListener('click', () => {
+              const { [item.id]: _, ...colors } = colorsOf()
+              void prefs.set('colors', colors).then(render)
+            })
+            el.append(restore, picker)
+          } else {
+            const tag = document.createElement('span')
+            tag.className = 'tbp-row__tag'
+            tag.textContent = ctx.$(`${NS}.notLoaded`)
+            const forget = document.createElement('button')
+            forget.type = 'button'
+            forget.className = 'tbp-row__forget'
+            forget.textContent = ctx.$(`${NS}.forget`)
+            forget.addEventListener('click', () => {
+              const { [item.id]: _, ...colors } = colorsOf()
+              void Promise.all([
+                prefs.set(
+                  'order',
+                  prefs.get('order').filter((p) => p.id !== item.id),
+                ),
+                prefs.set('colors', colors),
+              ]).then(render)
+            })
+            el.append(tag, forget)
+          }
+          return el
         }
 
         function render() {
           panel.replaceChildren()
-          const heading = document.createElement('p')
-          heading.className = 'tbp-order__hint'
-          heading.textContent = ctx.$(`${NS}.orderHint`)
-          panel.append(heading)
-          const buttons = toolbox.buttons()
+          const hint = document.createElement('p')
+          hint.className = 'tbp-layout__hint'
+          hint.textContent = ctx.$(`${NS}.orderHint`)
+          const columns = document.createElement('div')
+          columns.className = 'tbp-layout__columns'
+          const current = toolbox
+            .buttons()
+            .map(({ id, group, tooltip }) => ({ id, group, name: tooltip }))
           for (const group of ['group1', 'group2'] as const) {
+            const column = document.createElement('div')
             const title = document.createElement('h4')
             title.textContent = ctx.$(`${NS}.groups.${group}`)
-            const list = document.createElement('ol')
-            const rows = buttons.filter((b) => b.group === group)
-            rows.forEach((b, i) => {
-              const li = document.createElement('li')
-              const label = document.createElement('span')
-              label.textContent = b.tooltip || b.id
-              li.append(label)
-              const action = (text: string, key: string, disabled: boolean, change: { delta?: number; group?: Group }) => {
-                const btn = document.createElement('button')
-                btn.type = 'button'
-                btn.textContent = text
-                btn.title = btn.ariaLabel = ctx.$(`${NS}.actions.${key}`)
-                btn.disabled = disabled
-                btn.addEventListener('click', () => save(b.id, change))
-                li.append(btn)
-              }
-              action('↑', 'up', i === 0, { delta: -1 })
-              action('↓', 'down', i === rows.length - 1, { delta: 1 })
-              action('⇄', 'switch', false, { group: group === 'group1' ? 'group2' : 'group1' })
-              list.append(li)
-            })
-            panel.append(title, list)
+            const list = document.createElement('div')
+            list.className = 'tbp-layout__list'
+            list.dataset.group = group
+            list.append(...rowsOf(prefs.get('order'), current, group).map(row))
+            column.append(title, list)
+            columns.append(column)
           }
           const reset = document.createElement('button')
           reset.type = 'button'
-          reset.className = 'tbp-order__reset'
+          reset.className = 'ipe-modal-btn tbp-layout__reset'
           reset.textContent = ctx.$(`${NS}.reset`)
-          reset.disabled = !prefs.get('order').length
-          reset.addEventListener('click', () => void prefs.set('order', []).then(render))
-          panel.append(reset)
+          reset.addEventListener('click', () => {
+            if (container) landOn('bottom-right', { x: DEFAULT_OFFSET, y: DEFAULT_OFFSET })
+            void Promise.all([prefs.set('order', []), prefs.set('colors', {})]).then(render)
+          })
+          panel.append(hint, columns, reset)
+        }
+
+        /** Save what the lists show now: every row in its list's group, top to bottom. */
+        function saveRows() {
+          const order: Required<Placement>[] = []
+          for (const list of panel.querySelectorAll<HTMLElement>('.tbp-layout__list')) {
+            for (const el of list.querySelectorAll<HTMLElement>('.tbp-row')) {
+              order.push({
+                id: el.dataset.id!,
+                group: list.dataset.group as Group,
+                name: el.dataset.name ?? '',
+              })
+            }
+          }
+          void prefs.set('order', order)
+        }
+
+        // Pointer events rather than HTML drag and drop, which touch screens do not fire.
+        function startSort(event: PointerEvent, el: HTMLElement) {
+          if (event.button !== 0) return
+          event.preventDefault()
+          const rect = el.getBoundingClientRect()
+          const grabY = event.clientY - rect.top
+          const grabX = event.clientX - rect.left
+          const lifted = el.cloneNode(true) as HTMLElement
+          lifted.classList.add('tbp-row--lifted')
+          lifted.style.width = `${rect.width}px`
+          document.body.append(lifted)
+          el.classList.add('tbp-row--ghost')
+          const lists = [...panel.querySelectorAll<HTMLElement>('.tbp-layout__list')]
+
+          const move = (e: PointerEvent) => {
+            lifted.style.left = `${e.clientX - grabX}px`
+            lifted.style.top = `${e.clientY - grabY}px`
+            const list = lists.find((l) => {
+              const r = l.getBoundingClientRect()
+              return (
+                e.clientX >= r.left &&
+                e.clientX <= r.right &&
+                e.clientY >= r.top &&
+                e.clientY <= r.bottom
+              )
+            })
+            for (const l of lists) l.classList.toggle('tbp-layout__list--over', l === list)
+            if (!list) return
+            const before = [
+              ...list.querySelectorAll<HTMLElement>('.tbp-row:not(.tbp-row--ghost)'),
+            ].find((r) => {
+              const box = r.getBoundingClientRect()
+              return e.clientY < box.top + box.height / 2
+            })
+            if (before !== el.nextElementSibling || el.parentElement !== list)
+              list.insertBefore(el, before ?? null)
+          }
+          const up = () => {
+            removeEventListener('pointermove', move)
+            removeEventListener('pointerup', up)
+            removeEventListener('pointercancel', up)
+            lifted.remove()
+            el.classList.remove('tbp-row--ghost')
+            for (const l of lists) l.classList.remove('tbp-layout__list--over')
+            saveRows()
+          }
+          move(event)
+          addEventListener('pointermove', move)
+          addEventListener('pointerup', up)
+          addEventListener('pointercancel', up)
         }
 
         render()
@@ -397,4 +583,16 @@ export default {
       })
     })
   },
+}
+
+/** Any CSS colour as #rrggbb, which `<input type="color">` requires. */
+function toHex(color: string) {
+  const probe = document.createElement('span')
+  probe.style.color = color.trim() || '#9e9e9e'
+  document.body.append(probe)
+  const [r = 0, g = 0, b = 0] = (getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) ?? []).map(
+    Number,
+  )
+  probe.remove()
+  return `#${[r, g, b].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`
 }

@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-toolbox-plus",
-  "description": "Drag the toolbox to any corner with a springy feel, and reorder its buttons.",
-  "version": "1.0.0",
+  "description": "Drag the toolbox anywhere on the screen, reorder and recolour its buttons, and let them spread out along an edge.",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
@@ -26,11 +26,11 @@
     "i18n": {
       "zh-hans": {
         "name": "工具盒增强",
-        "description": "拖动工具盒并让它吸附到屏幕角落，在首选项中调整按钮顺序和横竖排列。"
+        "description": "把工具盒拖到屏幕任意位置，在首选项中拖拽调整按钮顺序和颜色，还可以让按钮沿屏幕边缘摊开。"
       },
       "zh-hant": {
         "name": "工具盒增強",
-        "description": "拖曳工具盒並讓它吸附到螢幕角落，在偏好設定中調整按鈕順序和橫直排列。"
+        "description": "把工具盒拖到螢幕任意位置，在偏好設定中拖曳調整按鈕順序和顏色，還可以讓按鈕沿螢幕邊緣攤開。"
       }
     },
     "loader": {

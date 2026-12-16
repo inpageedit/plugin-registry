@@ -1,7 +1,17 @@
 # Toolbox Plus
 
-Drag the toolbox's **+** button anywhere on the screen, for example out of the way of a site's own corner widgets. It trails the pointer on a spring, stretches with its speed, and on release settles where the pointer left it with a little bounce; fling it hard and it sticks into the corner it was thrown at. The buttons open towards the middle of the screen and glide over when that direction changes. The place is kept as a distance from the nearest two edges, so it stays on screen when the window is resized. A corner can also be picked in Preferences → General → Toolbox layout, where the buttons can be reordered and moved between the column and the row.
+Drag the toolbox's **+** button anywhere on the screen, for example out of the way of a site's own corner widgets: it follows the pointer and stays where you let go. The buttons open towards the middle of the screen and move over when that direction changes. The place is kept as a distance from the nearest two edges, so it stays on screen when the window is resized.
+
+In Preferences → General → Toolbox layout:
+
+- **Spread out when there is room** (off by default): along an edge with room on both sides, the two groups open to either side of the toggler instead of forming an L.
+- Drag ⠿ to reorder the buttons or move them to the other group, pick a colour for each (the icon turns black or white to stay readable) or restore its own. Buttons of plugins that are not loaded keep their place and can be forgotten. "Reset layout" puts back the position, order and colours.
 
 Requires `@inpageedit/core` with `toolbox.buttons()` and `toolbox.arrange()`. Respects `prefers-reduced-motion`.
 
-把工具盒的 **+** 按钮拖到屏幕任意位置（比如避开网站自己放在角落的东西）：拖动时按弹簧跟手、随速度拉伸，松手后停在指针最后的位置，带一点回弹；用力甩出去，就贴到甩向的那个角落。按钮总是朝屏幕中间展开，方向变化时平滑翻过去。位置按离最近两条边的距离记住，缩放窗口也不会跑出屏幕。也可以在 首选项 → 通用 → 工具盒布局 里选位置，并调整按钮顺序、在竖排和横排之间移动按钮。
+把工具盒的 **+** 按钮拖到屏幕任意位置（比如避开网站自己放在角落的东西）：拖动时跟手，松手就停在那里。按钮总是朝屏幕中间展开，方向变化时平滑移过去。位置按离最近两条边的距离记住，缩放窗口也不会跑出屏幕。
+
+在 首选项 → 通用 → 工具盒布局 中：
+
+- **空间足够时摊开**（默认关闭）：贴着一条边、两侧都放得下时，两组按钮分到开关两侧，不再排成 L 形。
+- 按住 ⠿ 拖动调整按钮顺序或移到另一组，给每个按钮挑颜色（图标会自动变黑或白，保证看得清）或恢复原色。没加载的插件按钮保留位置，可以「忘记」。「恢复默认布局」会重置位置、顺序和颜色。
