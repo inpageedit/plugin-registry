@@ -1,15 +1,13 @@
 import './style.scss'
 
-import type { CustomIPEModal, InPageEdit } from '@inpageedit/core'
+import type { CustomIPEModal, InPageEdit, QuickEditView } from '@inpageedit/core'
 
-import { parseCategories } from './parse.js'
 import { DEFAULT_SUMMARY, NAMESPACE, PLUGIN_NAME, createQuickCatContext } from './context.js'
-import { createInfoIcon, createTagIcon } from './dom.js'
-import { attachDragHandlers } from './drag.js'
-import { createRowList } from './rows.js'
-import { getDefaultSortHelp } from './defaultSortHelp.js'
+import { createTagIcon } from './dom.js'
+import { createQuickCatPanel } from './panel.js'
+import { addQuickCatTab } from './quickEditTab.js'
 import { saveCategories } from './save.js'
-import type { CategoryState } from './categoryState.js'
+import { createEditorState, type CategoryState } from './categoryState.js'
 import type { QuickCatContext } from './types.js'
 
 /** Built from `ctx.Schema`, the Schemastery IPE ships, so the plugin does not bundle its own */
@@ -18,78 +16,13 @@ const createPreferences = (Schema: InPageEdit['Schema']) =>
     defaultSummary: Schema.string().default(DEFAULT_SUMMARY),
     defaultMinor: Schema.boolean().default(false),
     outSideClose: Schema.boolean().default(false),
+    quickEditTab: Schema.boolean().default(true),
   })
 
 interface QuickCatPrefs {
   defaultSummary: string
   defaultMinor: boolean
   outSideClose: boolean
-}
-
-function createDefaultSortSection(
-  qc: QuickCatContext,
-  m: CustomIPEModal,
-  state: CategoryState,
-  list: HTMLDivElement
-): HTMLDivElement {
-  const { t } = qc
-  const dsInput = (
-    <input
-      id="ipe-quick-cat__ds-input"
-      className="ipe-quick-cat__ds-input"
-      type="text"
-      value={state.defaultSort}
-      placeholder={state.defaultSortKey || ''}
-    />
-  ) as HTMLInputElement
-  dsInput.addEventListener('input', () => {
-    const oldDs = state.defaultSort
-    const newDs = dsInput.value.trim()
-    state.defaultSort = newDs
-    // Rows inheriting the old default sort follow the new one (VE behavior);
-    // clearing the default sort also clears those inherited sort keys
-    if (oldDs && oldDs.toLowerCase() !== newDs.toLowerCase()) {
-      const sameKey = (k: string) => !!k && k.toLowerCase() === oldDs.toLowerCase()
-      state.rows.forEach((row) => {
-        if (sameKey(row.sortkey)) row.sortkey = newDs
-      })
-      list.querySelectorAll('.ipe-quick-cat__row').forEach((rowEl, idx) => {
-        const row = state.rows[idx]
-        if (row) {
-          const sortInput = rowEl.querySelector('.ipe-quick-cat__sortkey') as HTMLInputElement | null
-          if (sortInput) sortInput.value = row.sortkey
-        }
-      })
-    }
-  })
-  const infoBtn = (
-    <button
-      className="ipe-modal-btn ipe-is-small ipe-is-text ipe-quick-cat__ds-info"
-      type="button"
-      aria-label={t('defaultSort')}
-      onClick={() => {
-        getDefaultSortHelp(qc).then((content) => {
-          if (m.isDestroyed) return
-          qc.ctx.modal.notify('info', {
-            title: t('defaultSort'),
-            content,
-            closeAfter: 8000,
-          })
-        })
-      }}
-    >
-      {createInfoIcon()}
-    </button>
-  ) as HTMLButtonElement
-  return (
-    <div className="ipe-input-box ipe-quick-cat__ds">
-      <label htmlFor="ipe-quick-cat__ds-input">{t('defaultSort')}</label>
-      <div className="ipe-quick-cat__ds-row">
-        {dsInput}
-        {infoBtn}
-      </div>
-    </div>
-  ) as HTMLDivElement
 }
 
 function createOptionsSection(qc: QuickCatContext, state: CategoryState): HTMLElement {
@@ -138,26 +71,19 @@ function createOptionsSection(qc: QuickCatContext, state: CategoryState): HTMLEl
 }
 
 function renderDialog(qc: QuickCatContext, m: CustomIPEModal, state: CategoryState): void {
-  const { t } = qc
-  const root = <div className="ipe-quick-cat" /> as HTMLDivElement
-
-  const rowList = createRowList(qc, m, state)
-  attachDragHandlers(state, rowList.list, rowList.render)
-  rowList.render()
-
-  const dsLabel = createDefaultSortSection(qc, m, state, rowList.list)
+  const panel = createQuickCatPanel(qc, m, state)
   const options = createOptionsSection(qc, state)
 
-  // Default sort at the top, then the category list, then the action toolbar
-  root.append(dsLabel, rowList.list, rowList.toolbar, options)
-  m.setContent(root)
+  panel.root.append(options)
+  m.setContent(panel.root)
+  m.on(m.Event.Destroy, () => panel.dispose())
 }
 
 async function openDialog(
   qc: QuickCatContext,
   prefs: QuickCatPrefs
 ): Promise<CustomIPEModal | undefined> {
-  const { ctx, logger, t, nsInfo } = qc
+  const { ctx, logger, t } = qc
   const modal = ctx.modal
   const title = ctx.currentPage.wikiTitle?.getPrefixedText() || ''
   if (!title) {
@@ -169,7 +95,6 @@ async function openDialog(
 
   const m = modal
     .createObject({
-      title: `${t('modalTitle')}: ${title}`,
       content: (
         <div className="ipe-quick-cat ipe-quick-cat--loading" />
       ),
@@ -187,10 +112,13 @@ async function openDialog(
     .init()
 
   {
-    const titleFrag = document.createDocumentFragment()
-    titleFrag.append(document.createTextNode(`${t('modalTitle')}: `))
-    titleFrag.append(<u>{title}</u>)
-    m.setTitle(titleFrag)
+    const titleNode = (
+      <div style="display: contents;">
+        {`${t('modalTitle')}: `}
+        <span class="ipe-title-page">{title}</span>
+      </div>
+    ) as HTMLDivElement
+    m.setTitle(titleNode)
   }
 
   let state: CategoryState | null = null
@@ -216,28 +144,19 @@ async function openDialog(
   try {
     const page = await ctx.wikiPage.newFromTitle(title)
     const content = page.revisions?.[0]?.content ?? ''
-    const parsed = parseCategories(content, nsInfo)
     state = {
-      title,
-      defaultSortKey: ctx.currentPage.wikiTitle?.getMainText() || '',
+      ...createEditorState(
+        qc,
+        title,
+        content,
+        ctx.currentPage.wikiTitle?.getMainText() || ''
+      ),
       pageName: title,
       page,
-      content,
-      categories: parsed.categories,
-      originalDefaultSort: parsed.defaultSort,
-      defaultSort: parsed.defaultSort,
       summary: defaultSummary,
       minor: defaultMinor,
       reloadAfterSave: true,
       forceSave: false,
-      selected: new Set(),
-      _dragIndex: null,
-      rows: parsed.categories.map((c) => ({
-        _id: c._id,
-        name: c.name,
-        sortkey: c.sortkey || parsed.defaultSort,
-        ns: c.ns || null,
-      })),
     }
     renderDialog(qc, m, state)
     qc.ctx.emit('analytics/event', { feature: 'quick-cat', subtype: undefined, page: state.title })
@@ -272,6 +191,7 @@ export default {
           { key: 'defaultSummary', type: 'text', label: '.prefs.defaultSummary' },
           { key: 'defaultMinor', type: 'boolean', label: '.prefs.defaultMinor' },
           { key: 'outSideClose', type: 'boolean', label: '.prefs.outSideClose' },
+          { key: 'quickEditTab', type: 'boolean', label: '.prefs.quickEditTab' },
         ],
       },
     })
@@ -305,5 +225,37 @@ export default {
     }
     registerButton()
     ctx.on('current-page/changed', registerButton)
+
+    ctx.inject(['quickEditUI'], (innerCtx) => {
+      const views = new Set<QuickEditView>()
+      const tabs = new Map<QuickEditView, () => void>()
+
+      const syncTab = (view: QuickEditView) => {
+        const remove = tabs.get(view)
+        if (prefs.get('quickEditTab')) {
+          if (!remove) tabs.set(view, addQuickCatTab(qc, view))
+        } else if (remove) {
+          remove()
+          tabs.delete(view)
+        }
+      }
+
+      innerCtx.on('quick-edit-ui/opened', (view) => {
+        views.add(view)
+        syncTab(view)
+      })
+      innerCtx.on('quick-edit-ui/closed', (view) => {
+        views.delete(view)
+        tabs.delete(view)
+      })
+      prefs.watch('quickEditTab', () => {
+        for (const view of views) syncTab(view)
+      })
+      innerCtx.effect(() => () => {
+        for (const remove of tabs.values()) remove()
+        tabs.clear()
+        views.clear()
+      })
+    })
   },
 }

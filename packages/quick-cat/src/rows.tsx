@@ -8,7 +8,7 @@ import {
   selectAll,
   startDrag,
   toggleSelection,
-  type CategoryState,
+  type CategoryEditorState,
 } from './categoryState.js'
 import type { CategoryRow } from './parse.js'
 import type { QuickCatContext } from './types.js'
@@ -19,6 +19,7 @@ export interface RowList {
   render: () => void
   refreshToolbar: () => void
   addRow: () => void
+  dispose: () => void
 }
 
 // The list, its rows and the toolbar above them. Rows are re-rendered as a
@@ -27,10 +28,15 @@ export interface RowList {
 export function createRowList(
   qc: QuickCatContext,
   m: CustomIPEModal,
-  state: CategoryState
+  state: CategoryEditorState
 ): RowList {
   const { t } = qc
   const list = <div className="ipe-quick-cat__list" /> as HTMLDivElement
+  const cleanups = new Set<() => void>()
+  const cleanupAutocompletes = () => {
+    for (const cleanup of cleanups) cleanup()
+    cleanups.clear()
+  }
 
   const checkAll = (
     <input className="ipe-quick-cat__checkall" type="checkbox" />
@@ -106,7 +112,7 @@ export function createRowList(
       row.name = nameInput.value.trim()
     })
     const nameSuggest = <div className="ipe-quick-cat__suggest" /> as HTMLDivElement
-    attachAutocomplete(qc, m, nameInput, nameSuggest, {
+    const cleanupAutocomplete = attachAutocomplete(qc, m, nameInput, nameSuggest, {
       onPick: (cat) => {
         row.name = cat
         nameInput.value = cat
@@ -114,6 +120,7 @@ export function createRowList(
       // Enter with no suggestions moves to the sort key for fast entry
       onEnter: () => sortInput.focus(),
     })
+    cleanups.add(cleanupAutocomplete)
     const nameWrap = (
       <span className="ipe-quick-cat__namewrap">
         {nameInput}
@@ -153,6 +160,7 @@ export function createRowList(
   }
 
   const render = () => {
+    cleanupAutocompletes()
     list.textContent = ''
     if (state.rows.length === 0) {
       list.append(<div className="ipe-quick-cat__empty">{t('noCategories')}</div>)
@@ -197,5 +205,7 @@ export function createRowList(
     </div>
   ) as HTMLElement
 
-  return { list, toolbar, render, refreshToolbar, addRow }
+  const dispose = () => cleanupAutocompletes()
+
+  return { list, toolbar, render, refreshToolbar, addRow, dispose }
 }

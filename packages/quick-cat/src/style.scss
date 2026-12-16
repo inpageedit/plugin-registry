@@ -12,8 +12,9 @@
 .ipe-quick-cat__toolbar { display:flex; align-items:center; gap:10px; }
 .ipe-quick-cat__selected-count { flex:1; font-size:13px; color:var(--ipe-color-muted); }
 .ipe-quick-cat__delete-selected, .ipe-quick-cat__add-row { flex:none; }
+.ipe-quick-cat__list-box { flex:1 1 auto; min-height:0; }
 .ipe-quick-cat__list {
-  position:relative; flex:1; min-height:140px; padding-block:6px;
+  position:relative; flex:1; min-height:140px;
   display:flex; flex-direction:column; gap:6px; overflow-y:auto;
 }
 .ipe-quick-cat__empty { margin:auto; color:var(--ipe-color-muted); text-align:center; padding:2em 0; }
@@ -72,5 +73,19 @@
 .ipe-quick-cat__ds-info:hover:not(:disabled) { color:var(--ipe-color-text); }
 .ipe-quick-cat__options { display:flex; flex-direction:column; gap:14px; border-top:1px solid var(--ipe-color-border); padding-top:14px; }
 .ipe-quick-cat__options-row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.ipe-quick-cat__actions {
+  display:flex; justify-content:flex-start; gap:8px; flex:none;
+  border-top:1px solid var(--ipe-color-border); padding-top:14px;
+}
+.ipe-quick-cat__actions > .ipe-is-danger { margin-left:auto; }
+/* Quick Edit tab: give the category list the available height and scroll it, not the panel */
+.ipe-quick-edit__panels:not([hidden]):has(> .ipe-quick-edit__panel:not([hidden]) > .ipe-quick-cat--tab) {
+  display:flex; flex-direction:column; overflow:hidden !important;
+}
+.ipe-quick-edit__panel:not([hidden]):has(> .ipe-quick-cat--tab) {
+  display:flex; flex-direction:column; flex:1 1 0; min-height:0;
+}
+.ipe-quick-cat--tab { min-height:0; max-height:none; }
+.ipe-quick-cat--tab .ipe-quick-cat__list { min-height:0; }
 /* Toolbox disc color: set the variable, not background — IPE derives the 3D edge from it */
 #ipe-edit-toolbox #ipe-toolbox__quick-cat-btn { --ipe-toolbox-btn-color: #915bff; }

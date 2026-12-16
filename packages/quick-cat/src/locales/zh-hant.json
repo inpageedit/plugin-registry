@@ -1,6 +1,10 @@
 {
   "tooltip": "快速分類",
   "modalTitle": "快速分類",
+  "tab": "分類",
+  "writeToEditor": "寫入編輯框",
+  "writtenToEditor": "已寫入編輯框",
+  "writtenToEditorDesc": "分類已寫入編輯框，切回「編輯」檢視並儲存。",
   "namePh": "分類名",
   "sortKeyPh": "排序鍵",
   "drag": "拖曳排序",
@@ -24,6 +28,7 @@
     "title": "快速分類選項",
     "defaultSummary": "快速分類的預設編輯摘要",
     "defaultMinor": "預設勾選「小編輯」",
-    "outSideClose": "點擊視窗外時關閉視窗"
+    "outSideClose": "點擊視窗外時關閉視窗",
+    "quickEditTab": "在快速編輯中加入「分類」分頁"
   }
 }

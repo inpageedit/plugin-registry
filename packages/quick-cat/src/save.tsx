@@ -2,7 +2,7 @@ import type { CustomIPEModal } from '@inpageedit/core'
 
 import { DEFAULT_SUMMARY } from './context.js'
 import { buildWikitext, isUnchanged, stripCategoryPrefix } from './parse.js'
-import type { CategoryState } from './categoryState.js'
+import type { CategoryEditorState, CategoryState } from './categoryState.js'
 import type { QuickCatContext } from './types.js'
 
 function notifyConflictError(qc: QuickCatContext, err: unknown): void {
@@ -22,6 +22,34 @@ function notifyConflictError(qc: QuickCatContext, err: unknown): void {
   })
 }
 
+export interface CategoryValidationError {
+  title: string
+  content: string
+}
+
+export function validateCategoryState(
+  qc: QuickCatContext,
+  state: CategoryEditorState
+): CategoryValidationError | null {
+  const { t, nsInfo } = qc
+  // Existing rows must keep a name; blank new rows are skipped on save
+  const bad = state.rows.find(
+    (r) => (r._id != null && !r.name) || (r.name && /[\[\]|#<>{}]/.test(r.name))
+  )
+  if (bad) return { title: t('invalidTitle'), content: t('invalidTitleDesc') }
+  // Reject duplicate non-empty names (case-insensitive, prefix-stripped)
+  const seenNames = new Set<string>()
+  for (const r of state.rows) {
+    if (!r.name) continue
+    const key = stripCategoryPrefix(r.name, nsInfo).toLowerCase()
+    if (seenNames.has(key)) {
+      return { title: t('duplicate'), content: stripCategoryPrefix(r.name, nsInfo) }
+    }
+    seenNames.add(key)
+  }
+  return null
+}
+
 export async function saveCategories(
   qc: QuickCatContext,
   m: CustomIPEModal,
@@ -31,24 +59,10 @@ export async function saveCategories(
   const { modal } = qc.ctx
   const { t, logger, nsInfo } = qc
 
-  // Existing rows must keep a name; blank new rows are skipped on save
-  const bad = state.rows.find(
-    (r) => (r._id != null && !r.name) || (r.name && /[\[\]|#<>{}]/.test(r.name))
-  )
-  if (bad) {
-    modal.notify('error', { title: t('invalidTitle'), content: t('invalidTitleDesc') })
+  const invalid = validateCategoryState(qc, state)
+  if (invalid) {
+    modal.notify('error', invalid)
     return
-  }
-  // Reject duplicate non-empty names (case-insensitive, prefix-stripped)
-  const seenNames = new Set<string>()
-  for (const r of state.rows) {
-    if (!r.name) continue
-    const key = stripCategoryPrefix(r.name, nsInfo).toLowerCase()
-    if (seenNames.has(key)) {
-      modal.notify('error', { title: t('duplicate'), content: stripCategoryPrefix(r.name, nsInfo) })
-      return
-    }
-    seenNames.add(key)
   }
 
   if (isUnchanged(state, nsInfo)) {

@@ -1,6 +1,10 @@
 {
   "tooltip": "Quick Cat",
   "modalTitle": "Quick Cat",
+  "tab": "Categories",
+  "writeToEditor": "Write to editor",
+  "writtenToEditor": "Written to editor",
+  "writtenToEditorDesc": "The categories were written to the editor. Switch to Edit to review and save them.",
   "namePh": "Category name",
   "sortKeyPh": "Sort key",
   "drag": "Drag to reorder",
@@ -24,6 +28,7 @@
     "title": "Quick Cat options",
     "defaultSummary": "Default summary of the quick cat",
     "defaultMinor": "Default to checking \"minor edit\" option",
-    "outSideClose": "Close editor modal by clicking outside"
+    "outSideClose": "Close editor modal by clicking outside",
+    "quickEditTab": "Add a Categories tab to Quick Edit"
   }
 }
