@@ -19,18 +19,19 @@
     "test": "node --import tsx --test test/*.test.ts"
   },
   "$ipe": {
-    "name": "Toolbox Plus",
+    "name": "Toolbox™ Plus",
+    "description": "Never gonna leave you down-right corner",
     "categories": [
       "toolbox"
     ],
     "i18n": {
       "zh-hans": {
-        "name": "工具盒增强",
-        "description": "把工具盒拖到屏幕任意位置，在首选项中拖拽调整按钮顺序和颜色，还可以让按钮沿屏幕边缘摊开。"
+        "name": "工具盒™ Plus",
+        "description": "工具盒，想去哪就去哪"
       },
       "zh-hant": {
-        "name": "工具盒增強",
-        "description": "把工具盒拖到螢幕任意位置，在偏好設定中拖曳調整按鈕順序和顏色，還可以讓按鈕沿螢幕邊緣攤開。"
+        "name": "工具盒™ Plus",
+        "description": "工具盒，想去哪就去哪"
       }
     },
     "loader": {

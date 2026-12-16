@@ -21,18 +21,18 @@
   },
   "$ipe": {
     "name": "Edit Any Page",
-    "description": "Add \"edit any page\" button to toolbox",
+    "description": "Why not both? Edit them all! (Adds a toolbox button for quickly editing any page)",
     "categories": [
       "toolbox"
     ],
     "i18n": {
       "zh-hans": {
-        "name": "编辑任意页面",
-        "description": "在工具盒中输入页面标题，直接打开快速编辑。"
+        "name": "任意编",
+        "description": "小孩子才做选择，我全都要编辑！（添加一个工具盒按钮，便于快速编辑任意页面）"
       },
       "zh-hant": {
-        "name": "編輯任意頁面",
-        "description": "在工具盒中輸入頁面標題，直接開啟快速編輯。"
+        "name": "任意編",
+        "description": "小孩子才做選擇，我全都要編輯！（加入一個工具盒按鈕，便於快速編輯任意頁面）"
       }
     },
     "loader": {
