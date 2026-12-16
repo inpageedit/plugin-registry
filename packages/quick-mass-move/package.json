@@ -13,6 +13,16 @@
   "$ipe": {
     "name": "Quick Batch Move",
     "categories": ["administration", "editor"],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速批量移动",
+        "description": "逐行输入原页面标题和目标标题，预览并确认后批量移动页面。"
+      },
+      "zh-hant": {
+        "name": "快速批次移動",
+        "description": "逐行輸入原頁面標題和目標標題，預覽並確認後批次移動頁面。"
+      }
+    },
     "loader": { "kind": "module", "entry": "dist/index.mjs", "styles": ["dist/style.css"], "main_export": "default" },
     "dev_loader": { "entry": "src/index.ts", "styles": ["src/style.css"] }
   },

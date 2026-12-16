@@ -23,6 +23,16 @@
     "categories": [
       "editor"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "CodeMirror 6 编辑器",
+        "description": "在快速编辑中使用 CodeMirror 6，支持语法高亮。"
+      },
+      "zh-hant": {
+        "name": "CodeMirror 6 編輯器",
+        "description": "在快速編輯中使用 CodeMirror 6，支援語法醒目提示。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

@@ -28,6 +28,16 @@
     "categories": [
       "editor"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "快速批量编辑",
+        "description": "在所选页面中查找并替换文本，预览各页改动后再保存。"
+      },
+      "zh-hant": {
+        "name": "快速批次編輯",
+        "description": "在所選頁面中尋找並取代文字，預覽各頁變更後再儲存。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

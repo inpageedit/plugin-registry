@@ -16,6 +16,16 @@
       "april-fool",
       "skin"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "InPlusEdit 经典主题",
+        "description": "用薄荷绿窗口、方角和扁平按钮重现 Wikiplus 的经典外观。2024 年愚人节主题。"
+      },
+      "zh-hant": {
+        "name": "InPlusEdit 經典主題",
+        "description": "用薄荷綠視窗、方角和扁平按鈕重現 Wikiplus 的經典外觀。2024 年愚人節主題。"
+      }
+    },
     "loader": {
       "kind": "styles",
       "styles": [

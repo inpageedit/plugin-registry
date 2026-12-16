@@ -25,6 +25,16 @@
   "$ipe": {
     "name": "InCatEdit",
     "categories": [],
+    "i18n": {
+      "zh-hans": {
+        "name": "分类页快速编辑",
+        "description": "在分类列表中为成员页面及其对应的正文页或讨论页添加快速编辑链接。"
+      },
+      "zh-hant": {
+        "name": "分類頁快速編輯",
+        "description": "在分類清單中為成員頁面及其對應的正文頁或討論頁加入快速編輯連結。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

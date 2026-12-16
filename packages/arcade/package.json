@@ -17,6 +17,16 @@
   "$ipe": {
     "name": "IPE Arcade",
     "categories": ["fun"],
+    "i18n": {
+      "zh-hans": {
+        "name": "IPE 游戏厅",
+        "description": "从工具盒打开离线小游戏，也支持其他插件添加游戏。"
+      },
+      "zh-hant": {
+        "name": "IPE 遊戲廳",
+        "description": "從工具盒開啟離線小遊戲，也支援其他外掛程式加入遊戲。"
+      }
+    },
     "loader": { "kind": "module", "entry": "dist/index.mjs", "styles": ["dist/style.css"], "main_export": "default" },
     "dev_loader": { "entry": "src/index.ts", "styles": ["src/style.css", "src/match3.css", "src/zuma.css"] }
   },

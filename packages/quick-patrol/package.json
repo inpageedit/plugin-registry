@@ -13,7 +13,16 @@
   "$ipe": {
     "name": "Quick Patrol",
     "categories": ["administration", "editor"],
-    "i18n": { "zh-hans": { "name": "快速巡查" }, "zh-hant": { "name": "快速巡查" } },
+    "i18n": {
+      "zh-hans": {
+        "name": "快速巡查",
+        "description": "在快速差异中将右侧的修订版本标记为已巡查。"
+      },
+      "zh-hant": {
+        "name": "快速巡查",
+        "description": "在快速差異中將右側的修訂版本標記為已巡查。"
+      }
+    },
     "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
     "dev_loader": { "entry": "src/index.ts" }
   },

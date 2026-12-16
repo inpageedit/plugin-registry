@@ -29,10 +29,12 @@
     ],
     "i18n": {
       "zh-hans": {
-        "name": "单栏差异兼容"
+        "name": "单栏差异兼容",
+        "description": "在不支持单栏差异的站点上，将 MediaWiki 的双栏源码差异改为单栏显示。"
       },
       "zh-hant": {
-        "name": "單欄差異相容"
+        "name": "單欄差異相容",
+        "description": "在不支援單欄差異的網站上，將 MediaWiki 的雙欄原始碼差異改為單欄顯示。"
       }
     },
     "loader": {

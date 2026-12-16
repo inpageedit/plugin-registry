@@ -24,6 +24,16 @@
     "categories": [
       "editor"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "WikiEditor 工具栏",
+        "description": "在快速编辑中使用 MediaWiki 的 WikiEditor 编辑工具栏。"
+      },
+      "zh-hant": {
+        "name": "WikiEditor 工具列",
+        "description": "在快速編輯中使用 MediaWiki 的 WikiEditor 編輯工具列。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

@@ -18,6 +18,16 @@
   "$ipe": {
     "name": "Retro Ads / 神人广告",
     "categories": ["fun"],
+    "i18n": {
+      "zh-hans": {
+        "name": "神人广告",
+        "description": "用仿照 2005 年网页风格的虚构广告填满屏幕，灵感来自 dsh-ads。"
+      },
+      "zh-hant": {
+        "name": "神人廣告",
+        "description": "用仿照 2005 年網頁風格的虛構廣告填滿螢幕，靈感來自 dsh-ads。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",

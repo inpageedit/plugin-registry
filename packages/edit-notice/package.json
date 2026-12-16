@@ -22,6 +22,16 @@
     "categories": [
       "editor"
     ],
+    "i18n": {
+      "zh-hans": {
+        "name": "编辑提示",
+        "description": "在快速编辑中查看当前页面及其命名空间的编辑提示。"
+      },
+      "zh-hant": {
+        "name": "編輯提示",
+        "description": "在快速編輯中查看目前頁面及其命名空間的編輯提示。"
+      }
+    },
     "loader": {
       "kind": "module",
       "entry": "dist/index.mjs",
