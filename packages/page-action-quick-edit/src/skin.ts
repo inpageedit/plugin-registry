@@ -100,6 +100,20 @@ export function mountActions(
   const { reference, nativeItem, layout, overflow } = placement
   const isLead = (link: HTMLAnchorElement) => link.classList.contains('ipe-page-action-edit-lead')
   if (layout === 'inline') {
+    // MoeSkin hides the side toolbar on narrow screens. Its header has room for icons only.
+    if (nativeItem.matches('.skin-moeskin .edit-button-group .n-button-group > .n-button')) {
+      for (const link of links) {
+        const icon = addIcon(link, link.textContent ?? '', isLead(link))
+        const slot = document.createElement('span')
+        slot.className = 'n-button__icon'
+        slot.style.margin = '0'
+        slot.append(icon)
+        link.replaceChildren(slot)
+        link.classList.add(...nativeItem.classList)
+      }
+      reference.after(...links)
+      return links
+    }
     const mounted = nativeItem.classList.contains('page-tool-link')
       ? links.map((link) => {
           const label = link.textContent ?? ''
