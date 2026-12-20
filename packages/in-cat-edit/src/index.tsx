@@ -1,5 +1,10 @@
 import './style.scss'
 import type { InArticleLink, InPageEdit, IWikiTitle } from '@inpageedit/core'
+import en from './locales/en.json'
+import zhHans from './locales/zh-hans.json'
+
+const preferenceNamespace = 'in-cat-edit'
+const counterpartSlotClass = 'ipe-in-cat-edit-counterpart-slot'
 
 // JSX Components
 const EditButton = ({
@@ -82,11 +87,22 @@ export default {
   name: 'in-cat-edit',
   inject: ['quickEditUI', 'inArticleLinks'],
   apply: (ctx: InPageEdit) => {
+    ctx.i18n.define(preferenceNamespace, { en, 'zh-hans': zhHans })
+    const prefs = ctx.preferences.define(preferenceNamespace, {
+      schema: ctx.Schema.object({ showCounterpartLinks: ctx.Schema.boolean().default(true) }),
+      form: {
+        category: 'editor',
+        title: '.title',
+        fields: [{ key: 'showCounterpartLinks', type: 'boolean', label: '.showCounterpartLinks' }],
+      },
+    })
+
     // Only run in Category namespace
     if (ctx.currentPage.wikiTitle?.getNamespaceId() !== 14) return
 
     // Per instance, so a re-enabled plugin decorates the anchors again
     const processed = new WeakSet<HTMLAnchorElement>()
+    const counterpartLinks = new WeakMap<Element, HTMLSpanElement>()
 
     const onContent = async ($content: JQuery) => {
       const content = $content[0]
@@ -161,7 +177,7 @@ export default {
           const { title: counterpartTitle, prefixed: counterpartPrefixed } = counterpart
           const isMissing = missingTitles.has(counterpartPrefixed)
 
-          fragment.appendChild(
+          const links = (
             <CounterpartLinks
               counterpartTitle={counterpartTitle}
               isMissing={isMissing}
@@ -170,7 +186,12 @@ export default {
                 void ctx.quickEditUI.open({ title: counterpartPrefixed })
               }}
             />
-          )
+          ) as HTMLSpanElement
+
+          const slot = <span class={counterpartSlotClass} />
+          counterpartLinks.set(slot, links)
+          if (prefs.get('showCounterpartLinks')) slot.append(links)
+          fragment.appendChild(slot)
         }
 
         ctx.mount(anchor, fragment, 'after')
@@ -178,9 +199,21 @@ export default {
     }
 
     ctx.effect(() => {
+      const unwatch = prefs.watch('showCounterpartLinks', (show) => {
+        for (const slot of document.querySelectorAll(`.${counterpartSlotClass}`)) {
+          const links = counterpartLinks.get(slot)
+          if (!links) continue
+          if (show) slot.append(links)
+          else links.remove()
+        }
+      })
+
       const hook = mw.hook('wikipage.content')
       hook.add(onContent)
-      return () => void hook.remove(onContent)
+      return () => {
+        hook.remove(onContent)
+        unwatch()
+      }
     })
   },
 }
