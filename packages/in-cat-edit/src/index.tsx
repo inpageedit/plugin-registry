@@ -160,7 +160,13 @@ export default {
 
       const anchors: InArticleLink[] = []
       uniqueContainers.forEach((container) => {
-        anchors.push(...ctx.inArticleLinks.scanAnchors(container))
+        // CategoryTree's expand controls can have the same href as the category label.
+        anchors.push(
+          ...ctx.inArticleLinks.scanAnchors(
+            container,
+            ({ anchor }) => !anchor.classList.contains('CategoryTreeToggle')
+          )
+        )
       })
 
       const slots: Element[] = []
