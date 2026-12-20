@@ -74,13 +74,11 @@ const CounterpartLinks = ({
   ) as HTMLSpanElement
 }
 
-type AnchorModel = {
-  anchor: HTMLAnchorElement
-  titlePrefixed: string
-  counterpart?: {
-    title: IWikiTitle
-    prefixed: string
-  }
+type Counterpart = {
+  slot: Element
+  title: IWikiTitle
+  links?: HTMLSpanElement
+  loading?: boolean
 }
 
 export default {
@@ -102,7 +100,46 @@ export default {
 
     // Per instance, so a re-enabled plugin decorates the anchors again
     const processed = new WeakSet<HTMLAnchorElement>()
-    const counterpartLinks = new WeakMap<Element, HTMLSpanElement>()
+    const counterparts = new WeakMap<Element, Counterpart>()
+
+    const updateCounterpartLinks = async (slots: Iterable<Element>) => {
+      const show = prefs.get('showCounterpartLinks')
+      const pending: Counterpart[] = []
+      for (const slot of slots) {
+        const counterpart = counterparts.get(slot)
+        if (!counterpart) continue
+        if (!show) {
+          counterpart.links?.remove()
+        } else if (counterpart.links) {
+          slot.append(counterpart.links)
+        } else if (!counterpart.loading) {
+          counterpart.loading = true
+          pending.push(counterpart)
+        }
+      }
+
+      if (!pending.length) return
+      const titles = [...new Set(pending.map(({ title }) => title.getPrefixedText()))]
+      const missingTitles = await getMissingTitles(titles, ctx.api)
+      if (!ctx.scope.isActive) return
+
+      const stillShowing = prefs.get('showCounterpartLinks')
+      for (const counterpart of pending) {
+        const prefixed = counterpart.title.getPrefixedText()
+        counterpart.links = (
+          <CounterpartLinks
+            counterpartTitle={counterpart.title}
+            isMissing={missingTitles.has(prefixed)}
+            onCounterpartEditClick={(e) => {
+              e.preventDefault()
+              void ctx.quickEditUI.open({ title: prefixed })
+            }}
+          />
+        ) as HTMLSpanElement
+        counterpart.loading = false
+        if (stillShowing) counterpart.slot.append(counterpart.links)
+      }
+    }
 
     const onContent = async ($content: JQuery) => {
       const content = $content[0]
@@ -123,42 +160,22 @@ export default {
 
       const anchors: InArticleLink[] = []
       uniqueContainers.forEach((container) => {
-        anchors.push(...ctx.inArticleLinks.scanAnchors(container))
+        // CategoryTree's expand controls can have the same href as the category label.
+        anchors.push(
+          ...ctx.inArticleLinks.scanAnchors(
+            container,
+            ({ anchor }) => !anchor.classList.contains('CategoryTreeToggle')
+          )
+        )
       })
 
-      const models: AnchorModel[] = []
-      const titlesToCheck: string[] = []
+      const slots: Element[] = []
 
-      // Build models
       for (const { anchor, title } of anchors) {
-        if (!title) continue
-
-        const titlePrefixed = title.getPrefixedText()
-        const counterpartTitle = getCounterpartTitle(title)
-
-        const model: AnchorModel = { anchor, titlePrefixed }
-
-        if (counterpartTitle) {
-          const counterpartPrefixed = counterpartTitle.getPrefixedText()
-          model.counterpart = {
-            title: counterpartTitle,
-            prefixed: counterpartPrefixed,
-          }
-          titlesToCheck.push(counterpartPrefixed)
-        }
-
-        models.push(model)
-      }
-
-      const missingTitles = await getMissingTitles(titlesToCheck, ctx.api)
-      // Disposed while the request was pending
-      if (!ctx.scope.isActive) return
-
-      // Render
-      for (const { anchor, titlePrefixed, counterpart } of models) {
-        if (processed.has(anchor)) continue
+        if (!title || processed.has(anchor)) continue
         processed.add(anchor)
 
+        const titlePrefixed = title.getPrefixedText()
         const fragment = document.createDocumentFragment()
 
         // 1. Edit button for current page
@@ -172,40 +189,23 @@ export default {
           />
         )
 
-        // 2. Counterpart link and its edit button
-        if (counterpart) {
-          const { title: counterpartTitle, prefixed: counterpartPrefixed } = counterpart
-          const isMissing = missingTitles.has(counterpartPrefixed)
-
-          const links = (
-            <CounterpartLinks
-              counterpartTitle={counterpartTitle}
-              isMissing={isMissing}
-              onCounterpartEditClick={(e) => {
-                e.preventDefault()
-                void ctx.quickEditUI.open({ title: counterpartPrefixed })
-              }}
-            />
-          ) as HTMLSpanElement
-
+        const counterpartTitle = getCounterpartTitle(title)
+        if (counterpartTitle) {
           const slot = <span class={counterpartSlotClass} />
-          counterpartLinks.set(slot, links)
-          if (prefs.get('showCounterpartLinks')) slot.append(links)
+          counterparts.set(slot, { slot, title: counterpartTitle })
+          slots.push(slot)
           fragment.appendChild(slot)
         }
 
         ctx.mount(anchor, fragment, 'after')
       }
+
+      await updateCounterpartLinks(slots)
     }
 
     ctx.effect(() => {
-      const unwatch = prefs.watch('showCounterpartLinks', (show) => {
-        for (const slot of document.querySelectorAll(`.${counterpartSlotClass}`)) {
-          const links = counterpartLinks.get(slot)
-          if (!links) continue
-          if (show) slot.append(links)
-          else links.remove()
-        }
+      const unwatch = prefs.watch('showCounterpartLinks', () => {
+        void updateCounterpartLinks(document.querySelectorAll(`.${counterpartSlotClass}`))
       })
 
       const hook = mw.hook('wikipage.content')
