@@ -3,7 +3,8 @@
  *
  * READMEs are third-party text shown next to the wiki, so raw HTML stays disabled: it comes out as
  * visible text. markdown-it itself drops `javascript:` and similar links. The page carries its CSS
- * inline and has no script, so it also works in a sandboxed iframe or as `srcdoc`.
+ * inline and needs no script, so it also works in a sandboxed iframe or as `srcdoc`; the one script
+ * only reveals the footer when the page is opened by itself.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -15,6 +16,7 @@ export const README_PAGE = 'index.html'
 
 const REPO_FILES = 'https://github.com/inpageedit/plugin-registry/blob/master/packages'
 const CSS_FILE = resolve(import.meta.dirname, 'page.css')
+const FOOTER_FILE = resolve(import.meta.dirname, 'footer.html')
 
 export interface ReadmePackageJson {
   name?: string
@@ -171,7 +173,7 @@ ${readFileSync(CSS_FILE, 'utf-8')}</style>
 ${renderHeader(id, pkg, verified)}
 <main class="brick ipe-prose">
 ${body}</main>
-</div>
+${readFileSync(FOOTER_FILE, 'utf-8')}</div>
 </body>
 </html>
 `

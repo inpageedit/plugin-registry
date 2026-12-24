@@ -308,3 +308,42 @@ main {
     border-radius: var(--ipe-radius);
   }
 }
+
+/* ===== Footer of the page opened by itself ===== */
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 24px;
+  padding: 18px 22px;
+
+  &[hidden] {
+    display: none;
+  }
+  img {
+    flex: none;
+    object-fit: contain;
+  }
+  b {
+    font: 800 17px/1.3 var(--ipe-font-display);
+  }
+  p {
+    margin: 4px 0 0;
+    color: var(--ipe-color-muted);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+.promo-text {
+  flex: 1 1 260px;
+}
+.btn.is-primary {
+  border-color: transparent;
+  background: var(--ipe-color-primary);
+  color: var(--ipe-color-on-primary);
+  box-shadow: 0 3px 0 var(--ipe-color-primary-strong);
+}

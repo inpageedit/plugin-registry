@@ -1,0 +1,54 @@
+<!-- Shown by the script, so only on the page opened by itself: a sandboxed frame runs no script -->
+<footer class="brick promo" id="promo" hidden>
+  <img src="https://www.ipe.wiki/images/logo/ipe-next-uwu.png" alt="InPageEdit" width="84" height="84">
+  <div class="promo-text">
+    <b data-i18n="title">This is a plugin for InPageEdit</b>
+    <p data-i18n="text">Edit, compare and manage MediaWiki pages without leaving the one you are reading.</p>
+  </div>
+  <nav>
+    <a class="btn is-primary" href="https://www.ipe.wiki/guide/installation" data-i18n="install">Install InPageEdit</a>
+    <a class="btn" href="../../" data-i18n="more">More plugins</a>
+    <a class="btn" href="https://www.ipe.wiki/" data-i18n="website">Website</a>
+  </nav>
+</footer>
+<script>
+  if (window.top === window) {
+    const MESSAGES = {
+      'zh-hans': {
+        title: '这是 InPageEdit 的一个插件',
+        text: '不离开当前页面，就能编辑、对比和管理 MediaWiki 页面。',
+        install: '安装 InPageEdit',
+        more: '更多插件',
+        website: '官网',
+      },
+      'zh-hant': {
+        title: '這是 InPageEdit 的一個外掛',
+        text: '不離開目前頁面，就能編輯、比較和管理 MediaWiki 頁面。',
+        install: '安裝 InPageEdit',
+        more: '更多外掛',
+        website: '官網',
+      },
+      ja: {
+        title: 'これは InPageEdit のプラグインです',
+        text: '今見ているページから離れずに、MediaWiki のページを編集・比較・管理できます。',
+        install: 'InPageEdit をインストール',
+        more: '他のプラグイン',
+        website: '公式サイト',
+      },
+    }
+    // The language picked on the registry's front page, else the browser's
+    let lang = null
+    try {
+      lang = localStorage.getItem('ipe-registry-lang')
+    } catch {}
+    lang ||= navigator.language
+    if (/^zh/i.test(lang)) lang = /hant|tw|hk|mo/i.test(lang) ? 'zh-hant' : 'zh-hans'
+    const messages = MESSAGES[lang.slice(0, 2) === 'ja' ? 'ja' : lang]
+    const promo = document.getElementById('promo')
+    if (messages)
+      promo.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = messages[el.dataset.i18n]
+      })
+    promo.hidden = false
+  }
+</script>
