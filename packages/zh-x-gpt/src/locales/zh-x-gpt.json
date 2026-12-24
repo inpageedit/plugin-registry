@@ -18,8 +18,8 @@
     "noSensitive": "常规上报不含编辑正文或密码。用户名和页面名可能透露身份或活动。",
     "platform": "打开统计平台",
     "ask": {
-      "title": "允许发送使用统计？",
-      "content": "启用后，Analytics 平台会收到你的用户名、用户 ID、站点和功能使用记录。可稍后在设置中关闭。"
+      "title": "启用后会向 Analytics 平台发送账号标识和使用记录",
+      "content": "可稍后在设置中关闭后续上报。"
     },
     "profile": {
       "off": "开启统计后可在此查看与当前 Wiki 账号关联的使用记录。",
@@ -128,11 +128,11 @@
     "noRegistries": "当前无注册表",
     "setupDefault": "添加默认插件来源",
     "removeRegistry": {
-      "title": "移除插件来源",
-      "tip": "将移除以下注册表",
+      "title": "移除后，市场将不再从此注册表读取插件",
+      "tip": "将移除这个注册表",
       "confirm": "此来源下有 {count} 个已安装插件。可一并卸载，或暂时保留。",
       "removeOnly": "仅移除注册表",
-      "removeAndUninstall": "移除注册表并卸载插件",
+      "removeAndUninstall": "移除并卸载插件",
       "removed": "已移除注册表。",
       "removedWithPlugins": "已移除注册表及其中的 {count} 个插件。"
     },
@@ -142,9 +142,9 @@
       "deprecated": "已停止推荐"
     },
     "insecure": {
-      "title": "确认安装 {name}？",
+      "title": "{name} 被注册表标记为有安全风险",
       "hint": "注册表维护者标记了安全风险。",
-      "confirm": "此插件被来源标记为有安全风险。它可在当前页面以你的账号权限操作。是否继续？"
+      "confirm": "安装后，插件可能以你当前的账号权限读取页面或提交编辑。是否继续？"
     },
     "upgrade": {
       "available": "可升级至 v{version}，旧设置或用法可能不再适用。",
@@ -365,9 +365,9 @@
       "clear": "清除当前快捷键",
       "conflict": "「{labels}」已使用此按键",
       "conflictLocked": "{keys} 已绑定到「{labels}」，其设置已锁定。",
-      "conflictTitle": "快捷键冲突",
-      "conflictContent": "要把 {keys} 改绑到当前操作吗？这样会从「{labels}」移除这个绑定。",
-      "replace": "确认替换原快捷键"
+      "conflictTitle": "替换会解除其他操作的快捷键绑定",
+      "conflictContent": "{keys} 当前绑定到「{labels}」。确认后会将它改绑到当前操作。",
+      "replace": "替换快捷键"
     },
     "version": {
       "updated": {
@@ -383,10 +383,10 @@
     "pluginSettings": "设置 · {name}",
     "fromPlugin": "由 {name} 提供",
     "languageConfirm": {
-      "title": "确认使用此语言？",
+      "title": "新语言正在试用，确认后会保留",
       "content": "如未确认，{seconds} 秒后将尝试恢复原语言。",
-      "keep": "确认保留当前语言",
-      "revert": "返回之前使用的语言"
+      "keep": "保留新语言",
+      "revert": "恢复原语言"
     }
   },
   "quickDiffUI": {
@@ -394,7 +394,7 @@
     "diff": "先对照改动，还不提交",
     "noChanges": "比较结果未显示文本变化",
     "loading": "正在比较…",
-    "differences": "文本差异",
+    "differences": "两份内容之间的文本差异",
     "failed": "未能取得比较结果",
     "originalComparePage": "在 Wiki 打开此差异",
     "originalContent": "对照内容",
@@ -431,9 +431,9 @@
     "quickEdit": "快速编辑",
     "notEditable": "当前无法编辑",
     "title": {
-      "edit": "编辑页面",
-      "create": "创建页面",
-      "newSection": "添加章节"
+      "edit": "待提交的页面草稿",
+      "create": "保存后会尝试创建页面",
+      "newSection": "待提交的新章节"
     },
     "notice": {
       "notExist": "站点目前没有这个页面，保存将尝试创建。",
@@ -443,18 +443,18 @@
     "sectionTitlePlaceholder": "输入新章节的二级标题",
     "reloadAfterSave": "等保存成功再刷新本页",
     "confirmClose": {
-      "title": "草稿还没保存",
-      "content": "这些改动还在编辑窗里。现在关掉，未保存的内容会丢失。",
-      "giveUp": "放弃草稿并关闭窗口",
-      "continue": "先不关闭，继续编辑"
+      "title": "关闭会丢失这份未保存的草稿",
+      "content": "草稿仍在当前窗口，可以返回继续编辑。",
+      "giveUp": "放弃草稿",
+      "continue": "继续编辑"
     },
     "saved": {
-      "title": "Wiki 已接受编辑",
-      "content": "Wiki 已保存这次编辑。",
+      "title": "Wiki 已保存这次编辑",
+      "content": "可在站点的页面历史中核对。",
       "notReloaded": "编辑已保存。其他编辑窗仍打开，本页未重载。"
     },
     "error": {
-      "title": "未确认保存成功"
+      "title": "未确认 Wiki 是否已保存这次编辑"
     },
     "prefs": {
       "floatingWindow": "使用可拖动窗口",
@@ -478,8 +478,8 @@
     "sectionTitle": "新章节标题",
     "leaveWarning": "草稿还没保存，离开页面可能丢失本次改动。",
     "conflict": {
-      "title": "站点内容已变化",
-      "content": "已载入最新页面状态。请先核对差异并合并他人的修改，再提交你的文本。",
+      "title": "Wiki 上的页面已变化，提交前请先检查差异",
+      "content": "已载入最新页面状态。请将需要保留的修改合并到草稿。",
       "reopenSection": "章节编号可能已变化。请先复制草稿，再从最新页面打开对应章节。"
     },
     "tab": {
@@ -517,9 +517,9 @@
   "quickPreviewUI": {
     "preview": "只是看看，还没有提交",
     "title": {
-      "loading": "正在生成预览…",
-      "loaded": "预览 · {title}",
-      "failed": "暂无法预览"
+      "loading": "正在请求 Wiki 渲染预览…",
+      "loaded": "「{title}」的渲染预览，预览操作不会提交编辑",
+      "failed": "未能从 Wiki 获取可显示的预览"
     },
     "failed": "Wiki 未返回可显示的预览。",
     "categories": "解析结果中的分类",
@@ -543,11 +543,11 @@
     "error": "未能确认重定向结果",
     "success": "Wiki 已保存重定向。",
     "conflict": {
-      "title": "来源页已有内容",
-      "content": "用重定向替换「{from}」会改写该页正文。也可以先打开编辑器检查内容。",
+      "title": "来源页已有正文，继续会将正文替换为重定向",
+      "content": "可先打开「{from}」的编辑器检查现有内容，再决定是否覆盖。",
       "file": "这是已上传文件的描述页。改写描述页可能无法改变文件访问行为。",
-      "overwrite": "确认将原文替换为重定向",
-      "edit": "先打开编辑器检查原文"
+      "overwrite": "覆盖为重定向",
+      "edit": "检查来源页正文"
     }
   },
   "quickUploadUI": {
@@ -618,16 +618,16 @@
       "content_other": "已略过 {count} 项。本站允许 {accept}。"
     },
     "inProgress": {
-      "title": "仍在处理上传",
-      "content": "可等待结束，或让队列在当前文件之后暂停。"
+      "title": "当前还有文件在提交，窗口暂不能关闭",
+      "content": "可等待上传结束，或请求在当前文件处理后暂停。"
     },
     "nothingToUpload": {
       "title": "当前没有可提交项",
       "content": "请添加文件，或先处理警告与同名项目。"
     },
     "confirmBulk": {
-      "title": "确认提交这一批文件",
-      "content": "将依次向 Wiki 提交 {count} 个文件，请先核对文件名和授权。"
+      "title": "继续后将逐个向 Wiki 提交队列中可上传的文件",
+      "content": "本次有 {count} 个文件可提交。请核对目标文件名和授权。"
     },
     "report": {
       "completed": "队列处理完毕",
@@ -784,10 +784,10 @@
     "error": "出错",
     "info": "提示",
     "watchlistAction": {
-      "preferences": "按 Wiki 偏好",
-      "nochange": "不改动监视状态",
-      "watch": "加入监视列表",
-      "unwatch": "移出监视列表"
+      "preferences": "将监视变更交由 Wiki 依据账号偏好处理",
+      "nochange": "本次编辑不改变该页面的监视状态",
+      "watch": "本次编辑同时请求将该页面加入监视列表",
+      "unwatch": "本次编辑同时请求将该页面移出监视列表"
     },
     "watchlistActionShort": {
       "preferences": "按 Wiki 偏好处理",
