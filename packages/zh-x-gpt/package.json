@@ -1,0 +1,40 @@
+{
+  "name": "ipe-plugin-zh-x-gpt",
+  "description": "为IPE的界面提供一套措辞更加严谨的文案，但这不代表它们绝对没有歧义，也不等于已覆盖现有的每一条文案或后续更新的文案。",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "unbuild --watch",
+    "build": "unbuild"
+  },
+  "$ipe": {
+    "name": "龙八股",
+    "description": "为IPE的界面提供一套措辞更加严谨的文案，但这不代表它们绝对没有歧义，也不等于已覆盖现有的每一条文案或后续更新的文案。",
+    "categories": [
+      "language-pack",
+      "fun"
+    ],
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.1.0"
+  }
+}
