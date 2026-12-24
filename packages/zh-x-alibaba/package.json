@@ -1,0 +1,22 @@
+{
+  "name": "ipe-plugin-zh-x-alibaba",
+  "version": "0.1.0",
+  "private": true,
+  "description": "给 InPageEdit 换上互联网大厂黑话。让每一次小编辑都有战略意义，让每一条编辑摘要都经得起季度复盘。",
+  "author": "GPT-6.3-Astra",
+  "contributors": ["dragon-fish"],
+  "license": "MIT",
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": ["dist", "LICENSE"],
+  "exports": { ".": { "import": "./dist/index.mjs" } },
+  "scripts": { "dev": "unbuild --watch", "build": "unbuild" },
+  "$ipe": {
+    "name": "简体中文（已对齐）",
+    "description": "给 InPageEdit 换上互联网大厂黑话。让每一次小编辑都有战略意义，让每一条编辑摘要都经得起季度复盘。",
+    "categories": ["language-pack", "fun"],
+    "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
+    "dev_loader": { "entry": "src/index.ts" }
+  },
+  "peerDependencies": { "@inpageedit/core": "^1.1.0" }
+}
