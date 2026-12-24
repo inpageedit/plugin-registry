@@ -126,13 +126,13 @@
     "registryUnavailable": "无法读取注册表（{error}）",
     "packages": "共 {count} 项",
     "noRegistries": "当前无注册表",
-    "setupDefault": "添加默认注册表",
+    "setupDefault": "添加默认插件来源",
     "removeRegistry": {
       "title": "移除插件来源",
       "tip": "将移除以下注册表",
       "confirm": "此来源下有 {count} 个已安装插件。可一并卸载，或暂时保留。",
-      "removeOnly": "移除来源",
-      "removeAndUninstall": "连同插件一起移除",
+      "removeOnly": "仅移除注册表",
+      "removeAndUninstall": "移除注册表并卸载插件",
       "removed": "已移除注册表。",
       "removedWithPlugins": "已移除注册表及其中的 {count} 个插件。"
     },
@@ -148,14 +148,14 @@
     },
     "upgrade": {
       "available": "可升级至 v{version}，旧设置或用法可能不再适用。",
-      "button": "安装 v{version}",
+      "button": "确认升级到 v{version}",
       "blocked": "未能升级 {name} 至 v{version}"
     },
     "downloads": "月下载量 {count}",
     "legacy": {
       "notSupported": "此来源使用 v1 格式，当前市场无法使用。",
       "expired": "此来源面向 IPE 0.19。需由维护者更新注册表格式。",
-      "learnMore": "查看格式说明"
+      "learnMore": "查看注册表兼容说明"
     },
     "homepageMismatch": "主页与注册表使用不同站点，请核对链接归属。",
     "advanced": {
@@ -238,7 +238,7 @@
     },
     "seasonal": {
       "note": "此插件仅在当前节日期间提供。",
-      "dismiss": "今天停止加载"
+      "dismiss": "本日不再加载此插件"
     },
     "links": {
       "submitPrompt": "有插件要提交？",
@@ -264,19 +264,19 @@
     "title": "设置备份与恢复",
     "userPage": {
       "title": "用户页备份可能公开，并覆盖该备份页现有内容。请先确认设置可分享。",
-      "backup": "写入用户页",
-      "restore": "从用户页导入"
+      "backup": "已核对内容并写入备份页",
+      "restore": "确认从备份页恢复设置"
     },
     "importExport": "通过文件或网址交换设置",
     "importExportDescription": "导入可能替换现有设置及插件来源，请先核对来源。导出到文件的设置可能含密钥。",
-    "importFromFile": "选择 JSON 文件",
-    "importFromUrl": "从网址导入",
+    "importFromFile": "选择文件并导入设置",
+    "importFromUrl": "输入网址并导入设置",
     "urlLabel": "输入可信的设置 JSON 地址",
-    "saveAsFile": "导出本地文件",
+    "saveAsFile": "将当前设置导出到本地",
     "yourPreferences": "当前导出内容可能包含密钥。复制或分享前请检查。",
-    "copy": "复制内容",
+    "copy": "将导出内容复制到剪贴板",
     "copied": "内容已复制",
-    "download": "下载 JSON",
+    "download": "将 JSON 保存到本地",
     "exportedTitle": "备份页已写入",
     "exported": "已将设置写入 {title}。其可见范围由本站决定。",
     "importedTitle": "导入结果",
@@ -287,7 +287,7 @@
     "lockCode": {
       "section": "通过个人脚本固定设置",
       "description": "可生成个人 JS 代码来固定部分设置。代码加载时，这些选项将无法在面板或导入中改动。",
-      "button": "生成个人脚本",
+      "button": "生成锁定当前设置的脚本",
       "title": "设置锁定脚本",
       "hint": "粘贴前请检查内容和可见范围。删除代码并重新加载可解除此段脚本设置的锁定。",
       "nothing": "没有可生成锁定代码的设置。"
@@ -308,7 +308,7 @@
       "changelog": "版本变更",
       "qqGroup": "QQ 交流群",
       "copyright": "InPageEdit NEXT © 2025–2026 dragon-fish",
-      "clickToCopy": "复制文字",
+      "clickToCopy": "复制此处文字",
       "copied": "已复制",
       "egg": "发现隐藏内容",
       "game": {
@@ -321,7 +321,7 @@
         "reason": "模拟理由：{reason}",
         "expiry": "模拟期限：{expiry}",
         "final": "本局得分 {n}",
-        "appeal": "重新开始",
+        "appeal": "结束本局并重新开始",
         "reasons": {
           "0": "花括号未能配对",
           "1": "系统怀疑键盘过于熟练",
@@ -341,7 +341,7 @@
       "clearCache": {
         "title": "重取站点与账号信息",
         "hint": "IPE 当前识别的账号与站点为 {user} @ {site}。",
-        "button": "清除缓存并重载",
+        "button": "确认清除缓存并刷新",
         "confirm": "将清除 IPE 的站点和账号缓存并刷新页面。请先保存此页上未提交的内容。"
       }
     },
@@ -350,9 +350,9 @@
     "disabledWhenOn": "请先关闭「{label}」",
     "disabledWhenOff": "需先开启「{label}」",
     "disabledWhenValue": "「{label}」设为「{value}」时此项停用",
-    "resetToDefault": "还原默认设置",
+    "resetToDefault": "将此项恢复为默认值",
     "undoReset": {
-      "label": "撤销还原",
+      "label": "撤销这次还原",
       "title": "撤销上次还原（Ctrl/⌘+Z）"
     },
     "preview": "示例效果",
@@ -362,12 +362,12 @@
     "keyCombo": {
       "idle": "点按后输入快捷键",
       "hint": "Esc 退出录入，Backspace 清除",
-      "clear": "移除绑定",
+      "clear": "清除当前快捷键",
       "conflict": "「{labels}」已使用此按键",
       "conflictLocked": "{keys} 已绑定到「{labels}」，其设置已锁定。",
       "conflictTitle": "快捷键冲突",
       "conflictContent": "要把 {keys} 改绑到当前操作吗？这样会从「{labels}」移除这个绑定。",
-      "replace": "改用此绑定"
+      "replace": "确认替换原快捷键"
     },
     "version": {
       "updated": {
@@ -385,8 +385,8 @@
     "languageConfirm": {
       "title": "确认使用此语言？",
       "content": "如未确认，{seconds} 秒后将尝试恢复原语言。",
-      "keep": "保留此语言",
-      "revert": "恢复原语言"
+      "keep": "确认保留当前语言",
+      "revert": "返回之前使用的语言"
     }
   },
   "quickDiffUI": {
@@ -400,16 +400,16 @@
     "originalContent": "对照内容",
     "yourContent": "当前编辑内容",
     "revision": "修订 {id}",
-    "quickEdit": "打开快速编辑",
-    "previous": "← 较早修订",
-    "next": "较新修订 →",
+    "quickEdit": "打开差异对应的编辑器",
+    "previous": "← 查看上一条修订",
+    "next": "查看下一条修订 →",
     "oldest": "最早修订",
     "newest": "最近修订",
     "bytes_other": "{count} 字节",
     "userLinks": {
       "talk": "用户讨论",
       "contribs": "编辑记录",
-      "block": "封禁入口"
+      "block": "查看此用户的封禁操作入口"
     },
     "userHidden": "（用户名不可见）",
     "commentHidden": "（摘要不可见）",
@@ -445,8 +445,8 @@
     "confirmClose": {
       "title": "编辑尚未保存",
       "content": "关闭此窗口会丢失其中尚未保存的改动。是否继续？",
-      "giveUp": "放弃改动",
-      "continue": "返回编辑"
+      "giveUp": "放弃未保存的改动并关闭",
+      "continue": "保留草稿并继续编辑"
     },
     "saved": {
       "title": "Wiki 已接受编辑",
@@ -490,27 +490,27 @@
       "content": "Wiki 要求验证身份。请保留编辑窗口，已输入的内容仍在其中。",
       "step1": "在本站认证窗口完成验证",
       "step2": "回到编辑窗口，认证通过后将重试保存",
-      "open": "打开 Wiki 认证",
-      "reopen": "重新打开认证",
-      "verified": "检查认证结果",
+      "open": "前往 Wiki 完成认证",
+      "reopen": "再次打开认证窗口",
+      "verified": "已完成认证，请检查",
       "waiting": "等待站点确认认证…",
       "notYet": "尚未确认认证通过。完成 Wiki 认证后可再次检查。",
       "blocked": "未能打开弹窗，可能被浏览器拦截。",
-      "openLink": "打开认证页",
+      "openLink": "前往 Wiki 认证页面",
       "continue": "验证通过，正在尝试保存。",
       "done": "本站认证已通过，可关闭此页并返回编辑窗口。",
-      "close": "退出认证页"
+      "close": "关闭认证页并返回编辑"
     }
   },
   "quickMoveUI": {
     "quickMove": "移动页面",
     "from": "原页面标题",
     "to": "新页面标题",
-    "swap": "对调两个标题",
+    "swap": "交换原名和目标名",
     "movetalk": "同时请求移动讨论页",
     "movesubpages": "同时请求移动子页面（至多 100 个）",
     "noredirect": "请求移动后不在原标题保留重定向",
-    "submit": "提交移动",
+    "submit": "已核对新标题并移动",
     "error": "未能确认移动结果",
     "success": "Wiki 已将 {from} 移至 {to}。附带页面的结果请在站点核对。"
   },
@@ -537,45 +537,45 @@
     "quickRedirect": "创建重定向",
     "from": "来源页标题",
     "to": "目标页标题",
-    "swap": "对调来源与目标",
+    "swap": "交换来源页和目标页",
     "overwrite": "允许以重定向替换已存在的来源页正文",
-    "submit": "提交重定向",
+    "submit": "已核对来源和目标并提交",
     "error": "未能确认重定向结果",
     "success": "Wiki 已保存重定向。",
     "conflict": {
       "title": "来源页已有内容",
       "content": "用重定向替换「{from}」会改写该页正文。也可以先打开编辑器检查内容。",
       "file": "这是已上传文件的描述页。改写描述页可能无法改变文件访问行为。",
-      "overwrite": "替换为重定向",
-      "edit": "打开编辑器"
+      "overwrite": "确认将原文替换为重定向",
+      "edit": "先打开编辑器检查原文"
     }
   },
   "quickUploadUI": {
     "quickUpload": "上传文件",
-    "addFiles": "选择本地文件",
+    "addFiles": "选择要加入队列的文件",
     "remote": {
-      "add": "从网址取文件",
+      "add": "输入文件网址并添加",
       "address": "HTTP(S) 文件地址",
-      "queue": "添加到上传队列",
+      "queue": "将此文件加入上传队列",
       "source": "文件来自 {host}",
       "invalid": "请提供 HTTP 或 HTTPS 文件直链，网址中请勿包含登录凭据。",
       "invalidName": "输入目标文件名，扩展名须在本站允许范围内。"
     },
     "dropHint": "拖放文件，或点此选择",
-    "selectAll": "选择全部",
-    "selectNone": "清除选择",
+    "selectAll": "选中队列中的全部文件",
+    "selectNone": "取消选中所有文件",
     "selection": "当前选中 {selected} 项，共 {count} 项",
     "noSelection": "选中文件后可修改信息。Ctrl/⌘ 可多选，Shift 可选连续项目。",
     "editing": "修改所选 {count} 个文件",
     "multipleValues": "所选文件的值不同",
-    "remove": "移出队列",
+    "remove": "将此文件移出队列",
     "unknownType": "未识别文件类型",
     "openFileUrl": "查看文件内容",
     "openFilePage": "查看 Wiki 文件页",
     "targetFilename": "目标文件名",
     "renamePattern": "按模板设置文件名",
     "renamePatternHelp": "可用变量：\\{name} 原文件名，\\{n} 序号，\\{ext} 扩展名。",
-    "apply": "应用命名规则",
+    "apply": "按此规则修改目标文件名",
     "description": "Wiki 文件页描述",
     "descriptionPlaceholder": "填写来源、用途及授权信息…\n[[Category:XXX]]",
     "licensing": "文件许可",
@@ -596,8 +596,8 @@
       "duplicate": "本站发现可能重复的文件：{files}",
       "exists": "目标名称已有文件。继续可能发布一个新文件版本。",
       "other": "站点警告 {code}：{value}",
-      "uploadAnyway": "忽略警告并提交",
-      "uploadRenamed": "改名后上传"
+      "uploadAnyway": "已阅读警告并继续上传",
+      "uploadRenamed": "改用新文件名继续上传"
     },
     "error": {
       "tooLarge": "本站允许的大小上限为 {limit}。",
@@ -605,11 +605,11 @@
       "unknown": "未能确认上传结果，请核对文件页。"
     },
     "button": {
-      "upload": "开始上传",
-      "upload_other": "提交 {count} 个文件",
-      "pause": "当前项处理后暂停",
+      "upload": "已核对文件和授权并上传",
+      "upload_other": "已核对授权并上传 {count} 个文件",
+      "pause": "等当前文件处理完再暂停",
       "pausing": "等待当前项结束…",
-      "clear": "清空队列"
+      "clear": "移除队列中的全部文件"
     },
     "pausedByUser": "队列由用户暂停",
     "loadFailed": "暂时无法准备上传",
@@ -646,13 +646,13 @@
     "recent": {
       "hint": "选中文件后可复制引用，或插入当前编辑框。",
       "empty": "本站未返回当前账号的上传记录。",
-      "loadMore": "读取更多记录",
+      "loadMore": "继续读取近期上传记录",
       "failed": "暂时无法读取上传记录",
-      "refresh": "刷新记录"
+      "refresh": "重新读取近期上传记录"
     },
     "links": {
-      "insert": "在光标处插入",
-      "copy": "复制格式",
+      "insert": "把引用插入当前草稿",
+      "copy": "选择要复制的引用格式",
       "filename": "仅文件名",
       "copied": "已复制到剪贴板",
       "copyFailed": "未能复制",
@@ -668,7 +668,7 @@
     "templates": "本页使用的模板",
     "images": "本页使用的文件",
     "backlinks": "链接到本页的页面",
-    "loadMore": "继续加载",
+    "loadMore": "继续读取列表",
     "empty": "当前无可显示项",
     "tab": {
       "templates": "所用模板",
@@ -676,13 +676,13 @@
       "backlinks": "链入页面"
     },
     "missing": "目标未找到",
-    "openFilePage": "查看文件描述页",
-    "copyLink": "复制文件引用",
-    "upload": "上传文件",
-    "overwrite": "上传新版本",
+    "openFilePage": "在 Wiki 查看文件描述页",
+    "copyLink": "将文件引用复制到剪贴板",
+    "upload": "打开文件上传窗口",
+    "overwrite": "打开新版本上传窗口",
     "copied": "已复制引用",
     "copyFailed": "未能复制引用",
-    "insert": "插入到编辑光标处",
+    "insert": "将文件引用插入草稿",
     "copyLabel": "复制格式",
     "filename": "仅文件名",
     "inserted": "已插入草稿",
@@ -691,7 +691,7 @@
       "dimensions": "图像尺寸",
       "type": "媒体类型"
     },
-    "enlarge": "查看大图",
+    "enlarge": "打开大图查看",
     "redirect": "指向此页的重定向",
     "transclusion": "嵌入本页",
     "backlinksMore": "此处最多显示 {count} 项，更多结果请查看站点的链入页面。",
@@ -759,19 +759,19 @@
     }
   },
   "std": {
-    "ok": "确定",
-    "yes": "是",
-    "no": "否",
-    "submit": "提交",
-    "save": "保存",
-    "enable": "开启",
-    "disable": "停用",
-    "cancel": "取消",
-    "close": "关闭",
-    "refresh": "重新加载",
-    "add": "添加",
-    "remove": "移除",
-    "install": "安装",
+    "ok": "确认并继续",
+    "yes": "确认继续此操作",
+    "no": "选择不继续此操作",
+    "submit": "已检查编辑内容并保存",
+    "save": "确认保存当前更改",
+    "enable": "同意开启此功能",
+    "disable": "选择停用此功能",
+    "cancel": "取消此次操作",
+    "close": "关闭此窗口",
+    "refresh": "重新读取当前内容",
+    "add": "确认添加这一项",
+    "remove": "确认移除这一项",
+    "install": "已核对来源并安装",
     "summary": "编辑摘要",
     "reason": "操作理由",
     "watchlist": "监视设置",
@@ -790,13 +790,13 @@
       "unwatch": "移出监视列表"
     },
     "watchlistActionShort": {
-      "preferences": "按 Wiki 设置",
-      "nochange": "保持原状",
-      "watch": "加入监视",
-      "unwatch": "移出监视"
+      "preferences": "按 Wiki 偏好处理",
+      "nochange": "保持现有监视状态",
+      "watch": "将此页加入监视",
+      "unwatch": "将此页移出监视"
     },
-    "confirm": "确认操作",
-    "retry": "再次尝试",
+    "confirm": "确认执行此操作",
+    "retry": "重新尝试此操作",
     "loading": "正在加载…",
     "language": {
       "title": "界面语言",
