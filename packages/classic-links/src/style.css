@@ -3,6 +3,13 @@ a.ipe-page-link.ipe-classic-edit-text:not(#ipe-_) {
   margin-inline-start: 0;
 }
 
+/* Match MediaWiki's native separator, even if a skin hides that divider.
+ * The extra class limits the display override to this plugin's own spans. */
+.mw-editsection-divider.ipe-classic-edit-divider:not(#ipe-_) {
+  display: inline;
+  user-select: none;
+}
+
 a.ipe-classic-edit-text > svg {
   display: none;
 }

@@ -7,9 +7,19 @@ import './style.css'
 const namespace = 'classicLinks'
 const editSelector = 'a.ipe-in-article-link.ipe-quick-edit-link:has(> svg)'
 const editClass = 'ipe-classic-edit-text'
+const dividerClass = 'ipe-classic-edit-divider'
 const diffClass = 'ipe-classic-native-diff'
 const diffSelector = 'a.ipe-in-article-link.ipe-quick-diff-link'
 const historySelector = '#mw-history-compare .mw-history-compareselectedversions-button'
+
+function dividerText(link: HTMLAnchorElement): string {
+  // ResourceLoader's existing message store; don't request anything from the wiki.
+  if (typeof mw !== 'undefined' && typeof mw.message === 'function') {
+    const message = mw.message('pipe-separator')
+    if (message.exists()) return message.text()
+  }
+  return link.closest('.mw-editsection')?.querySelector('.mw-editsection-divider:not(.' + dividerClass + ')')?.textContent || ' | '
+}
 
 function isPlainClick(event: MouseEvent): boolean {
   return !event.defaultPrevented && event.button === 0 &&
@@ -35,38 +45,45 @@ export default {
       },
     })
 
-    const labels = new Map<HTMLAnchorElement, HTMLSpanElement>()
+    const labels = new Map<HTMLAnchorElement, { label: HTMLSpanElement; divider: HTMLSpanElement }>()
     let active = true
     const root = document.documentElement
     const localeReady = ctx.i18n.define(namespace, { en, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const text = () => ctx.$(`${namespace}.quickEdit`)
     const clear = () => {
-      for (const [link, label] of labels) {
+      for (const [link, { label, divider }] of labels) {
+        divider.remove()
         label.remove()
         link.classList.remove(editClass)
       }
       labels.clear()
     }
     const decorate = (link: HTMLAnchorElement) => {
-      if (!link.isConnected || labels.get(link)?.parentElement === link || link.textContent?.trim()) return
+      if (!link.isConnected || labels.has(link) || link.textContent?.trim()) return
       // Preserve the actual IPE anchor, including its original click handler.
       const label = document.createElement('span')
-      const separator = document.createElement('span')
-      separator.setAttribute('aria-hidden', 'true')
-      separator.textContent = ' | '
-      label.append(separator, text())
+      const divider = document.createElement('span')
+      divider.className = 'mw-editsection-divider ' + dividerClass
+      divider.setAttribute('aria-hidden', 'true')
+      divider.textContent = dividerText(link)
+      label.textContent = text()
       label.className = 'ipe-classic-edit-label'
+      link.before(divider)
       link.append(label)
       link.classList.add(editClass)
-      labels.set(link, label)
+      labels.set(link, { label, divider })
     }
     const scan = (parent: Element) => {
       if (parent.matches(editSelector)) decorate(parent as HTMLAnchorElement)
       parent.querySelectorAll<HTMLAnchorElement>(editSelector).forEach(decorate)
     }
     const observer = new MutationObserver((records) => {
-      for (const [link, label] of labels) {
-        if (link.isConnected) continue
+      for (const [link, { label, divider }] of labels) {
+        if (link.isConnected) {
+          if (divider.nextElementSibling !== link) link.before(divider)
+          continue
+        }
+        divider.remove()
         label.remove()
         link.classList.remove(editClass)
         labels.delete(link)
@@ -89,9 +106,9 @@ export default {
     const syncLocale = () => {
       // The label is real DOM text, not CSS-generated content, so it names the link
       // for keyboard and assistive-technology users too.
-      for (const label of labels.values()) {
-        const node = label.lastChild
-        if (node) node.textContent = text()
+      for (const [link, { label, divider }] of labels) {
+        label.textContent = text()
+        divider.textContent = dividerText(link)
       }
     }
 
