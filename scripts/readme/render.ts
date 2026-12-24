@@ -3,19 +3,21 @@
  *
  * READMEs are third-party text shown next to the wiki, so raw HTML stays disabled: it comes out as
  * visible text. markdown-it itself drops `javascript:` and similar links. The page carries its CSS
- * inline and needs no script, so it also works in a sandboxed iframe or as `srcdoc`; the one script
- * only reveals the footer when the page is opened by itself.
+ * inline and needs no script, so it also works in a sandboxed iframe or as `srcdoc`; the scripts
+ * only reveal and translate the site header and footer when the page is opened by itself.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
 import MarkdownIt from 'markdown-it'
+import { createHighlighter } from 'shiki'
 
 export const README_SOURCE = 'README.md'
 export const README_PAGE = 'index.html'
 
 const REPO_FILES = 'https://github.com/inpageedit/plugin-registry/blob/master/packages'
 const CSS_FILE = resolve(import.meta.dirname, 'page.css')
+const HEADER_FILE = resolve(import.meta.dirname, 'header.html')
 const FOOTER_FILE = resolve(import.meta.dirname, 'footer.html')
 
 export interface ReadmePackageJson {
@@ -30,7 +32,27 @@ export interface ReadmePackageJson {
   $ipe?: { name?: string; description?: string; categories?: string[] }
 }
 
-const md = new MarkdownIt({ html: false, linkify: true })
+/** Fences in any other language are shown without colours */
+const highlighter = await createHighlighter({
+  themes: ['github-light', 'github-dark'],
+  langs: [
+    ...['js', 'ts', 'jsx', 'tsx', 'vue', 'json', 'jsonc', 'yaml', 'html', 'css', 'scss', 'less'],
+    ...['bash', 'diff', 'markdown', 'wikitext', 'lua', 'php'],
+  ],
+})
+
+const md = new MarkdownIt({
+  html: false,
+  linkify: true,
+  highlight: (code, lang) =>
+    highlighter.getLoadedLanguages().includes(lang)
+      ? highlighter.codeToHtml(code.trimEnd(), {
+          lang,
+          themes: { light: 'github-light', dark: 'github-dark' },
+          defaultColor: 'light-dark()',
+        })
+      : '',
+})
 // GFM links bare URLs only; fuzzy matching would also link file names such as `README.md`
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false })
 const esc = md.utils.escapeHtml
@@ -163,6 +185,7 @@ export function renderReadme(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>if (window.top === window) document.documentElement.classList.add('standalone')</script>
 <title>${esc(pkg.$ipe?.name || pkg.name || id)} - InPageEdit Plugin Registry</title>
 <link rel="icon" href="https://www.ipe.wiki/images/logo/ipe-next-uwu.png">
 <style>
@@ -170,7 +193,7 @@ ${readFileSync(CSS_FILE, 'utf-8')}</style>
 </head>
 <body>
 <div class="page">
-${renderHeader(id, pkg, verified)}
+${readFileSync(HEADER_FILE, 'utf-8')}${renderHeader(id, pkg, verified)}
 <main class="brick ipe-prose">
 ${body}</main>
 ${readFileSync(FOOTER_FILE, 'utf-8')}</div>

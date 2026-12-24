@@ -274,8 +274,13 @@ main {
     border-radius: var(--ipe-radius);
     background: var(--ipe-color-surface);
     overflow-x: auto;
+    /* Shiki writes its theme's background inline */
+    &.shiki {
+      background: var(--ipe-color-surface) !important;
+    }
     code {
       padding: 0;
+      color: inherit;
       background: transparent;
     }
   }
@@ -309,7 +314,29 @@ main {
   }
 }
 
-/* ===== Footer of the page opened by itself ===== */
+/* ===== Header and footer of the page opened by itself =====
+   The class comes from a script: a sandboxed frame runs none, so it never shows them */
+html:not(.standalone) [data-standalone] {
+  display: none;
+}
+.site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.site-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ipe-color-text);
+  font: 800 17px var(--ipe-font-display);
+
+  img {
+    object-fit: contain;
+  }
+}
 .promo {
   display: flex;
   flex-wrap: wrap;
@@ -318,9 +345,6 @@ main {
   margin-top: 24px;
   padding: 18px 22px;
 
-  &[hidden] {
-    display: none;
-  }
   img {
     flex: none;
     object-fit: contain;
