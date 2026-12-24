@@ -16,5 +16,8 @@
     "off": "按所在角落排成 L 形。",
     "on": "贴着一条边、两侧都放得下时，两组按钮分到开关两侧；靠近角落时仍排成 L 形。"
   },
+  "alwaysShowVertical": "空间足够时始终展开竖排",
+  "alwaysShowHorizontal": "空间足够时始终展开横排",
+  "alwaysShowHelp": "该组按钮全部放得下时始终展开，不能收起；空间不足时恢复普通展开与收起行为。",
   "restoreColor": "恢复默认颜色"
 }

@@ -197,7 +197,7 @@ pnpm run clean
   - `styles`: 样式文件路径数组（可选）
   - `main_export`: 主导出名称（可选，默认 `'default'`）
 
-- **`categories`**：分类，最相关的放在前面。已知值为 `editor`、`toolbox`、`administration`、`theme`、`fun`（`skin` 视作 `theme`），插件市场和注册表首页把插件列在它所有的已知分类下；其他值按原样显示，筛选时归入「其他」。注册表条目的 `categories` 原样复制它，`category` 取第一项（1.0.x 的旧版 IPE 只读 `category`）。
+- **`categories`**：分类，最相关的放在前面。已知值为 `editor`、`toolbox`、`administration`、`theme`、`language-pack`、`fun`（`skin` 视作 `theme`），插件市场和注册表首页把插件列在它所有的已知分类下；其他值按原样显示，筛选时归入「其他」。注册表条目的 `categories` 原样复制它，`category` 取第一项（1.0.x 的旧版 IPE 只读 `category`）。
 
 - **`i18n`**（可选）：按语言代码（`zh-hans`、`zh-hant`、`ja`…）给出本地化的 `name`、`description`，原样复制到注册表条目的 `i18n`。插件市场按当前界面语言的回退链取第一个有该字段的语言，都没有时用 `name`、`description`。
 

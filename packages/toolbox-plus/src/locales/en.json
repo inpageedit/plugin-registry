@@ -16,5 +16,8 @@
     "off": "Buttons form an L, by the corner the toolbox is in.",
     "on": "Along an edge with room on both sides, the two groups open to either side of the toggler; near a corner they form an L."
   },
+  "alwaysShowVertical": "Keep the column open when there is room",
+  "alwaysShowHorizontal": "Keep the row open when there is room",
+  "alwaysShowHelp": "This group stays open and cannot be collapsed while all its buttons fit. Otherwise the toolbox opens and closes as usual.",
   "restoreColor": "Restore the default colour"
 }

@@ -6,6 +6,7 @@ import {
   type Axis,
   type Corner,
   DRAG,
+  fitsViewport,
   type Group,
   nearestCorner,
   type Placement,
@@ -52,6 +53,8 @@ export default {
         // Button id -> colour (#rrggbb) the user picked
         colors: ctx.Schema.dict(ctx.Schema.string()).default({}),
         spread: ctx.Schema.boolean().default(false),
+        alwaysShowVertical: ctx.Schema.boolean().default(false),
+        alwaysShowHorizontal: ctx.Schema.boolean().default(false),
       }),
       // The button order and colours are edited in a custom panel below this form.
       form: {
@@ -65,6 +68,18 @@ export default {
             type: 'boolean',
             label: '.spread',
             help: { false: '.spreadHelp.off', true: '.spreadHelp.on' },
+          },
+          {
+            key: 'alwaysShowVertical',
+            type: 'boolean',
+            label: '.alwaysShowVertical',
+            help: '.alwaysShowHelp',
+          },
+          {
+            key: 'alwaysShowHorizontal',
+            type: 'boolean',
+            label: '.alwaysShowHorizontal',
+            help: '.alwaysShowHelp',
           },
         ],
       },
@@ -100,6 +115,36 @@ export default {
       const spread = prefs.get('spread') ? spreadHere() : undefined
       if (spread) root.dataset.tbpSpread = spread
       else delete root.dataset.tbpSpread
+      updatePinnedGroups(root)
+    }
+
+    /**
+     * Pin each opted-in group independently, based on its actual rendered bounds after the
+     * corner/spread layout is applied. Closed items are translated, but the group itself retains
+     * its expanded dimensions. Ignore the temporary drag translation when checking the resting
+     * position; the buttons may have different sizes due to skin styles or browser zoom.
+     */
+    function updatePinnedGroups(root: HTMLElement) {
+      const wanted: Group[] = []
+      if (prefs.get('alwaysShowVertical')) wanted.push('group1')
+      if (prefs.get('alwaysShowHorizontal')) wanted.push('group2')
+      const pinned: Group[] = []
+      if (wanted.length) {
+        const keep = root.style.translate
+        root.style.translate = ''
+        try {
+          for (const group of wanted) {
+            const el = root.querySelector<HTMLElement>(`.ipe-toolbox__group--${group}`)
+            if (el && fitsViewport(el.getBoundingClientRect(), innerWidth, innerHeight, EDGE)) {
+              pinned.push(group)
+            }
+          }
+        } finally {
+          root.style.translate = keep
+        }
+      }
+      if (pinned.length) root.dataset.tbpPinned = pinned.join(' ')
+      else delete root.dataset.tbpPinned
     }
 
     /** Whether the toolbox spreads out at its resting place; see {@link spreadOf}. */
@@ -157,6 +202,7 @@ export default {
         settled(motion.y, motion.target.y)
       ) {
         rest()
+        relayout()
         return
       }
       paint()
@@ -359,6 +405,7 @@ export default {
         removeEventListener('resize', relayout)
         delete container.dataset.tbpCorner
         delete container.dataset.tbpSpread
+        delete container.dataset.tbpPinned
         container.style.removeProperty('--tbp-x')
         container.style.removeProperty('--tbp-y')
         container.removeEventListener('pointerdown', onPointerDown)
@@ -372,6 +419,8 @@ export default {
     applyOrder(prefs.get('order'))
     prefs.watch('order', (order) => applyOrder(order ?? []))
     prefs.watch('spread', relayout)
+    prefs.watch('alwaysShowVertical', relayout)
+    prefs.watch('alwaysShowHorizontal', relayout)
 
     // ---- Colours --------------------------------------------------------------------------
     // Core colours a button through --ipe-toolbox-btn-color on its id; the user's pick wins over
