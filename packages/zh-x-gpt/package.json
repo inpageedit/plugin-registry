@@ -22,6 +22,7 @@
     "name": "龙八股",
     "description": "为IPE的界面提供一套措辞更加严谨的文案，但这不代表它们绝对没有歧义，也不等于已覆盖现有的每一条文案或后续更新的文案。",
     "categories": [
+      "language-pack",
       "fun"
     ],
     "loader": {
