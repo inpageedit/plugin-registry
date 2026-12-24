@@ -483,43 +483,23 @@
         border-top: 2px dashed var(--ipe-color-border);
       }
 
-      /* ===== README dialog ===== */
-      #readme {
-        width: min(920px, calc(100vw - 24px));
-        height: min(860px, calc(100dvh - 32px));
-        padding: 0;
-        overflow: hidden;
-        color: inherit;
-      }
-      #readme[open] {
+      /* ===== README window: @inpageedit/modal, its content is one frame ===== */
+      .ipe-modal-modal__window.readme-window {
         display: flex;
         flex-direction: column;
       }
-      #readme::backdrop {
-        background: rgba(12, 14, 18, 0.5);
-      }
-      body:has(#readme[open]) {
-        overflow: hidden;
-      }
-      .readme-bar {
+      .readme-window > .ipe-modal-modal__content {
         display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 14px;
-        border-bottom: 2px solid var(--ipe-color-border);
-      }
-      .readme-bar b {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font: 800 17px var(--ipe-font-display);
-      }
-      #readme iframe {
         flex: 1;
         min-height: 0;
+        max-height: none;
+        padding: 0;
+        overflow: hidden;
+      }
+      .readme-window iframe {
+        flex: 1;
         width: 100%;
+        height: 100%;
         border: 0;
       }
 
@@ -688,8 +668,6 @@
         <select id="lang" aria-label="Language"></select>
       </footer>
     </div>
-
-    <dialog id="readme" class="brick"></dialog>
 
     <script>
       const REGISTRY_URL = new URL('registry.v2.json', location.href).href
@@ -913,9 +891,6 @@
         package:
           '<path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/>',
         book: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>',
-        external:
-          '<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/>',
-        close: '<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>',
         file: '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>',
         link: '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
         badge:
@@ -1128,27 +1103,66 @@
         `
       }
 
-      // A README opens in a dialog; Ctrl, Shift or middle click still open the page itself
-      const dialog = document.getElementById('readme')
-      document.getElementById('app').addEventListener('click', (e) => {
+      // The modal IPE itself uses, fetched on the first README opened
+      const MODAL_CDN = 'https://cdn.jsdelivr.net/npm/@inpageedit/modal@2/dist/'
+      let modalPromise
+      const loadModal = () =>
+        (modalPromise ||= Promise.all([
+          import(`${MODAL_CDN}index.js`),
+          new Promise((resolve, reject) => {
+            const link = Object.assign(document.createElement('link'), {
+              rel: 'stylesheet',
+              href: `${MODAL_CDN}style.css`,
+              onload: resolve,
+              onerror: () => reject(new Error('Failed to load the modal stylesheet')),
+            })
+            document.head.prepend(link)
+          }),
+        ]).then(([{ IPEModal }]) => IPEModal))
+
+      // The modal has no media query for its dark tokens
+      const dark = matchMedia('(prefers-color-scheme: dark)')
+      const syncTheme = () =>
+        (document.documentElement.dataset.ipeTheme = dark.matches ? 'dark' : 'light')
+      dark.addEventListener('change', syncTheme)
+      syncTheme()
+
+      // Ctrl, Shift or middle click still open the page itself
+      document.getElementById('app').addEventListener('click', async (e) => {
         const link = e.target.closest('[data-readme]')
         if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
         e.preventDefault()
         const pkg = state.registry.packages.find(({ id }) => id === link.dataset.readme)
         const title = localized(pkg, 'name') || pkg.id
+        let IPEModal
+        try {
+          IPEModal = await loadModal()
+        } catch {
+          location.href = link.href
+          return
+        }
+        const frame = document.createElement('iframe')
         // READMEs are third-party text: the frame may open links, nothing else
-        dialog.innerHTML = `
-          <div class="readme-bar">
-            <b>${esc(title)}</b>
-            <a class="btn is-small" href="${esc(link.href)}" target="_blank" rel="noopener" title="${t('openPage')}" aria-label="${t('openPage')}">${icon('external')}</a>
-            <button type="button" class="btn is-small" data-close title="${t('close')}" aria-label="${t('close')}">${icon('close')}</button>
-          </div>
-          <iframe src="${esc(link.href)}" title="${esc(title)}" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>`
-        dialog.showModal()
-      })
-      dialog.addEventListener('click', (e) => {
-        // The dialog's children cover it, so only a click on the backdrop has it as target
-        if (e.target === dialog || e.target.closest('[data-close]')) dialog.close()
+        frame.sandbox = 'allow-popups allow-popups-to-escape-sandbox'
+        frame.src = link.href
+        frame.title = title
+        IPEModal.show({
+          title,
+          content: frame,
+          className: 'readme-window',
+          sizeClass: 'large',
+          fixedHeight: true,
+          narrowFullscreen: true,
+          outSideClose: true,
+          closeLabel: t('close'),
+          buttons: [
+            {
+              label: t('openPage'),
+              side: 'left',
+              method: () => window.open(link.href, '_blank', 'noopener'),
+            },
+          ],
+        })
       })
 
       async function loadRegistry() {
