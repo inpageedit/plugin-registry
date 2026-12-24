@@ -2,7 +2,7 @@
   "name": "ipe-plugin-code-mirror",
   "description": "CodeMirror6 for InPageEdit",
   "author": "bhsd-harry",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
