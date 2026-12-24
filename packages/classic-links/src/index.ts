@@ -67,8 +67,8 @@ export default {
       schema: ctx.Schema.object({
         quickEditText: ctx.Schema.boolean().default(true),
         articleEditText: ctx.Schema.boolean().default(true),
-        diffEditText: ctx.Schema.boolean().default(true),
         nativeDiff: ctx.Schema.boolean().default(true),
+        diffEditText: ctx.Schema.boolean().default(true),
       }),
       form: {
         category: 'editor',
@@ -76,8 +76,8 @@ export default {
         fields: [
           { key: 'quickEditText', type: 'boolean', label: '.quickEditText' },
           { key: 'articleEditText', type: 'boolean', label: '.articleEditText' },
-          { key: 'diffEditText', type: 'boolean', label: '.diffEditText' },
           { key: 'nativeDiff', type: 'boolean', label: '.nativeDiff' },
+          { key: 'diffEditText', type: 'boolean', label: '.diffEditText' },
         ],
       },
     })
