@@ -16,5 +16,8 @@
     "off": "按所在角落排成 L 形。",
     "on": "貼著一條邊、兩側都放得下時，兩組按鈕分到開關兩側；靠近角落時仍排成 L 形。"
   },
+  "alwaysShowVertical": "空間足夠時始終展開直排",
+  "alwaysShowHorizontal": "空間足夠時始終展開橫排",
+  "alwaysShowHelp": "該組按鈕全部放得下時始終展開，不能收合；空間不足時恢復一般展開與收合行為。",
   "restoreColor": "恢復預設顏色"
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   DRAG,
+  fitsViewport,
   iconColorFor,
   nearestCorner,
   rowsOf,
@@ -82,4 +83,18 @@ test('iconColorFor picks black on light colours and white on dark ones', () => {
   assert.equal(iconColorFor('#ffffff'), '#000')
   assert.equal(iconColorFor('#3f51b5'), '#fff')
   assert.equal(iconColorFor('#000000'), '#fff')
+})
+
+test('fitsViewport independently checks expanded group bounds including the edge margin', () => {
+  const vertical = { left: 914, top: 400, right: 950, bottom: 700 }
+  const horizontal = { left: 600, top: 730, right: 900, bottom: 766 }
+  assert.ok(fitsViewport(vertical, 1000, 800))
+  assert.ok(fitsViewport(horizontal, 1000, 800))
+  assert.ok(!fitsViewport(vertical, 1000, 680))
+  assert.ok(fitsViewport(horizontal, 910, 800))
+  assert.ok(!fitsViewport(vertical, 910, 800))
+  assert.ok(!fitsViewport({ ...horizontal, left: -1 }, 1000, 800))
+  assert.ok(!fitsViewport({ ...vertical, top: 7 }, 1000, 800))
+  assert.ok(!fitsViewport({ ...horizontal, bottom: 793 }, 1000, 800))
+  assert.ok(!fitsViewport({ left: 50, right: 50, top: 50, bottom: 50 }, 1000, 800))
 })
