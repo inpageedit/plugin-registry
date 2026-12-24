@@ -1,0 +1,21 @@
+/* Change only the icon-only links added by IPE in article content. */
+a.ipe-page-link.ipe-classic-edit-text:not(#ipe-_) {
+  margin-inline-start: 0;
+}
+
+a.ipe-classic-edit-text > svg {
+  display: none;
+}
+
+/* These controls remain connected to the original IPE handlers. Only hide a
+ * control when the matching native link/button is present immediately before it. */
+.ipe-classic-native-diff a[href]:not(.ipe-in-article-link) + a.ipe-in-article-link.ipe-quick-diff-link:not(#ipe-_),
+.ipe-classic-native-diff #mw-history-compare .mw-history-compareselectedversions-button + .ipe-quick-diff-history {
+  display: none;
+}
+
+/* Avoid duplicate labels from the old CSS-only workaround. */
+a.ipe-page-link.ipe-classic-edit-text:not(#ipe-_)::before,
+a.ipe-page-link.ipe-classic-edit-text:not(#ipe-_)::after {
+  content: none;
+}
