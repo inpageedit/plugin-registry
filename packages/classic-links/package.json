@@ -1,6 +1,6 @@
 {
   "name": "ipe-plugin-classic-links",
-  "description": "Restore the classic text quick-edit links and let native diff links open Quick Diff.",
+  "description": "Restore classic text quick-edit links in section headings and article content, and let native diff links open Quick Diff. Three independent options.",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -25,11 +25,11 @@
     "i18n": {
       "zh-hans": {
         "name": "经典链接",
-        "description": "恢复文字形式的快速编辑链接，并让原生差异链接直接打开快速差异。两项功能可分别开关。"
+        "description": "恢复段落编辑旁的文字快速编辑、正文中的方括号快速编辑，并让原生差异链接打开快速差异。三个功能可分别开关。"
       },
       "zh-hant": {
         "name": "經典連結",
-        "description": "恢復文字形式的快速編輯連結，並讓原生差異連結直接開啟快速差異。兩項功能可分別開關。"
+        "description": "恢復段落編輯旁的文字快速編輯、正文中的方括號快速編輯，並讓原生差異連結開啟快速差異。三個功能可分別開關。"
       }
     },
     "loader": {
