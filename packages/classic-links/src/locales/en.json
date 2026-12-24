@@ -1,6 +1,6 @@
 {
   "title": "Classic Links",
-  "quickEditText": "Restore text quick edit in section headings",
+  "quickEditText": "Restore text quick edit in section headings and diff revision headers",
   "articleEditText": "Restore bracketed quick edit links in article content",
   "nativeDiff": "Open Quick Diff using the original diff links and history comparison buttons",
   "quickEdit": "Quick edit"

@@ -1,6 +1,6 @@
 {
   "title": "經典連結",
-  "quickEditText": "將段落編輯旁的快速編輯恢復為文字連結",
+  "quickEditText": "將段落和差異頁版本標題的快速編輯恢復為文字連結",
   "articleEditText": "將正文中的快速編輯圖示恢復為方括號文字連結",
   "nativeDiff": "透過原生差異連結和歷史比較按鈕開啟快速差異",
   "quickEdit": "快速編輯"

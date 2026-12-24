@@ -1,11 +1,12 @@
-/* Change only the icon-only links added by IPE in article content. */
+/* Change only the icon-only links decorated by this plugin. */
 a.ipe-page-link.ipe-classic-edit-text:not(#ipe-_) {
   margin-inline-start: 0;
 }
 
-/* Match MediaWiki's native separator, even if a skin hides that divider.
+/* Match MediaWiki's native separator, even if a skin hides section dividers.
  * The extra class limits the display override to this plugin's own spans. */
-.mw-editsection-divider.ipe-classic-edit-divider:not(#ipe-_) {
+.mw-editsection-divider.ipe-classic-edit-divider:not(#ipe-_),
+.mw-diff-edit .ipe-classic-edit-divider:not(#ipe-_) {
   display: inline;
   user-select: none;
 }

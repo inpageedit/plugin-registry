@@ -84,16 +84,18 @@ export default {
       label: HTMLSpanElement
       prefix?: HTMLSpanElement
       suffix?: HTMLSpanElement
-      section: Element | null
+      container: Element | null
     }>()
     let active = true
     const root = document.documentElement
     const localeReady = ctx.i18n.define(namespace, { en, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const text = () => ctx.$(`${namespace}.quickEdit`)
-    const isSection = (link: HTMLAnchorElement) => !!link.closest('.mw-editsection')
+    // MediaWiki wraps the edit link in each native revision title in .mw-diff-edit.
+    // Like section editing, this is an edit control, not an ordinary article link.
+    const editContainer = (link: HTMLAnchorElement) => link.closest('.mw-editsection, .mw-diff-edit')
     const editEnabled = (link: HTMLAnchorElement) =>
       !link.closest('#pagehistory, .ipe-quick-edit-history') &&
-      prefs.get(isSection(link) ? 'quickEditText' : 'articleEditText')
+      prefs.get(editContainer(link) ? 'quickEditText' : 'articleEditText')
     const clearLink = (link: HTMLAnchorElement) => {
       const entry = labels.get(link)
       if (!entry) return
@@ -117,12 +119,18 @@ export default {
       if (!link.isConnected || !editEnabled(link) || labels.has(link) || link.textContent?.trim()) return
       // Preserve the actual IPE anchor, including its original click handler.
       const label = document.createElement('span')
-      const section = link.closest('.mw-editsection')
+      const container = editContainer(link)
+      const section = container?.matches('.mw-editsection') ? container : null
       const nativePunctuation = section && sectionUsesGeneratedPunctuation(section)
-      const prefix = section
-        ? nativePunctuation ? undefined : punctuation('mw-editsection-divider ' + dividerClass, dividerText(link))
+      // The native diff wrapper already provides the parentheses; place our
+      // divider and link inside, so it reads “(edit | quick edit)”.
+      const prefix = container
+        ? nativePunctuation ? undefined : punctuation(
+          section ? 'mw-editsection-divider ' + dividerClass : dividerClass,
+          dividerText(link),
+        )
         : punctuation(bracketClass, '[')
-      const suffix = section ? undefined : punctuation(bracketClass, ']')
+      const suffix = container ? undefined : punctuation(bracketClass, ']')
       label.textContent = text()
       label.className = 'ipe-classic-edit-label'
       if (prefix) link.before(prefix)
@@ -130,20 +138,20 @@ export default {
       link.append(label)
       link.classList.add(editClass)
       if (nativePunctuation) link.classList.add(nativePunctuationClass)
-      labels.set(link, { label, prefix, suffix, section })
+      labels.set(link, { label, prefix, suffix, container })
     }
     const scan = (parent: Element) => {
       if (parent.matches(editSelector)) decorate(parent as HTMLAnchorElement)
       parent.querySelectorAll<HTMLAnchorElement>(editSelector).forEach(decorate)
     }
     const observer = new MutationObserver((records) => {
-      for (const [link, { label, prefix, suffix, section }] of labels) {
+      for (const [link, { label, prefix, suffix, container }] of labels) {
         if (!link.isConnected || !editEnabled(link)) {
           clearLink(link)
           continue
         }
-        if (section !== link.closest('.mw-editsection')) {
-          // A client-side update moved this link between a heading and the article.
+        if (container !== editContainer(link)) {
+          // A client-side update moved this link between edit controls or article content.
           clearLink(link)
           decorate(link)
           continue
