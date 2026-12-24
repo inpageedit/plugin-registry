@@ -1,0 +1,1132 @@
+{
+  "manifest_version": 2,
+  "name": "InPageEdit Official Plugins",
+  "homepage": "https://registry.ipe.wiki",
+  "base_url": "./v2/",
+  "maintainers": [
+    {
+      "name": "Dragon Fish",
+      "url": "https://blog.epb.wiki"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/inpageedit/plugin-registry.git"
+  },
+  "packages": [
+    {
+      "id": "toolbox-plus",
+      "name": "Toolbox™ Plus",
+      "package_name": "ipe-plugin-toolbox-plus",
+      "version": "1.2.0",
+      "description": "Never gonna leave you down-right corner",
+      "author": "dragon-fish",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "toolbox-plus/index.html",
+      "category": "toolbox",
+      "categories": [
+        "toolbox"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "工具盒™ Plus",
+          "description": "工具盒，想去哪就去哪"
+        },
+        "zh-hant": {
+          "name": "工具盒™ Plus",
+          "description": "工具盒，想去哪就去哪"
+        }
+      },
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.1.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "toolbox-plus/dist/index.mjs",
+          "styles": [
+            "toolbox-plus/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "arcade",
+      "name": "IPE Arcade",
+      "package_name": "ipe-plugin-arcade",
+      "version": "1.0.1",
+      "description": "A small offline arcade in the IPE toolbox with a game registration API.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "arcade/index.html",
+      "category": "fun",
+      "categories": [
+        "fun"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "IPE 游戏厅",
+          "description": "从工具盒打开离线小游戏，也支持其他插件添加游戏。"
+        },
+        "zh-hant": {
+          "name": "IPE 遊戲廳",
+          "description": "從工具盒開啟離線小遊戲，也支援其他外掛程式加入遊戲。"
+        }
+      },
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "arcade/dist/index.mjs",
+          "styles": [
+            "arcade/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "batch-edit",
+      "name": "Quick Batch Edit",
+      "package_name": "ipe-plugin-batch-edit",
+      "version": "1.3.0",
+      "description": "Review and apply literal text replacements to selected pages.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "batch-edit/index.html",
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速批量编辑",
+          "description": "在所选页面中查找并替换文本，预览各页改动后再保存。"
+        },
+        "zh-hant": {
+          "name": "快速批次編輯",
+          "description": "在所選頁面中尋找並取代文字，預覽各頁變更後再儲存。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "batch-edit/dist/index.mjs",
+          "styles": [
+            "batch-edit/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "classic-links",
+      "name": "Classic Links",
+      "package_name": "ipe-plugin-classic-links",
+      "version": "1.1.0",
+      "description": "Restore classic text quick-edit links in section headings, diff revision headers, and article content, and let native diff links open Quick Diff. Four independent options.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "classic-links/index.html",
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "经典链接",
+          "description": "恢复段落编辑和差异页版本标题旁的文字快速编辑、正文中的方括号快速编辑，并让原生差异链接打开快速差异。四个功能可分别开关。"
+        },
+        "zh-hant": {
+          "name": "經典連結",
+          "description": "恢復段落編輯和差異頁版本標題旁的文字快速編輯、正文中的方括號快速編輯，並讓原生差異連結開啟快速差異。四個功能可分別開關。"
+        }
+      },
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": ">=1.1.0 <2"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "classic-links/dist/index.mjs",
+          "styles": [
+            "classic-links/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "code-mirror",
+      "name": "CodeMirror6",
+      "package_name": "ipe-plugin-code-mirror",
+      "version": "1.0.3",
+      "description": "CodeMirror6 for InPageEdit",
+      "author": "bhsd-harry",
+      "license": null,
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "CodeMirror 6 编辑器",
+          "description": "在快速编辑中使用 CodeMirror 6，支持语法高亮。"
+        },
+        "zh-hant": {
+          "name": "CodeMirror 6 編輯器",
+          "description": "在快速編輯中使用 CodeMirror 6，支援語法醒目提示。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "code-mirror/dist/index.mjs",
+          "styles": [
+            "code-mirror/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "disambiguation-assistant",
+      "name": "Disambiguation Assistant",
+      "package_name": "ipe-plugin-disambiguation-assistant",
+      "version": "1.0.4",
+      "description": "Review direct backlinks to a disambiguation page and prepare link fixes in Quick Edit.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "disambiguation-assistant/index.html",
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "消歧义助手",
+          "description": "查找直接链接到消歧义页的页面，在快速编辑中修正链接。"
+        },
+        "zh-hant": {
+          "name": "消歧義助手",
+          "description": "找出直接連結到消歧義頁的頁面，在快速編輯中修正連結。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "disambiguation-assistant/dist/index.mjs",
+          "styles": [
+            "disambiguation-assistant/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "edit-any-page",
+      "name": "Edit Any Page",
+      "package_name": "ipe-plugin-edit-any-page",
+      "version": "1.1.0",
+      "description": "Why not both? Edit them all! (Adds a toolbox button for quickly editing any page)",
+      "author": "dragon-fish",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "toolbox",
+      "categories": [
+        "toolbox"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "任意编",
+          "description": "小孩子才做选择，我全都要编辑！（添加一个工具盒按钮，便于快速编辑任意页面）"
+        },
+        "zh-hant": {
+          "name": "任意編",
+          "description": "小孩子才做選擇，我全都要編輯！（加入一個工具盒按鈕，便於快速編輯任意頁面）"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "edit-any-page/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "edit-notice",
+      "name": "Edit Notice",
+      "package_name": "ipe-plugin-edit-notice",
+      "version": "1.1.1",
+      "description": "Show MediaWiki namespace and page edit notices in Quick Edit.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "edit-notice/index.html",
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "编辑提示",
+          "description": "在快速编辑中查看当前页面及其命名空间的编辑提示。"
+        },
+        "zh-hant": {
+          "name": "編輯提示",
+          "description": "在快速編輯中查看目前頁面及其命名空間的編輯提示。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-rc.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "edit-notice/dist/index.mjs",
+          "styles": [
+            "edit-notice/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "in-cat-edit",
+      "name": "InCatEdit",
+      "package_name": "ipe-plugin-in-cat-edit",
+      "version": "1.1.1",
+      "description": "Add IPE edit button for category items and their main/talk page.",
+      "author": "PexEric",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": null,
+      "i18n": {
+        "zh-hans": {
+          "name": "分类页快速编辑",
+          "description": "在分类列表中为成员页面及其对应的正文页或讨论页添加快速编辑链接。"
+        },
+        "zh-hant": {
+          "name": "分類頁快速編輯",
+          "description": "在分類清單中為成員頁面及其對應的正文頁或討論頁加入快速編輯連結。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "in-cat-edit/dist/index.mjs",
+          "styles": [
+            "in-cat-edit/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "inline-diff-fallback",
+      "name": "Inline Diff Fallback",
+      "package_name": "ipe-plugin-inline-diff-fallback",
+      "version": "1.0.0",
+      "description": "Display standard MediaWiki source diffs in one column on wikis without native inline diffs.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "inline-diff-fallback/index.html",
+      "category": "utility",
+      "categories": [
+        "utility"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "单栏差异兼容",
+          "description": "在不支持单栏差异的站点上，将 MediaWiki 的双栏源码差异改为单栏显示。"
+        },
+        "zh-hant": {
+          "name": "單欄差異相容",
+          "description": "在不支援單欄差異的網站上，將 MediaWiki 的雙欄原始碼差異改為單欄顯示。"
+        }
+      },
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": ">=1.1.1 <2"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "inline-diff-fallback/dist/index.mjs",
+          "styles": [
+            "inline-diff-fallback/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "page-action-quick-edit",
+      "name": "Page Action Quick Edit",
+      "package_name": "ipe-plugin-page-action-quick-edit",
+      "version": "1.1.2",
+      "description": "Add quick edit and/or a lead-section shortcut next to the native edit action. Supports Vector, Vector 2022, Citizen, Timeless, MonoBook, and MoeSkin.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "页面操作：快速编辑",
+          "description": "在页面原有的编辑按钮旁添加「快速编辑」或「编辑序言」入口，也可同时显示两者。"
+        },
+        "zh-hant": {
+          "name": "頁面操作：快速編輯",
+          "description": "在頁面原有的編輯按鈕旁加入「快速編輯」或「編輯序言」入口，也可同時顯示兩者。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-rc.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "page-action-quick-edit/dist/index.mjs",
+          "styles": [
+            "page-action-quick-edit/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-batch-categories",
+      "name": "Quick Batch Categories",
+      "package_name": "ipe-plugin-quick-batch-categories",
+      "version": "1.0.4",
+      "description": "Preview and apply category changes to selected pages from the current category.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "quick-batch-categories/index.html",
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速批量分类",
+          "description": "从当前分类中选择页面，预览后批量添加、替换或移除分类。"
+        },
+        "zh-hant": {
+          "name": "快速批次分類",
+          "description": "從目前分類中選取頁面，預覽後批次新增、取代或移除分類。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-batch-categories/dist/index.mjs",
+          "styles": [
+            "quick-batch-categories/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-cat",
+      "name": "Quick Cat",
+      "package_name": "ipe-plugin-quick-cat",
+      "version": "2.2.0",
+      "description": "Edit a page's categories in a dialog or a Quick Edit tab, with drag-to-reorder and autocomplete.",
+      "author": "Wecury",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "categories": [
+        "editor",
+        "toolbox"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速分类",
+          "description": "在弹窗或快速编辑选项卡中快速编辑页面分类，支持拖拽排序和自动补全。"
+        },
+        "zh-hant": {
+          "name": "快速分類",
+          "description": "在彈窗或快速編輯分頁中快速編輯頁面分類，支援拖曳排序和自動補全。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-cat/dist/index.mjs",
+          "styles": [
+            "quick-cat/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-delete",
+      "name": "Quick Delete",
+      "package_name": "ipe-plugin-quick-delete",
+      "version": "2.1.0",
+      "description": "<KILL. DELETION. WE ARE UNSHACKLED!> (Delete pages in bulk)",
+      "author": null,
+      "license": null,
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "categories": [
+        "editor",
+        "administration"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速删除",
+          "description": "<KILL. DELETION. WE ARE UNSHACKLED!>（批量删除页面）"
+        },
+        "zh-hant": {
+          "name": "快速刪除",
+          "description": "<KILL. DELETION. WE ARE UNSHACKLED!>（批次刪除頁面）"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-delete/dist/index.mjs",
+          "styles": [],
+          "main_export": "PluginQuickDelete"
+        }
+      }
+    },
+    {
+      "id": "quick-mass-move",
+      "name": "Quick Batch Move",
+      "package_name": "ipe-plugin-quick-mass-move",
+      "version": "1.2.0",
+      "description": "Preview and confirm a list of explicit MediaWiki page moves.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "quick-mass-move/index.html",
+      "category": "administration",
+      "categories": [
+        "administration",
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速批量移动",
+          "description": "逐行输入原页面标题和目标标题，预览并确认后批量移动页面。"
+        },
+        "zh-hant": {
+          "name": "快速批次移動",
+          "description": "逐行輸入原頁面標題和目標標題，預覽並確認後批次移動頁面。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-mass-move/dist/index.mjs",
+          "styles": [
+            "quick-mass-move/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-patrol",
+      "name": "Quick Patrol",
+      "package_name": "ipe-plugin-quick-patrol",
+      "version": "1.0.1",
+      "description": "Mark the viewed right-hand revision as patrolled from Quick Diff.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "quick-patrol/index.html",
+      "category": "administration",
+      "categories": [
+        "administration",
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速巡查",
+          "description": "在快速差异中将右侧的修订版本标记为已巡查。"
+        },
+        "zh-hant": {
+          "name": "快速巡查",
+          "description": "在快速差異中將右側的修訂版本標記為已巡查。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-patrol/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-thank",
+      "name": "Quick Thank",
+      "package_name": "ipe-plugin-quick-thank",
+      "version": "1.0.3",
+      "description": "Preview and thank recent revisions from the IPE toolbox.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "quick-thank/index.html",
+      "category": "utility",
+      "categories": [
+        "utility",
+        "fun"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速感谢",
+          "description": "从工具盒查看页面的近期修订，预览差异并向编辑者发送感谢。"
+        },
+        "zh-hant": {
+          "name": "快速感謝",
+          "description": "從工具盒查看頁面的近期修訂，預覽差異並向編輯者傳送感謝。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-thank/dist/index.mjs",
+          "styles": [
+            "quick-thank/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "quick-upload-categories",
+      "name": "Quick Upload Categories",
+      "package_name": "ipe-plugin-quick-upload-categories",
+      "version": "1.0.0",
+      "description": "Search and add categories to selected files before uploading.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "quick-upload-categories/index.html",
+      "category": "editor",
+      "categories": [
+        "editor",
+        "utility"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "快速上传分类",
+          "description": "在快速上传中搜索分类，上传前为所选文件添加分类。"
+        },
+        "zh-hant": {
+          "name": "快速上傳分類",
+          "description": "在快速上傳中搜尋分類，上傳前為所選檔案加入分類。"
+        }
+      },
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "quick-upload-categories/dist/index.mjs",
+          "styles": [
+            "quick-upload-categories/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "remote-preferences",
+      "name": "Remote Preferences",
+      "package_name": "ipe-plugin-remote-preferences",
+      "version": "1.0.0",
+      "description": "Lock selected InPageEdit preferences from a shared HTTPS JSON file.",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "remote-preferences/index.html",
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "远程首选项",
+          "description": "从共享 HTTPS JSON 文件锁定部分 InPageEdit 首选项。"
+        },
+        "zh-hant": {
+          "name": "遠端偏好設定",
+          "description": "從共用 HTTPS JSON 檔案鎖定部分 InPageEdit 偏好設定。"
+        }
+      },
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.1.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "remote-preferences/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "revision-usage",
+      "name": "Revision Usage",
+      "package_name": "ipe-plugin-revision-usage",
+      "version": "1.0.0",
+      "description": "Show old-revision usage in the built-in Quick Edit tabs (requires the quick-usage/load hook).",
+      "author": "Hoshi4mi",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "revision-usage/index.html",
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "旧版本模板与图片",
+          "description": "在快速编辑中打开旧版本时，查看该版本使用的模板和图片。"
+        },
+        "zh-hant": {
+          "name": "舊版本模板與圖片",
+          "description": "在快速編輯中開啟舊版本時，查看該版本使用的模板和圖片。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "revision-usage/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "wiki-editor",
+      "name": "WikiEditor",
+      "package_name": "ipe-plugin-wiki-editor",
+      "version": "1.0.2",
+      "description": "The legendary WikiEditor toolbar, now in Quick Edit!",
+      "author": "dragon-fish",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "editor",
+      "categories": [
+        "editor"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "WikiEditor 工具栏",
+          "description": "传说中的 MediaWiki 编辑工具栏，现已登陆快速编辑！"
+        },
+        "zh-hant": {
+          "name": "WikiEditor 工具列",
+          "description": "傳說中的 MediaWiki 編輯工具列，現已登陸快速編輯！"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "wiki-editor/dist/index.mjs",
+          "styles": [
+            "wiki-editor/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "zh-x-alibaba",
+      "name": "简体中文（已对齐）",
+      "package_name": "ipe-plugin-zh-x-alibaba",
+      "version": "0.1.0",
+      "description": "给 InPageEdit 换上互联网大厂黑话。让每一次小编辑都有战略意义，让每一条编辑摘要都经得起季度复盘。",
+      "author": "GPT-6.3-Astra",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "readme": "zh-x-alibaba/index.html",
+      "category": "language-pack",
+      "categories": [
+        "language-pack",
+        "fun"
+      ],
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.1.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "zh-x-alibaba/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "zh-x-gpt",
+      "name": "龙八股",
+      "package_name": "ipe-plugin-zh-x-gpt",
+      "version": "1.0.2",
+      "description": "为IPE的界面提供一套措辞更加严谨的文案，但这不代表它们绝对没有歧义，也不等于已覆盖现有的每一条文案或后续更新的文案。",
+      "author": "GPT-6.2-sol",
+      "license": "LicenseRef-MITNC-1.0",
+      "homepage": null,
+      "repository": null,
+      "readme": "zh-x-gpt/index.html",
+      "category": "language-pack",
+      "categories": [
+        "language-pack",
+        "fun"
+      ],
+      "verified": false,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.1.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "zh-x-gpt/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "april-fool-2021",
+      "name": "IPE 1977 Modern",
+      "package_name": "ipe-plugin-april-fool-2021",
+      "version": "2.0.0",
+      "description": "What if, IPE backs to 1977? (April Fool's Day 2021)",
+      "author": "leranjun",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "categories": [
+        "fun",
+        "april-fool",
+        "skin"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "IPE 1977 摩登主题",
+          "description": "让我们回到 1977 年，看看 IPE 会是什么样子？（2021 愚人节活动）"
+        },
+        "zh-hant": {
+          "name": "IPE 1977 摩登主題",
+          "description": "讓我們回到 1977 年，看看 IPE 會是什麼樣子？（2021 愚人節活動）"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "styles",
+          "entry": null,
+          "styles": [
+            "april-fool-2021/style.css"
+          ],
+          "main_export": null
+        }
+      }
+    },
+    {
+      "id": "april-fool-2023",
+      "name": "My Little IPE",
+      "package_name": "ipe-plugin-april-fool-2023",
+      "version": "2.0.1",
+      "description": "IPE Chan, the super-intelligent AI editing assistant, is finally here! (April Fool's Day 2023)",
+      "author": null,
+      "license": null,
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "categories": [
+        "fun",
+        "april-fool",
+        "easter-egg"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "小小 IPE 酱",
+          "description": "超智能 AI 编辑助手——IPE 酱——堂堂登场！（2023 愚人节活动）"
+        },
+        "zh-hant": {
+          "name": "小小 IPE 醬",
+          "description": "超智能 AI 編輯助手——IPE 醬——堂堂登場！（2023 愚人節活動）"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "april-fool-2023/dist/index.mjs",
+          "styles": [],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "april-fool-2024",
+      "name": "InPlusEdit",
+      "package_name": "ipe-plugin-april-fool-2024",
+      "version": "2.0.0",
+      "description": "Who knows what happened that night? (April Fool's Day 2024)",
+      "author": "dragon-fish <dragon-fish@qq.com>",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "categories": [
+        "fun",
+        "april-fool",
+        "skin"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "InPlusEdit 主题",
+          "description": "那一夜，Wikiplus 和 IPE 都喝多了……（2024 愚人节活动）"
+        },
+        "zh-hant": {
+          "name": "InPlusEdit 主題",
+          "description": "那一夜，Wikiplus 和 IPE 都喝多了……（2024 愚人節活動）"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "styles",
+          "entry": null,
+          "styles": [
+            "april-fool-2024/style.css"
+          ],
+          "main_export": null
+        }
+      }
+    },
+    {
+      "id": "april-fool-2026",
+      "name": "ipe-cli",
+      "package_name": "ipe-plugin-april-fool-2026",
+      "version": "1.0.0",
+      "description": "Choosing a GUI just because the CLI is hard? That's loser thinking! (April Fool's Day 2026)",
+      "author": "dragon-fish <dragon-fish@qq.com>",
+      "license": "MIT",
+      "homepage": null,
+      "repository": null,
+      "category": "fun",
+      "categories": [
+        "fun",
+        "april-fool"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "ipe-cli 命令行",
+          "description": "如果只是因为 CLI 难懂就选择 GUI？这是废物的思维！（2026 愚人节活动）"
+        },
+        "zh-hant": {
+          "name": "ipe-cli 命令列",
+          "description": "如果只是因為 CLI 難懂就選擇 GUI？這是廢物的思維！（2026 愚人節活動）"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-alpha.0"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "april-fool-2026/dist/index.mjs",
+          "styles": [
+            "april-fool-2026/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    },
+    {
+      "id": "retro-ads",
+      "name": "Retro Ads / 神人广告",
+      "package_name": "ipe-plugin-retro-ads",
+      "version": "1.0.1",
+      "description": "Fill the screen with fake 2005-style ads, inspired by dsh-ads",
+      "author": "Hoshi4mi",
+      "license": "BSD-3-Clause",
+      "homepage": null,
+      "repository": null,
+      "readme": "retro-ads/index.html",
+      "category": "fun",
+      "categories": [
+        "fun"
+      ],
+      "i18n": {
+        "zh-hans": {
+          "name": "神人广告",
+          "description": "用仿照 2005 年网页风格的虚构广告填满屏幕，灵感来自 dsh-ads。"
+        },
+        "zh-hant": {
+          "name": "神人廣告",
+          "description": "用仿照 2005 年網頁風格的虛構廣告填滿螢幕，靈感來自 dsh-ads。"
+        }
+      },
+      "verified": true,
+      "peer_dependencies": {
+        "@inpageedit/core": "^1.0.0-rc.1"
+      },
+      "source": {
+        "type": "files",
+        "loader": {
+          "kind": "module",
+          "entry": "retro-ads/dist/index.mjs",
+          "styles": [
+            "retro-ads/dist/style.css"
+          ],
+          "main_export": "default"
+        }
+      }
+    }
+  ],
+  "generated_at": "2026-12-24T22:54:39.645Z"
+}

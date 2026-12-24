@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>if (window.top === window) document.documentElement.classList.add('standalone')</script>
+<title>Revision Usage - InPageEdit Plugin Registry</title>
+<link rel="icon" href="https://www.ipe.wiki/images/logo/ipe-next-uwu.png">
+<style>
+/*
+ * Inlined into every README page. The tokens and the brick look match public/index.html; the
+ * `.ipe-prose` rules match @inpageedit/core (packages/core/src/styles/index.scss).
+ */
+:root {
+  color-scheme: light dark;
+  --ipe-color-primary: #155ee8;
+  --ipe-color-primary-strong: #0044b8;
+  --ipe-color-primary-soft: #e8f1ff;
+  --ipe-color-on-primary: #ffffff;
+  --ipe-color-link: #0050d8;
+  --ipe-color-bg: #ffffff;
+  --ipe-color-surface: #f3f4f7;
+  --ipe-color-border: #dde1e7;
+  --ipe-color-text: #1d2129;
+  --ipe-color-muted: #5b6472;
+  --ipe-color-success: #1e7d4f;
+  --ipe-color-success-soft: #e2f3e9;
+  --ipe-color-warning: #8a5a00;
+  --ipe-color-warning-soft: #fff5df;
+  --ipe-color-danger: #c62828;
+  --ipe-color-danger-soft: #fdecec;
+  --ipe-radius: 8px;
+  --ipe-radius-lg: 12px;
+  --ipe-radius-round: 999px;
+  --ipe-stamp: #cfd5df;
+  --ipe-stud: rgba(29, 33, 41, 0.07);
+  --ipe-font-body:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', Roboto, sans-serif;
+  --ipe-font-display:
+    ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, -apple-system,
+    'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --ipe-font-code:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ipe-color-primary: #6ea2ff;
+    --ipe-color-primary-strong: #3d6fd6;
+    --ipe-color-primary-soft: #1d2d52;
+    --ipe-color-on-primary: #0b1530;
+    --ipe-color-link: #8db6ff;
+    --ipe-color-bg: #1d2027;
+    --ipe-color-surface: #15171c;
+    --ipe-color-border: #363b47;
+    --ipe-color-text: #e7e9ee;
+    --ipe-color-muted: #a2a9b6;
+    --ipe-color-success: #6fd3a0;
+    --ipe-color-success-soft: #173627;
+    --ipe-color-warning: #f5c063;
+    --ipe-color-warning-soft: #33290f;
+    --ipe-color-danger: #ff8a80;
+    --ipe-color-danger-soft: #3a1d1d;
+    --ipe-stamp: #0c0e12;
+    --ipe-stud: rgba(255, 255, 255, 0.05);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* A baseplate: rows of studs */
+  background:
+    radial-gradient(circle, var(--ipe-stud) 3px, transparent 3.5px) 0 0 / 24px 24px,
+    var(--ipe-color-surface);
+  color: var(--ipe-color-text);
+  font: 15px/1.6 var(--ipe-font-body);
+}
+a {
+  color: var(--ipe-color-link);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+.brick {
+  background: var(--ipe-color-bg);
+  border: 2px solid var(--ipe-color-border);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ipe-stamp);
+}
+
+/* ===== Package info ===== */
+.plugin {
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.plugin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 18px;
+  background: var(--c);
+  color: #fff;
+  font: 800 12px var(--ipe-font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.studs {
+  display: flex;
+  gap: 8px;
+}
+.studs i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 82%, white);
+  box-shadow:
+    inset 0 -2px 0 color-mix(in srgb, var(--c) 70%, black),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.plugin-body {
+  padding: 18px 22px 22px;
+}
+.plugin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.plugin h1 {
+  margin: 0;
+  font: 900 26px/1.25 var(--ipe-font-display);
+}
+.tag {
+  padding: 1px 9px;
+  border-radius: var(--ipe-radius-round);
+  background: var(--ipe-color-surface);
+  color: var(--ipe-color-muted);
+  font: 700 12px/1.6 var(--ipe-font-display);
+  white-space: nowrap;
+}
+.tag.is-success {
+  background: var(--ipe-color-success-soft);
+  color: var(--ipe-color-success);
+}
+.plugin-desc {
+  margin: 8px 0 0;
+  color: var(--ipe-color-muted);
+}
+.plugin dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 16px 0;
+}
+.plugin dt {
+  color: var(--ipe-color-muted);
+  font: 700 12px var(--ipe-font-display);
+}
+.plugin dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.plugin nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 2px solid var(--ipe-color-border);
+  border-radius: var(--ipe-radius-round);
+  background: var(--ipe-color-bg);
+  color: var(--ipe-color-text);
+  box-shadow: 0 3px 0 var(--ipe-stamp);
+  font: 700 13px var(--ipe-font-display);
+}
+.btn:hover {
+  text-decoration: none;
+  filter: brightness(0.97);
+}
+.btn:active {
+  translate: 0 3px;
+  box-shadow: none;
+}
+
+/* ===== The document ===== */
+main {
+  padding: 22px;
+}
+.ipe-prose {
+  line-height: 1.65;
+  overflow-wrap: break-word;
+
+  > :first-child {
+    margin-top: 0;
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--ipe-font-display);
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 1.2em 0 0.6em;
+  }
+  h1 {
+    font-size: 1.6rem;
+  }
+  h2 {
+    font-size: 1.3rem;
+  }
+  h3 {
+    font-size: 1.12rem;
+  }
+  h4,
+  h5,
+  h6 {
+    font-size: 1rem;
+  }
+  p {
+    margin: 0 0 1em;
+  }
+  ul,
+  ol {
+    margin: 0.5em 0 1em;
+    padding-inline-start: 1.5em;
+  }
+  li {
+    margin: 0.3em 0;
+    &::marker {
+      color: var(--ipe-color-muted);
+    }
+    > ul,
+    > ol {
+      margin: 0.3em 0;
+    }
+  }
+  li.task {
+    list-style: none;
+    margin-inline-start: -1.4em;
+  }
+  blockquote {
+    margin: 1em 0;
+    padding: 0.75em 1em;
+    border-radius: var(--ipe-radius);
+    background: var(--ipe-color-surface);
+    color: var(--ipe-color-muted);
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+  code {
+    font-family: var(--ipe-font-code);
+    font-size: 0.875em;
+    padding: 0.15em 0.4em;
+    border-radius: calc(var(--ipe-radius) * 0.75);
+    background: var(--ipe-color-surface);
+  }
+  pre {
+    margin: 1em 0;
+    padding: 1em 1.25em;
+    border-radius: var(--ipe-radius);
+    background: var(--ipe-color-surface);
+    overflow-x: auto;
+    /* Shiki writes its theme's background inline */
+    &.shiki {
+      background: var(--ipe-color-surface) !important;
+    }
+    code {
+      padding: 0;
+      color: inherit;
+      background: transparent;
+    }
+  }
+  hr {
+    margin: 1.25em 0;
+    border: 0;
+    border-top: 1px solid var(--ipe-color-border);
+  }
+  table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1em 0;
+    border-collapse: collapse;
+    font-size: 0.925em;
+    overflow-x: auto;
+  }
+  th,
+  td {
+    padding: 0.6em 0.8em;
+    border-bottom: 1px solid var(--ipe-color-border);
+    text-align: start;
+  }
+  th {
+    background: var(--ipe-color-surface);
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--ipe-radius);
+  }
+}
+
+/* ===== Header and footer of the page opened by itself =====
+   The class comes from a script: a sandboxed frame runs none, so it never shows them */
+html:not(.standalone) [data-standalone] {
+  display: none;
+}
+.site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.site-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ipe-color-text);
+  font: 800 17px var(--ipe-font-display);
+
+  img {
+    object-fit: contain;
+  }
+}
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 24px;
+  padding: 18px 22px;
+
+  img {
+    flex: none;
+    object-fit: contain;
+  }
+  b {
+    font: 800 17px/1.3 var(--ipe-font-display);
+  }
+  p {
+    margin: 4px 0 0;
+    color: var(--ipe-color-muted);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+.promo-text {
+  flex: 1 1 260px;
+}
+.btn.is-primary {
+  border-color: transparent;
+  background: var(--ipe-color-primary);
+  color: var(--ipe-color-on-primary);
+  box-shadow: 0 3px 0 var(--ipe-color-primary-strong);
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="site" data-standalone>
+  <a class="site-home" href="../../">
+    <img src="https://www.ipe.wiki/images/logo/ipe-next-uwu.png" alt="" width="44" height="44">
+    <span data-i18n="registry">Plugin Registry</span>
+  </a>
+  <a class="btn" href="https://www.ipe.wiki/" data-i18n="docs">Documentation</a>
+</header>
+<header class="brick plugin" style="--c: #2196f3">
+  <div class="plugin-top">
+    <span>Editor</span>
+    <span class="studs" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </div>
+  <div class="plugin-body">
+    <div class="plugin-head">
+      <h1>Revision Usage</h1>
+      <span class="tag">v1.0.0</span>
+      <span class="tag is-success">✓ Verified</span>
+    </div>
+    <p class="plugin-desc">Show old-revision usage in the built-in Quick Edit tabs (requires the quick-usage/load hook).</p>
+    <dl><div><dt>Author</dt><dd>Hoshi4mi</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>InPageEdit</dt><dd>^1.0.1</dd></div><div><dt>Package</dt><dd>ipe-plugin-revision-usage</dd></div></dl>
+    <nav><a class="btn" href="https://github.com/inpageedit/plugin-registry/tree/master/packages/revision-usage" target="_blank" rel="noopener">Source</a></nav>
+  </div>
+</header>
+<main class="brick ipe-prose">
+<p>When editing an old revision in Quick Edit, uses the built-in <strong>Templates</strong> and <strong>Images</strong> tabs to show what that revision uses. The two tabs share an on-demand parse request while that revision is open. Images retain the built-in paged gallery, with current file thumbnails and metadata. Current revisions and backlinks are unchanged.</p>
+<p>The result parses the saved source using templates available now, not historical versions of those templates. The plugin needs both the Core <code>quick-usage/load</code> hook and the <a href="https://github.com/inpageedit/inpageedit-next/pull/184" target="_blank" rel="noopener">conflict refresh fix</a>. Core 1.0.0-rc.3 has the hook but not that fix.</p>
+<p>编辑旧修订时，在原生「模板」和「图片」选项卡显示该修订的用量。点开后才查询，两栏共用一次解析；图片继续用原生分页图库。解析使用当前可用的模板，并非历史快照。</p>
+</main>
+<footer class="brick promo" data-standalone>
+  <img src="https://www.ipe.wiki/images/logo/ipe-next-uwu.png" alt="InPageEdit" width="84" height="84">
+  <div class="promo-text">
+    <b>InPageEdit NEXT</b>
+    <p data-i18n="brief">🚀 Modular, Extensible Supercharged Plugin for MediaWiki</p>
+  </div>
+  <nav>
+    <a class="btn is-primary" href="https://www.ipe.wiki/guide/installation" data-i18n="install">Install InPageEdit</a>
+    <a class="btn" href="../../" data-i18n="more">More plugins</a>
+    <a class="btn" href="https://www.ipe.wiki/" data-i18n="website">Website</a>
+  </nav>
+</footer>
+<script>
+  // `brief` is IPE's own, from www.ipe.wiki and the About page (`intro` in preferences-ui)
+  if (document.documentElement.classList.contains('standalone')) {
+    const MESSAGES = {
+      'zh-hans': {
+        registry: '插件注册表',
+        docs: '文档中心',
+        brief: '🚀 模块化、可扩展的 MediaWiki 超级增强插件',
+        install: '安装 InPageEdit',
+        more: '更多插件',
+        website: '官网',
+      },
+      'zh-hant': {
+        registry: '外掛註冊表',
+        docs: '文件中心',
+        brief: '🚀 適用於 MediaWiki 的模組化、可擴充的超級外掛',
+        install: '安裝 InPageEdit',
+        more: '更多外掛',
+        website: '官網',
+      },
+      ja: {
+        registry: 'プラグインレジストリ',
+        docs: 'ドキュメント',
+        brief: '🚀 MediaWiki のためのモジュラー式で拡張可能な強化プラグイン',
+        install: 'InPageEdit をインストール',
+        more: '他のプラグイン',
+        website: '公式サイト',
+      },
+    }
+    // The language picked on the registry's front page, else the browser's
+    let lang = null
+    try {
+      lang = localStorage.getItem('ipe-registry-lang')
+    } catch {}
+    lang ||= navigator.language
+    if (/^zh/i.test(lang)) lang = /hant|tw|hk|mo/i.test(lang) ? 'zh-hant' : 'zh-hans'
+    const messages = MESSAGES[lang.slice(0, 2) === 'ja' ? 'ja' : lang]
+    if (messages)
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = messages[el.dataset.i18n]
+      })
+  }
+</script>
+</div>
+</body>
+</html>

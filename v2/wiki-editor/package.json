@@ -1,0 +1,56 @@
+{
+  "name": "ipe-plugin-wiki-editor",
+  "description": "WikiEditor for InPageEdit",
+  "version": "1.0.2",
+  "author": "dragon-fish",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "$ipe": {
+    "name": "WikiEditor",
+    "description": "The legendary WikiEditor toolbar, now in Quick Edit!",
+    "categories": [
+      "editor"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "WikiEditor 工具栏",
+        "description": "传说中的 MediaWiki 编辑工具栏，现已登陆快速编辑！"
+      },
+      "zh-hant": {
+        "name": "WikiEditor 工具列",
+        "description": "傳說中的 MediaWiki 編輯工具列，現已登陸快速編輯！"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  }
+}

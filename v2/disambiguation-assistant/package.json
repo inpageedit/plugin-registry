@@ -1,0 +1,59 @@
+{
+  "name": "ipe-plugin-disambiguation-assistant",
+  "description": "Review direct backlinks to a disambiguation page and prepare link fixes in Quick Edit.",
+  "version": "1.0.4",
+  "author": {
+    "name": "Hoshi4mi",
+    "url": "https://github.com/lovelyCARDINAL"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "$ipe": {
+    "name": "Disambiguation Assistant",
+    "categories": [
+      "editor"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "消歧义助手",
+        "description": "查找直接链接到消歧义页的页面，在快速编辑中修正链接。"
+      },
+      "zh-hant": {
+        "name": "消歧義助手",
+        "description": "找出直接連結到消歧義頁的頁面，在快速編輯中修正連結。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "main_export": "default",
+      "styles": [
+        "dist/style.css"
+      ]
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0"
+  }
+}

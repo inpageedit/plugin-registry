@@ -1,0 +1,44 @@
+{
+  "name": "ipe-plugin-april-fool-2024",
+  "description": "InPlusEdit",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "dragon-fish <dragon-fish@qq.com>",
+  "files": [
+    "style.css"
+  ],
+  "$ipe": {
+    "name": "InPlusEdit",
+    "description": "Who knows what happened that night? (April Fool's Day 2024)",
+    "categories": [
+      "fun",
+      "april-fool",
+      "skin"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "InPlusEdit 主题",
+        "description": "那一夜，Wikiplus 和 IPE 都喝多了……（2024 愚人节活动）"
+      },
+      "zh-hant": {
+        "name": "InPlusEdit 主題",
+        "description": "那一夜，Wikiplus 和 IPE 都喝多了……（2024 愚人節活動）"
+      }
+    },
+    "loader": {
+      "kind": "styles",
+      "styles": [
+        "style.css"
+      ]
+    },
+    "dev_loader": {
+      "styles": [
+        "style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  }
+}
