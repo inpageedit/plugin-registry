@@ -5,6 +5,7 @@ import type {
   MarketPackage,
   MarketPackageLoader,
 } from './scripts/utils/MarketSchema'
+import { contributorNames, personName } from './scripts/utils/people'
 import { sortPackageIds } from './scripts/utils/order'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -170,11 +171,8 @@ function pluginIPEPluginRegistry(options: {
           version: packageJson.version || '0.0.0',
           description:
             ipeConfig.description || packageJson.description || undefined,
-          // 处理 author 字段：可能是字符串或对象
-          author:
-            typeof packageJson.author === 'string'
-              ? packageJson.author
-              : packageJson.author?.name || undefined,
+          author: personName(packageJson.author),
+          contributors: contributorNames(packageJson),
           license: packageJson.license || undefined,
           category: ipeConfig.categories?.[0],
           categories: ipeConfig.categories?.length ? ipeConfig.categories : undefined,

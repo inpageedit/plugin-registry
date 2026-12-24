@@ -158,6 +158,7 @@ pnpm run clean
   "version": "1.0.0",
   "description": "插件描述",
   "author": "作者名称",
+  "contributors": ["贡献者名称"],
   "license": "MIT",
   "peerDependencies": {
     "@inpageedit/core": "^1.0.0-alpha.0"
@@ -188,6 +189,8 @@ pnpm run clean
 #### 配置字段说明
 
 - **`peerDependencies`**（必需）：插件兼容的 InPageEdit 版本。只用 engine 能力的插件可以写 `@inpageedit/engine`。插件市场按 npm 规则比较版本，`^1.0.0` 不匹配 `1.0.0-alpha.0` 这样的预发布版本，所以写 `^1.0.0-alpha.0`（匹配 1.0 的预发布版和之后所有 1.x）。缺少它时构建失败。
+
+- **`contributors`**（可选）：贡献者，写法与 npm 相同（字符串或 `{ "name", "url" }`）。插件市场只显示名字，列在 `author` 之后，同名只显示一次。
 
 - **`loader`**：生产环境的加载器配置（必需）
 
