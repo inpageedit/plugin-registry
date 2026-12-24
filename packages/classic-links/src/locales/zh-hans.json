@@ -1,7 +1,8 @@
 {
   "title": "经典链接",
-  "quickEditText": "将段落和差异页版本标题的快速编辑恢复为文字链接",
+  "quickEditText": "将段落编辑旁的快速编辑恢复为文字链接",
   "articleEditText": "将正文中的快速编辑图标恢复为方括号文字链接",
+  "diffEditText": "将差异页版本标题的快速编辑恢复为文字链接",
   "nativeDiff": "通过原生差异链接和历史比较按钮打开快速差异",
   "quickEdit": "快速编辑"
 }

@@ -67,6 +67,7 @@ export default {
       schema: ctx.Schema.object({
         quickEditText: ctx.Schema.boolean().default(true),
         articleEditText: ctx.Schema.boolean().default(true),
+        diffEditText: ctx.Schema.boolean().default(true),
         nativeDiff: ctx.Schema.boolean().default(true),
       }),
       form: {
@@ -75,6 +76,7 @@ export default {
         fields: [
           { key: 'quickEditText', type: 'boolean', label: '.quickEditText' },
           { key: 'articleEditText', type: 'boolean', label: '.articleEditText' },
+          { key: 'diffEditText', type: 'boolean', label: '.diffEditText' },
           { key: 'nativeDiff', type: 'boolean', label: '.nativeDiff' },
         ],
       },
@@ -93,9 +95,13 @@ export default {
     // MediaWiki wraps the edit link in each native revision title in .mw-diff-edit.
     // Like section editing, this is an edit control, not an ordinary article link.
     const editContainer = (link: HTMLAnchorElement) => link.closest('.mw-editsection, .mw-diff-edit')
-    const editEnabled = (link: HTMLAnchorElement) =>
-      !link.closest('#pagehistory, .ipe-quick-edit-history') &&
-      prefs.get(editContainer(link) ? 'quickEditText' : 'articleEditText')
+    const editEnabled = (link: HTMLAnchorElement) => {
+      if (link.closest('#pagehistory, .ipe-quick-edit-history')) return false
+      const container = editContainer(link)
+      return prefs.get(container?.matches('.mw-diff-edit')
+        ? 'diffEditText'
+        : container ? 'quickEditText' : 'articleEditText')
+    }
     const clearLink = (link: HTMLAnchorElement) => {
       const entry = labels.get(link)
       if (!entry) return
@@ -170,7 +176,7 @@ export default {
     })
     const syncEdit = () => {
       observer.disconnect()
-      if (!active || (!prefs.get('quickEditText') && !prefs.get('articleEditText'))) return clear()
+      if (!active || (!prefs.get('quickEditText') && !prefs.get('articleEditText') && !prefs.get('diffEditText'))) return clear()
       for (const link of labels.keys()) if (!editEnabled(link)) clearLink(link)
       scan(root)
       observer.observe(root, { childList: true, subtree: true })
@@ -213,6 +219,7 @@ export default {
     })
     prefs.watch('quickEditText', syncEdit)
     prefs.watch('articleEditText', syncEdit)
+    prefs.watch('diffEditText', syncEdit)
     prefs.watch('nativeDiff', syncDiff)
     ctx.on('i18n/changed', syncLocale)
     void localeReady.then(syncLocale)
