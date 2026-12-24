@@ -391,7 +391,7 @@
   },
   "quickDiffUI": {
     "quickDiff": "比较版本",
-    "diff": "查看差异",
+    "diff": "先对照改动，还不提交",
     "noChanges": "比较结果未显示文本变化",
     "loading": "正在比较…",
     "differences": "文本差异",
@@ -441,16 +441,16 @@
       "noRight": "当前账号可能无权编辑此页。能否保存由 Wiki 判定。"
     },
     "sectionTitlePlaceholder": "输入新章节的二级标题",
-    "reloadAfterSave": "保存后重载当前页面",
+    "reloadAfterSave": "等保存成功再刷新本页",
     "confirmClose": {
-      "title": "编辑尚未保存",
-      "content": "关闭此窗口会丢失其中尚未保存的改动。是否继续？",
-      "giveUp": "放弃未保存的改动并关闭",
-      "continue": "保留草稿并继续编辑"
+      "title": "草稿还没保存",
+      "content": "这些改动还在编辑窗里。现在关掉，未保存的内容会丢失。",
+      "giveUp": "放弃草稿并关闭窗口",
+      "continue": "先不关闭，继续编辑"
     },
     "saved": {
       "title": "Wiki 已接受编辑",
-      "content": "此编辑已保存。",
+      "content": "Wiki 已保存这次编辑。",
       "notReloaded": "编辑已保存。其他编辑窗仍打开，本页未重载。"
     },
     "error": {
@@ -476,14 +476,14 @@
     "loading": "正在读取页面…",
     "revision": "修订 {id}",
     "sectionTitle": "新章节标题",
-    "leaveWarning": "本页有未保存的编辑，离开可能丢失改动。",
+    "leaveWarning": "草稿还没保存，离开页面可能丢失本次改动。",
     "conflict": {
       "title": "站点内容已变化",
       "content": "已载入最新页面状态。请先核对差异并合并他人的修改，再提交你的文本。",
       "reopenSection": "章节编号可能已变化。请先复制草稿，再从最新页面打开对应章节。"
     },
     "tab": {
-      "edit": "编辑正文"
+      "edit": "继续编辑草稿"
     },
     "reauth": {
       "title": "保存 {target} 前需重新认证",
@@ -515,7 +515,7 @@
     "success": "Wiki 已将 {from} 移至 {to}。附带页面的结果请在站点核对。"
   },
   "quickPreviewUI": {
-    "preview": "快速预览",
+    "preview": "只是看看，还没有提交",
     "title": {
       "loading": "正在生成预览…",
       "loaded": "预览 · {title}",
@@ -671,9 +671,9 @@
     "loadMore": "继续读取列表",
     "empty": "当前无可显示项",
     "tab": {
-      "templates": "所用模板",
-      "images": "所用文件",
-      "backlinks": "链入页面"
+      "templates": "查看已保存页面用的模板",
+      "images": "查看已保存页面用的文件",
+      "backlinks": "查看哪些页面链入这里"
     },
     "missing": "目标未找到",
     "openFilePage": "在 Wiki 查看文件描述页",
@@ -774,8 +774,8 @@
     "install": "已核对来源并安装",
     "summary": "编辑摘要",
     "reason": "操作理由",
-    "watchlist": "监视设置",
-    "minorEdit": "标记为小编辑",
+    "watchlist": "保存时如何处理监视",
+    "minorEdit": "保存时标记为小编辑",
     "success": "已完成",
     "warning": "警告",
     "attention": "请留意",
@@ -791,9 +791,9 @@
     },
     "watchlistActionShort": {
       "preferences": "按 Wiki 偏好处理",
-      "nochange": "保持现有监视状态",
-      "watch": "将此页加入监视",
-      "unwatch": "将此页移出监视"
+      "nochange": "保留现有监视设置",
+      "watch": "保存时加入监视",
+      "unwatch": "保存时移出监视"
     },
     "confirm": "确认执行此操作",
     "retry": "重新尝试此操作",
