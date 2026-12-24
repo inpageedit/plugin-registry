@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-classic-links",
   "description": "Restore classic text quick-edit links in section headings, diff revision headers, and article content, and let native diff links open Quick Diff. Four independent options.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
