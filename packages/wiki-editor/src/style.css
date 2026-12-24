@@ -1,0 +1,69 @@
+/* WikiEditor's own colors follow the skin at best, and some skins (MoeSkin) get a stylesheet with
+   light colors compiled in, so overriding Codex variables is not enough. Paint the toolbar with
+   IPE's tokens to match the window around it. */
+.ipe-ui .wikiEditor-ui .wikiEditor-ui-view,
+.ipe-ui .wikiEditor-ui .wikiEditor-ui-top,
+.ipe-ui .wikiEditor-ui-toolbar .sections .section,
+.ipe-ui .wikiEditor-ui-toolbar .group,
+.ipe-ui .wikiEditor-ui-toolbar .section-secondary .group,
+.ipe-ui .wikiEditor-ui-toolbar .page-table td,
+.ipe-ui .wikiEditor-ui-toolbar .page-characters div span {
+  border-color: var(--ipe-color-border);
+}
+
+.ipe-ui .wikiEditor-ui-controls,
+.ipe-ui .wikiEditor-ui-toolbar {
+  background-color: var(--ipe-color-surface);
+}
+
+.ipe-ui .wikiEditor-ui-toolbar .tabs span.tab a,
+.ipe-ui .wikiEditor-ui-toolbar .tabs span.tab a:visited {
+  color: var(--ipe-color-link);
+}
+
+.ipe-ui .wikiEditor-ui-toolbar .group .label,
+.ipe-ui .wikiEditor-ui-toolbar .page-table th {
+  color: var(--ipe-color-muted);
+}
+
+.ipe-ui .wikiEditor-ui-toolbar .tabs span.tab a.current,
+.ipe-ui .wikiEditor-ui-toolbar .tabs span.tab a.current:visited,
+.ipe-ui .wikiEditor-ui-toolbar .group .tool-select .label,
+.ipe-ui .wikiEditor-ui-toolbar .group .tool-select .options .option,
+.ipe-ui .wikiEditor-ui-toolbar .booklet > .index > div,
+.ipe-ui .wikiEditor-ui-toolbar .page-table td,
+.ipe-ui .wikiEditor-ui-toolbar .page-characters div span {
+  color: var(--ipe-color-text);
+}
+
+.ipe-ui .wikiEditor-ui-toolbar .group .tool-select .options {
+  background-color: var(--ipe-color-bg);
+  border-color: var(--ipe-color-border);
+}
+
+.ipe-ui .wikiEditor-ui-toolbar .group .tool-select .menu .options .option:hover,
+.ipe-ui .wikiEditor-ui-toolbar .booklet > .index > div:hover,
+.ipe-ui .wikiEditor-ui-toolbar .booklet > .index > .current,
+.ipe-ui .wikiEditor-ui-toolbar .page-characters div span:hover,
+.ipe-ui .wikiEditor-ui-toolbar .page-characters div .wikiEditor-character-highlighted {
+  background-color: var(--ipe-color-primary-soft);
+  color: var(--ipe-color-text);
+}
+
+/* Icons are black images. Skins may invert them for their own dark mode, so set both themes. */
+.ipe-ui .wikiEditor-ui-toolbar .tool .oo-ui-iconElement-icon:not(.oo-ui-image-invert),
+.ipe-ui .wikiEditor-ui-toolbar .tabs span.tab a::before,
+.ipe-ui .wikiEditor-ui-toolbar .group .tool-select .label::after {
+  filter: none;
+}
+
+[data-ipe-theme='dark'] .ipe-ui .wikiEditor-ui-toolbar .tool .oo-ui-iconElement-icon:not(.oo-ui-image-invert),
+[data-ipe-theme='dark'] .ipe-ui .wikiEditor-ui-toolbar .tabs span.tab a::before,
+[data-ipe-theme='dark'] .ipe-ui .wikiEditor-ui-toolbar .group .tool-select .label::after {
+  filter: invert(1);
+}
+
+[data-ipe-theme='dark'] .ipe-ui .wikiEditor-ui-toolbar .tool-button:hover,
+[data-ipe-theme='dark'] .ipe-ui .wikiEditor-ui-toolbar .tool > .oo-ui-buttonElement-button:hover {
+  background-color: rgb(255 255 255 / 0.1);
+}

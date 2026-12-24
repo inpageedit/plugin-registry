@@ -1,3 +1,5 @@
+import './style.css'
+
 import type { ForkScope, InPageEdit } from '@inpageedit/core'
 
 declare global {
