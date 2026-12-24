@@ -2,7 +2,7 @@
 
 Restore InPageEdit v2-style entries with three independent options (enabled by default):
 
-- **Section headings:** show “ | Quick edit” beside the native edit link. The pipe is a native MediaWiki divider, independent of the quick-edit link.
+- **Section headings:** show “ | Quick edit” beside the native edit link. Use the native MediaWiki divider independently of the quick-edit link on legacy markup, and preserve MediaWiki’s generated punctuation on newer skins.
 - **Article content:** show “[Quick edit]” beside edit links, including red links if IPE is configured to decorate them. The brackets are independent of the link.
 - **Native diff links:** open Quick Diff using the original diff links and history comparison buttons, without creating another visible icon. Modified clicks retain native navigation.
 

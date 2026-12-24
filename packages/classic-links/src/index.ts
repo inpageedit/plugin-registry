@@ -8,6 +8,7 @@ const namespace = 'classicLinks'
 const editSelector = 'a.ipe-in-article-link.ipe-quick-edit-link:has(> svg)'
 const editClass = 'ipe-classic-edit-text'
 const dividerClass = 'ipe-classic-edit-divider'
+const nativePunctuationClass = 'ipe-classic-edit-native-punctuation'
 const bracketClass = 'ipe-classic-edit-bracket'
 const diffClass = 'ipe-classic-native-diff'
 const diffSelector = 'a.ipe-in-article-link.ipe-quick-diff-link'
@@ -22,13 +23,32 @@ function dividerText(link: HTMLAnchorElement): string {
   return link.closest('.mw-editsection')?.querySelector('.mw-editsection-divider:not(.' + dividerClass + ')')?.textContent || ' | '
 }
 
+function sectionUsesGeneratedPunctuation(section: Element): boolean {
+  // T268900 moved separators/brackets to CSS but kept the old HTML (hidden).
+  // T432071 subsequently moved the bracket rules from the wrapper to the links.
+  const visibleBracket = [...section.querySelectorAll('.mw-editsection-bracket')].some((element) => {
+    const style = getComputedStyle(element)
+    return style.display !== 'none' && style.visibility !== 'hidden'
+  })
+  if (visibleBracket) return false
+  const hasBracket = (element: Element | undefined, pseudo: '::before' | '::after', bracket: string) => {
+    if (!element) return false
+    const style = getComputedStyle(element, pseudo)
+    return style.display !== 'none' && style.visibility !== 'hidden' && style.content.includes(bracket)
+  }
+  const links = [...section.querySelectorAll('a')]
+  const first = links.find((link) => !link.matches('.ipe-in-article-link'))
+  return (hasBracket(section, '::before', '[') || hasBracket(first, '::before', '[')) &&
+    (hasBracket(section, '::after', ']') || hasBracket(links.at(-1), '::after', ']'))
+}
+
 function historyQuickDiffButton(native: Element): HTMLElement | null {
   const adjacent = native.nextElementSibling
   // QuickDiffUI mounts a Solid component with ctx.mount, which inserts a
-  // display:contents div around it. A direct adjacent span is also supported.
+  // display:contents holder around it. A direct adjacent span is also supported.
   const control = adjacent?.matches('.ipe-quick-diff-history')
     ? adjacent
-    : adjacent?.matches('div')
+    : adjacent?.matches('div, span')
       ? adjacent.querySelector(':scope > .ipe-quick-diff-history:only-child')
       : null
   return control?.querySelector<HTMLButtonElement>(':scope > button[type="button"]') ?? null
@@ -62,8 +82,9 @@ export default {
 
     const labels = new Map<HTMLAnchorElement, {
       label: HTMLSpanElement
-      prefix: HTMLSpanElement
+      prefix?: HTMLSpanElement
       suffix?: HTMLSpanElement
+      section: Element | null
     }>()
     let active = true
     const root = document.documentElement
@@ -76,10 +97,10 @@ export default {
     const clearLink = (link: HTMLAnchorElement) => {
       const entry = labels.get(link)
       if (!entry) return
-      entry.prefix.remove()
+      entry.prefix?.remove()
       entry.suffix?.remove()
       entry.label.remove()
-      link.classList.remove(editClass)
+      link.classList.remove(editClass, nativePunctuationClass)
       labels.delete(link)
     }
     const clear = () => {
@@ -96,37 +117,38 @@ export default {
       if (!link.isConnected || !editEnabled(link) || labels.has(link) || link.textContent?.trim()) return
       // Preserve the actual IPE anchor, including its original click handler.
       const label = document.createElement('span')
-      const section = isSection(link)
+      const section = link.closest('.mw-editsection')
+      const nativePunctuation = section && sectionUsesGeneratedPunctuation(section)
       const prefix = section
-        ? punctuation('mw-editsection-divider ' + dividerClass, dividerText(link))
+        ? nativePunctuation ? undefined : punctuation('mw-editsection-divider ' + dividerClass, dividerText(link))
         : punctuation(bracketClass, '[')
       const suffix = section ? undefined : punctuation(bracketClass, ']')
       label.textContent = text()
       label.className = 'ipe-classic-edit-label'
-      link.before(prefix)
+      if (prefix) link.before(prefix)
       if (suffix) link.after(suffix)
       link.append(label)
       link.classList.add(editClass)
-      labels.set(link, { label, prefix, suffix })
+      if (nativePunctuation) link.classList.add(nativePunctuationClass)
+      labels.set(link, { label, prefix, suffix, section })
     }
     const scan = (parent: Element) => {
       if (parent.matches(editSelector)) decorate(parent as HTMLAnchorElement)
       parent.querySelectorAll<HTMLAnchorElement>(editSelector).forEach(decorate)
     }
     const observer = new MutationObserver((records) => {
-      for (const [link, { label, prefix, suffix }] of labels) {
+      for (const [link, { label, prefix, suffix, section }] of labels) {
         if (!link.isConnected || !editEnabled(link)) {
           clearLink(link)
           continue
         }
-        const section = isSection(link)
-        if (section === !!suffix) {
+        if (section !== link.closest('.mw-editsection')) {
           // A client-side update moved this link between a heading and the article.
           clearLink(link)
           decorate(link)
           continue
         }
-        if (prefix.nextElementSibling !== link) link.before(prefix)
+        if (prefix && prefix.nextElementSibling !== link) link.before(prefix)
         if (suffix && suffix.previousElementSibling !== link) link.after(suffix)
         if (label.parentElement !== link) link.append(label)
       }
@@ -151,7 +173,7 @@ export default {
       // for keyboard and assistive-technology users too.
       for (const [link, { label, prefix, suffix }] of labels) {
         label.textContent = text()
-        if (!suffix) prefix.textContent = dividerText(link)
+        if (prefix && !suffix) prefix.textContent = dividerText(link)
       }
     }
 
