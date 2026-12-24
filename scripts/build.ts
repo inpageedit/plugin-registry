@@ -32,6 +32,7 @@ import {
   MarketRegistrySchema,
   type MarketPackage,
 } from "./utils/MarketSchema.js";
+import { contributorNames, personName } from "./utils/people.js";
 import { sortPackageIds } from "./utils/order.js";
 
 const PKGS_DIR = resolve(ROOT_DIR, "packages");
@@ -51,6 +52,7 @@ interface PackageJson {
   version?: string;
   description?: string;
   author?: string | { name?: string };
+  contributors?: (string | { name?: string })[];
   license?: string;
   homepage?: string;
   repository?: string | { url?: string };
@@ -136,8 +138,8 @@ function toRegistryPackage(
     package_name: pkg.name,
     version: pkg.version || "0.0.0",
     description: ipe.description || pkg.description || null,
-    author:
-      typeof pkg.author === "string" ? pkg.author : pkg.author?.name || null,
+    author: personName(pkg.author) || null,
+    contributors: contributorNames(pkg),
     license: pkg.license || null,
     homepage: pkg.homepage || null,
     repository:

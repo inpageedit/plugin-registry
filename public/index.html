@@ -988,6 +988,7 @@
           localized(pkg, 'name'),
           pkg.package_name,
           pkg.author,
+          ...(pkg.contributors || []),
           pkg.description,
           localized(pkg, 'description'),
         ]
@@ -1013,6 +1014,8 @@
           [t('repository'), safeUrl(pkg.repository)],
         ].filter(([, url]) => url)
 
+        const people = [pkg.author, ...(pkg.contributors || [])].filter(Boolean).join(', ')
+
         const badges = [
           pkg.verified
             ? `<span class="tag is-success">${icon('badge')}${t('verified')}</span>`
@@ -1037,7 +1040,7 @@
               </div>
               <p class="card-desc">${esc(localized(pkg, 'description') || t('noDescription'))}</p>
               <ul class="card-meta">
-                ${pkg.author ? `<li>${icon('user')}${esc(pkg.author)}</li>` : ''}
+                ${people ? `<li>${icon('user')}${esc(people)}</li>` : ''}
                 ${pkg.license ? `<li>${icon('license')}${esc(pkg.license)}</li>` : ''}
                 ${pkg.package_name ? `<li>${icon('package')}<code>${esc(pkg.package_name)}</code></li>` : ''}
               </ul>
