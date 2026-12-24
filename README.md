@@ -115,7 +115,8 @@ pnpm run build
 
 1. 构建所有插件
 2. 把每个插件的 `package.json` 和 `files` 复制到 `dist/v2/<id>/`
-3. 生成插件注册表 `dist/registry.v2.json`，并按 1.0 插件市场的 schema 校验
+3. 把插件的 `README.md` 编译成 `dist/v2/<id>/index.html`，见[插件文档](#插件文档)
+4. 生成插件注册表 `dist/registry.v2.json`，并按 1.0 插件市场的 schema 校验
 
 `pnpm run validate` 再检查一遍 `dist/registry.v2.json` 的格式和它引用的每个文件是否存在。
 
@@ -209,6 +210,16 @@ pnpm run clean
 > 1. 从 `loader` 配置推断源文件路径（如 `dist/index.js` → `src/index.ts`）
 > 2. 自动检测 `src/` 目录下符合命名规则的文件（如 `index.ts`、`main.ts`、`style.scss` 等）
 
+### 插件文档
+
+在插件目录里放一份 `README.md`，构建时会编译成 `v2/<id>/index.html`，注册表首页的插件卡片上会出现「文档」按钮。没有 `README.md` 的插件不受影响。
+
+- 页面顶部固定显示取自 `package.json` 的名称、版本、描述、作者等资料，所以开头的一级标题会被去掉。
+- 支持 GFM 的表格、任务列表、删除线和裸链接。**不支持 HTML 标签**，写了会原样显示成文字。
+- 图片可以用相对路径，构建时一起复制；引用的图片不存在时构建失败。其他相对链接指向 GitHub 上的源文件。
+
+`pnpm dev` 启动后，点首页的「文档」按钮，或直接打开 <http://localhost:1029/packages/插件id/> 预览，保存 `README.md` 后自动刷新。
+
 ### 插件顺序
 
 插件市场按注册表中的顺序列出插件，顺序由 `package-order.txt` 决定。每行写一个插件 id（`packages/` 下的目录名），`*` 匹配任意字符：
@@ -234,7 +245,7 @@ pnpm run clean
 | `manifest_version` | 固定为 2                                                                                                      |
 | `base_url`         | 插件文件的基础路径，`./v2/`                                                                                   |
 | `generated_at`     | 构建时间（ISO 8601），构建时自动写入                                                                          |
-| `packages`         | 插件数组；每项的 `source` 为 `{ "type": "files", "loader": {...} }`，并带 `package_name`、`peer_dependencies` |
+| `packages`         | 插件数组；每项的 `source` 为 `{ "type": "files", "loader": {...} }`，并带 `package_name`、`peer_dependencies`；有文档时带 `readme`（相对 `base_url`） |
 
 ## 📄 许可证
 

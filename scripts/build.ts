@@ -10,6 +10,7 @@
  *     i18n/                 0.19 UI strings; 0.19 reads /i18n/index.json at a fixed URL
  *   dist/registry.v2.json   built from packages/ for InPageEdit 1.0
  *   dist/v2/<id>/...        plugin files, `base_url: "./v2/"`
+ *   dist/v2/<id>/index.html its rendered README.md, if it has one
  *
  * Keep v2 files under v2/: 0.19 caches registry.v1.json for a day, and an old copy still resolves
  * plugin files at the root. Serving 1.0 plugins there would load them into 0.19.
@@ -33,6 +34,7 @@ import {
   type MarketPackage,
 } from "./utils/MarketSchema.js";
 import { sortPackageIds } from "./utils/order.js";
+import { buildReadme } from "./readme/render.js";
 
 const PKGS_DIR = resolve(ROOT_DIR, "packages");
 const REGISTRY_TEMPLATE = resolve(
@@ -126,6 +128,7 @@ function toRegistryPackage(
   id: string,
   pkg: PackageJson,
   verified: Set<string>,
+  readme?: string,
 ): MarketPackage {
   const ipe = pkg.$ipe!;
   const loader = ipe.loader!;
@@ -144,6 +147,7 @@ function toRegistryPackage(
       typeof pkg.repository === "string"
         ? pkg.repository
         : pkg.repository?.url || null,
+    readme: readme && `${id}/${readme}`,
     // `category` is the first of `categories`: released 1.0.x cores read only `category`
     category: ipe.categories?.[0] || null,
     categories: ipe.categories?.length ? ipe.categories : undefined,
@@ -181,12 +185,15 @@ async function readVerified(
   return new Set(ids);
 }
 
-async function generateRegistry(packages: Map<string, PackageJson>) {
+async function generateRegistry(
+  packages: Map<string, PackageJson>,
+  verified: Set<string>,
+  readmes: Map<string, string | undefined>,
+) {
   const registry = JSON.parse(await readFile(REGISTRY_TEMPLATE, "utf-8"));
   registry.generated_at = new Date().toISOString();
-  const verified = await readVerified(packages);
   registry.packages = [...packages].map(([id, pkg]) =>
-    toRegistryPackage(id, pkg, verified),
+    toRegistryPackage(id, pkg, verified, readmes.get(id)),
   );
   // Fail the build rather than publish a registry the store rejects as a whole
   MarketRegistrySchema.parse(registry);
@@ -218,6 +225,7 @@ async function main() {
   const ids = await getPackageIds();
   const packages = new Map<string, PackageJson>();
   for (const id of ids) packages.set(id, await readPackageJson(id));
+  const verified = await readVerified(packages);
   consola.info(`Found ${ids.length} packages: ${ids.join(", ")}`);
 
   await run("pnpm", [
@@ -228,12 +236,23 @@ async function main() {
   await cp(resolve(ROOT_DIR, "public"), DIST_DIR, { recursive: true });
   await extractLegacyFiles();
 
+  const readmes = new Map<string, string | undefined>();
   for (const [id, pkg] of packages) {
     await validateLoaderFiles(id, pkg);
     await copyPackageFiles(id, pkg);
+    readmes.set(
+      id,
+      await buildReadme(
+        id,
+        pkg,
+        join(PKGS_DIR, id),
+        join(FILES_DIR, id),
+        verified.has(id),
+      ),
+    );
     consola.success(`  ${id}`);
   }
-  await generateRegistry(packages);
+  await generateRegistry(packages, verified, readmes);
 }
 
 main().catch((err) => {

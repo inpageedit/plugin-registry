@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, Plugin } from 'vite'
 import type {
@@ -6,6 +7,8 @@ import type {
   MarketPackageLoader,
 } from './scripts/utils/MarketSchema'
 import { sortPackageIds } from './scripts/utils/order'
+import { README_PAGE, README_SOURCE } from './scripts/readme/render'
+import { readmePreview } from './scripts/readme/vite-plugin'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -176,6 +179,9 @@ function pluginIPEPluginRegistry(options: {
               ? packageJson.author
               : packageJson.author?.name || undefined,
           license: packageJson.license || undefined,
+          readme: existsSync(join(packageDir, README_SOURCE))
+            ? `packages/${entry.name}/${README_PAGE}`
+            : undefined,
           category: ipeConfig.categories?.[0],
           categories: ipeConfig.categories?.length ? ipeConfig.categories : undefined,
           i18n: ipeConfig.i18n,
@@ -443,6 +449,7 @@ export default defineConfig(async () => {
         entriesPattern: [/^(index|main)\.(js|ts|tsx)$/],
         styleEntriesPattern: [/(index|styles?)\.(css|scss|less|styl|sass)$/],
       }),
+      readmePreview(resolve(import.meta.dirname, 'packages')),
     ],
     server: {
       port: 1029,
