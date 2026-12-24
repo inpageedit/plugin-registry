@@ -6,6 +6,7 @@
     "target": "ES2020",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "skipLibCheck": true,
     "types": ["node"],
     "lib": ["ESNext"]
   }
