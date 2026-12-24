@@ -113,6 +113,23 @@ export function spreadOf(
   }
 }
 
+/** An expanded group is safe to keep visible only if it fits inside the viewport. */
+export function fitsViewport(
+  rect: { left: number; top: number; right: number; bottom: number },
+  width: number,
+  height: number,
+  margin = 8,
+) {
+  return (
+    rect.right > rect.left &&
+    rect.bottom > rect.top &&
+    rect.left >= margin &&
+    rect.top >= margin &&
+    rect.right <= width - margin &&
+    rect.bottom <= height - margin
+  )
+}
+
 /**
  * The icon colour that reads on a button of colour `hex` (#rrggbb): black or white, whichever has
  * the higher WCAG contrast against it.

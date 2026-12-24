@@ -135,6 +135,24 @@
   transform: translate3d(0, -100%, 0);
 }
 
+/* Independently keep opted-in groups open while their expanded bounds fit. The core toggler
+   continues to control the other group; hover, dragging and spinner behaviour remain available. */
+#ipe-edit-toolbox[data-tbp-pinned~='group1'] .ipe-toolbox__group--group1,
+#ipe-edit-toolbox[data-tbp-pinned~='group2'] .ipe-toolbox__group--group2 {
+  visibility: visible;
+  pointer-events: auto;
+  transform: scaleZ(1);
+}
+#ipe-edit-toolbox[data-tbp-pinned~='group1']:not(.ipe-is-persistent, .ipe-is-hovered)
+  .ipe-toolbox__group--group1
+  .ipe-toolbox__item,
+#ipe-edit-toolbox[data-tbp-pinned~='group2']:not(.ipe-is-persistent, .ipe-is-hovered)
+  .ipe-toolbox__group--group2
+  .ipe-toolbox__item {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
 /* Fidget spinner (see spinner.ts): the buttons stay out while they spin */
 #ipe-edit-toolbox.tbp-is-spinning .ipe-toolbox__group {
   visibility: visible;

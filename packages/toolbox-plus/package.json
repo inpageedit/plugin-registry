@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-toolbox-plus",
   "description": "Drag the toolbox anywhere on the screen, reorder and recolour its buttons, and let them spread out along an edge.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
@@ -56,5 +56,11 @@
     "name": "dragon-fish",
     "url": "https://github.com/dragon-fish"
   },
+  "contributors": [
+    {
+      "name": "Hoshi4mi",
+      "url": "https://github.com/lovelyCARDINAL"
+    }
+  ],
   "license": "MIT"
 }
