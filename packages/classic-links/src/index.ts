@@ -22,6 +22,18 @@ function dividerText(link: HTMLAnchorElement): string {
   return link.closest('.mw-editsection')?.querySelector('.mw-editsection-divider:not(.' + dividerClass + ')')?.textContent || ' | '
 }
 
+function historyQuickDiffButton(native: Element): HTMLElement | null {
+  const adjacent = native.nextElementSibling
+  // QuickDiffUI mounts a Solid component with ctx.mount, which inserts a
+  // display:contents div around it. A direct adjacent span is also supported.
+  const control = adjacent?.matches('.ipe-quick-diff-history')
+    ? adjacent
+    : adjacent?.matches('div')
+      ? adjacent.querySelector(':scope > .ipe-quick-diff-history:only-child')
+      : null
+  return control?.querySelector<HTMLButtonElement>(':scope > button[type="button"]') ?? null
+}
+
 function isPlainClick(event: MouseEvent): boolean {
   return !event.defaultPrevented && event.button === 0 &&
     !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey
@@ -153,7 +165,7 @@ export default {
       const next = native.nextElementSibling
       const quick = native instanceof HTMLAnchorElement
         ? next?.matches(diffSelector) ? next : null
-        : next?.matches('.ipe-quick-diff-history') ? next.querySelector('button') : null
+        : historyQuickDiffButton(native)
       if (!(quick instanceof HTMLElement)) return
       event.preventDefault()
       quick.click()
