@@ -13,9 +13,12 @@ declare module '@inpageedit/core' {
   }
 }
 
+/** The editor's own theme setting (`light`, `dark` or `auto`), saved by its settings dialog */
+const THEME_SETTING_KEY = 'codemirror-mediawiki-theme'
+
 export default {
   name: 'code-mirror-v6',
-  inject: ['quickEditUI'],
+  inject: ['quickEditUI', 'theme'],
   apply: (ctx: InPageEdit) => {
     ctx.set('plugin:code-mirror-v6', ctx.scope)
 
@@ -35,6 +38,23 @@ export default {
           return pkg.CodeMirror
         })()
 
+    const mirrors = new Map<HTMLTextAreaElement, any>()
+    /**
+     * The editor's `auto` only knows the dark mode markers of MediaWiki core skins, and never
+     * IPE's own theme setting. Follow IPE instead, unless the user picked a theme in the editor.
+     */
+    const syncTheme = (mirror: any) => {
+      if ((localStorage.getItem(THEME_SETTING_KEY) || 'auto') === 'auto') {
+        mirror.setTheme(ctx.theme.currentTheme)
+      }
+    }
+    ctx.on('theme/changed', () => {
+      for (const [textarea, mirror] of mirrors) {
+        if (textarea.isConnected) syncTheme(mirror)
+        else mirrors.delete(textarea)
+      }
+    })
+
     ctx.on(
       'quick-edit-ui/opened',
       async ({ textarea, session: { wikiPage: { contentmodel, ns, title } } }) => {
@@ -49,6 +69,10 @@ export default {
           page: title,
           extensions: pluginWikiEditor?.isActive ? ['wikiEditor'] : [],
         })
+        if (mirror) {
+          mirrors.set(textarea, mirror)
+          syncTheme(mirror)
+        }
         const view = mirror?.view
         const height = view?.dom.style.height
         if (
