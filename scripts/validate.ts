@@ -18,7 +18,7 @@ async function main() {
   for (const pkg of registry.packages) {
     if (pkg.source.type !== 'files') continue
     const { entry, styles } = pkg.source.loader
-    for (const file of [...(entry ? [entry] : []), ...(styles ?? [])]) {
+    for (const file of [...(entry ? [entry] : []), ...(styles ?? []), ...(pkg.readme ? [pkg.readme] : [])]) {
       if (!(await stat(resolve(base, file)).catch(() => null))) missing.push(`${pkg.id}: ${file}`)
     }
   }

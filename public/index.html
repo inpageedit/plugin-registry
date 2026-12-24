@@ -483,6 +483,46 @@
         border-top: 2px dashed var(--ipe-color-border);
       }
 
+      /* ===== README dialog ===== */
+      #readme {
+        width: min(920px, calc(100vw - 24px));
+        height: min(860px, calc(100dvh - 32px));
+        padding: 0;
+        overflow: hidden;
+        color: inherit;
+      }
+      #readme[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      #readme::backdrop {
+        background: rgba(12, 14, 18, 0.5);
+      }
+      body:has(#readme[open]) {
+        overflow: hidden;
+      }
+      .readme-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 2px solid var(--ipe-color-border);
+      }
+      .readme-bar b {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 800 17px var(--ipe-font-display);
+      }
+      #readme iframe {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        border: 0;
+      }
+
       /* ===== States ===== */
       .state {
         padding: 56px 20px;
@@ -649,6 +689,8 @@
       </footer>
     </div>
 
+    <dialog id="readme" class="brick"></dialog>
+
     <script>
       const REGISTRY_URL = new URL('registry.v2.json', location.href).href
 
@@ -681,6 +723,9 @@
           deprecated: 'Deprecated',
           insecure: 'Insecure',
           noDescription: 'This brick has no description yet.',
+          readme: 'Docs',
+          openPage: 'Open in a new tab',
+          close: 'Close',
           homepage: 'Homepage',
           repository: 'Repository',
           emptyTitle: 'No brick found',
@@ -716,6 +761,9 @@
           deprecated: '已弃用',
           insecure: '不安全',
           noDescription: '这块积木还没有介绍。',
+          readme: '文档',
+          openPage: '在新标签页打开',
+          close: '关闭',
           homepage: '主页',
           repository: '仓库',
           emptyTitle: '没有找到这块积木',
@@ -751,6 +799,9 @@
           deprecated: '已棄用',
           insecure: '不安全',
           noDescription: '這塊積木還沒有介紹。',
+          readme: '說明',
+          openPage: '在新分頁開啟',
+          close: '關閉',
           homepage: '首頁',
           repository: '儲存庫',
           emptyTitle: '找不到這塊積木',
@@ -786,6 +837,9 @@
           deprecated: '非推奨',
           insecure: '安全でない',
           noDescription: 'このブロックにはまだ説明がありません。',
+          readme: 'ドキュメント',
+          openPage: '新しいタブで開く',
+          close: '閉じる',
           homepage: 'ホームページ',
           repository: 'リポジトリ',
           emptyTitle: 'ブロックが見つかりません',
@@ -858,6 +912,10 @@
           '<path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7l4 0"/><path d="M9 11l4 0"/>',
         package:
           '<path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/>',
+        book: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>',
+        external:
+          '<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/>',
+        close: '<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>',
         file: '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>',
         link: '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
         badge:
@@ -1008,6 +1066,7 @@
         const base = new URL(state.registry.base_url || './', REGISTRY_URL)
         const loader = pkg.source?.type === 'files' ? pkg.source.loader : null
         const files = loader ? [loader.entry, ...(loader.styles || [])].filter(Boolean) : []
+        const readme = pkg.readme && safeUrl(new URL(pkg.readme, base).href)
         const links = [
           [t('homepage'), safeUrl(pkg.homepage)],
           [t('repository'), safeUrl(pkg.repository)],
@@ -1042,8 +1101,13 @@
                 ${pkg.package_name ? `<li>${icon('package')}<code>${esc(pkg.package_name)}</code></li>` : ''}
               </ul>
               ${
-                files.length || links.length
+                readme || files.length || links.length
                   ? `<div class="card-files">
+                      ${
+                        readme
+                          ? `<a class="btn is-small is-primary" data-readme="${esc(pkg.id)}" href="${esc(readme)}" target="_blank" rel="noopener">${icon('book')}${t('readme')}</a>`
+                          : ''
+                      }
                       ${files
                         .map((file) => {
                           const name = file.split('?')[0].split('/').pop()
@@ -1063,6 +1127,29 @@
           </article>
         `
       }
+
+      // A README opens in a dialog; Ctrl, Shift or middle click still open the page itself
+      const dialog = document.getElementById('readme')
+      document.getElementById('app').addEventListener('click', (e) => {
+        const link = e.target.closest('[data-readme]')
+        if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+        e.preventDefault()
+        const pkg = state.registry.packages.find(({ id }) => id === link.dataset.readme)
+        const title = localized(pkg, 'name') || pkg.id
+        // READMEs are third-party text: the frame may open links, nothing else
+        dialog.innerHTML = `
+          <div class="readme-bar">
+            <b>${esc(title)}</b>
+            <a class="btn is-small" href="${esc(link.href)}" target="_blank" rel="noopener" title="${t('openPage')}" aria-label="${t('openPage')}">${icon('external')}</a>
+            <button type="button" class="btn is-small" data-close title="${t('close')}" aria-label="${t('close')}">${icon('close')}</button>
+          </div>
+          <iframe src="${esc(link.href)}" title="${esc(title)}" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>`
+        dialog.showModal()
+      })
+      dialog.addEventListener('click', (e) => {
+        // The dialog's children cover it, so only a click on the backdrop has it as target
+        if (e.target === dialog || e.target.closest('[data-close]')) dialog.close()
+      })
 
       async function loadRegistry() {
         try {

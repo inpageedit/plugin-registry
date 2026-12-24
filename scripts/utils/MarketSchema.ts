@@ -41,6 +41,8 @@ export const MarketPackageSchema = z.object({
   license: optionalString,
   homepage: optionalString,
   repository: optionalString,
+  /** The rendered README page, relative to `base_url`; its raw HTML is disabled at build time */
+  readme: optionalString,
   /** The first of `categories`; released 1.0.x cores read only this */
   category: optionalString,
   categories: z.array(z.string()).nullish(),
