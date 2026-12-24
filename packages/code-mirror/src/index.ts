@@ -15,6 +15,8 @@ declare module '@inpageedit/core' {
 
 /** The editor's own theme setting (`light`, `dark` or `auto`), saved by its settings dialog */
 const THEME_SETTING_KEY = 'codemirror-mediawiki-theme'
+/** Hides the editor between mounting and taking IPE's theme */
+const THEMING_CLASS = 'ipe-code-mirror--theming'
 
 export default {
   name: 'code-mirror-v6',
@@ -43,10 +45,9 @@ export default {
      * The editor's `auto` only knows the dark mode markers of MediaWiki core skins, and never
      * IPE's own theme setting. Follow IPE instead, unless the user picked a theme in the editor.
      */
+    const followsIpe = () => (localStorage.getItem(THEME_SETTING_KEY) || 'auto') === 'auto'
     const syncTheme = (mirror: any) => {
-      if ((localStorage.getItem(THEME_SETTING_KEY) || 'auto') === 'auto') {
-        mirror.setTheme(ctx.theme.currentTheme)
-      }
+      if (followsIpe()) mirror.setTheme(ctx.theme.currentTheme)
     }
     ctx.on('theme/changed', () => {
       for (const [textarea, mirror] of mirrors) {
@@ -64,14 +65,23 @@ export default {
         // CodeMirror measures the textarea after adding its own DOM. With WikiEditor,
         // both briefly share a flex column and the textarea can shrink to its minimum.
         const textareaHeight = textarea.offsetHeight
-        const mirror = await CodeMirror.fromTextArea(textarea, contentmodel.toLowerCase(), {
-          ns,
-          page: title,
-          extensions: pluginWikiEditor?.isActive ? ['wikiEditor'] : [],
-        })
-        if (mirror) {
-          mirrors.set(textarea, mirror)
-          syncTheme(mirror)
+        // The editor is in the page, in its `auto` theme, while fromTextArea still awaits its
+        // config. Keep it invisible until syncTheme, or skins it misreads (MoeSkin dark) flash white.
+        const container = followsIpe() ? textarea.parentElement : null
+        container?.classList.add(THEMING_CLASS)
+        let mirror: any
+        try {
+          mirror = await CodeMirror.fromTextArea(textarea, contentmodel.toLowerCase(), {
+            ns,
+            page: title,
+            extensions: pluginWikiEditor?.isActive ? ['wikiEditor'] : [],
+          })
+          if (mirror) {
+            mirrors.set(textarea, mirror)
+            syncTheme(mirror)
+          }
+        } finally {
+          container?.classList.remove(THEMING_CLASS)
         }
         const view = mirror?.view
         const height = view?.dom.style.height
