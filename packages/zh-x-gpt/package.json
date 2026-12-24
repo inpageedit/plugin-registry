@@ -1,0 +1,45 @@
+{
+  "name": "ipe-plugin-zh-x-gpt",
+  "description": "Cautious Simplified Chinese interface for InPageEdit NEXT",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "unbuild --watch",
+    "build": "unbuild"
+  },
+  "$ipe": {
+    "name": "Cautious Simplified Chinese",
+    "description": "Rewrites built-in interface messages to clarify what actions do and where their effects apply.",
+    "categories": [
+      "fun"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "审慎简体中文",
+        "description": "重新撰写 IPE 内置界面文案，在提交、上传、安装和数据分享等场景说明影响范围。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.1.0"
+  }
+}
