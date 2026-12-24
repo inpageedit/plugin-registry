@@ -121,6 +121,7 @@ const CATEGORIES: Record<string, [label: string, color: string]> = {
   administration: ['Administration', '#607d8b'],
   theme: ['Theme', '#9c27b0'],
   skin: ['Theme', '#9c27b0'],
+  'language-pack': ['Language pack', '#3f51b5'],
   fun: ['Fun', '#e91e63'],
 }
 

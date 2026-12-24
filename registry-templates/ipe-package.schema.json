@@ -28,7 +28,7 @@
             },
             "categories": {
               "type": "array",
-              "description": "Plugin categories, most relevant first; the registry's `category` is the first one. Known values: editor, toolbox, administration, theme, fun (`skin` is treated as theme). Other values show as their raw key and filter as \"other\".",
+              "description": "Plugin categories, most relevant first; the registry's `category` is the first one. Known values: editor, toolbox, administration, theme, language-pack, fun (`skin` is treated as theme). Other values show as their raw key and filter as \"other\".",
               "items": {
                 "type": "string"
               },
