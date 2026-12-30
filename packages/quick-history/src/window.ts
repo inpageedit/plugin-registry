@@ -9,6 +9,7 @@ import {
 } from './history.js'
 import type { QuickHistoryOpenOptions } from './index.js'
 import type en from './locales/en.json'
+import { createPinBoard } from './pins.js'
 
 type Translate = (key: keyof typeof en, params?: Record<string, unknown>) => string
 
@@ -99,40 +100,35 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
     const reader = new HistoryReader((rvcontinue) => request(title, rvcontinue))
     const time = dateFormat(ctx.i18n.language)
     const rows: HistoryRow[] = []
-    /** Checked revisions in the order they were checked, two at most */
-    let picked: number[] = []
-    const checkboxes = new Map<number, HTMLInputElement>()
     const tagChips: { tag: string; chip: HTMLElement }[] = []
 
     const list = el('ol', 'ipe-quick-history__list')
+    const pins = createPinBoard(
+      list,
+      { newer: $('newer'), older: $('older') },
+      (torev, fromrev) => {
+        modal.setButtons([{ label: $('compare'), className: 'ipe-is-primary' }])
+        modal
+          .get$buttons()
+          .querySelector('button')!
+          .replaceWith(createDiffLink(fromrev, torev, $('compare'), 'ipe-modal-btn ipe-is-primary'))
+      }
+    )
     const status = el('p', 'ipe-quick-history__status')
     const more = el('button', 'ipe-modal-btn ipe-quick-history__more')
     more.type = 'button'
     more.addEventListener('click', () => void load())
     const slots = createSlots('ipe-quick-history', ['notices', 'footer'])
-    const root = el('section', 'ipe-quick-history', slots.notices, list, status, more, slots.footer)
+    const root = el(
+      'section',
+      'ipe-quick-history',
+      slots.notices,
+      pins.el,
+      status,
+      more,
+      slots.footer
+    )
     modal.setContent(root)
-
-    const showPicked = () => {
-      for (const [revid, checkbox] of checkboxes) {
-        checkbox.checked = picked.includes(revid)
-        checkbox.closest('li')!.classList.toggle('ipe-is-picked', checkbox.checked)
-      }
-      // With a single revision there is nothing to compare
-      list.classList.toggle('ipe-is-single', rows.length < 2)
-      if (rows.length < 2) return
-
-      modal.setButtons([{ label: $('compare'), className: 'ipe-is-primary' }])
-      const button = modal.get$buttons().querySelector('button')!
-      button.disabled = true
-      // The list runs from new to old
-      const [torev, fromrev] = rows.map((row) => row.revid).filter((id) => picked.includes(id))
-      if (torev !== undefined && fromrev !== undefined) {
-        button.replaceWith(
-          createDiffLink(fromrev, torev, $('compare'), 'ipe-modal-btn ipe-is-primary')
-        )
-      }
-    }
 
     const renderUser = ({ user, userhidden, anon, temp }: HistoryRow) => {
       if (!user) return el('span', 'ipe-quick-history__hidden', $('userHidden'))
@@ -190,18 +186,6 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
       const { revid, readable } = row
       const date = row.timestamp ? time.format(new Date(row.timestamp)) : `#${revid}`
 
-      const checkbox = el('input')
-      checkbox.type = 'checkbox'
-      checkbox.disabled = !readable
-      checkbox.setAttribute('aria-label', $('select', { time: date }))
-      checkbox.addEventListener('change', () => {
-        picked = checkbox.checked
-          ? [...picked, revid].slice(-2)
-          : picked.filter((id) => id !== revid)
-        showPicked()
-      })
-      checkboxes.set(revid, checkbox)
-
       const facts = el(
         'div',
         'ipe-quick-history__facts',
@@ -228,7 +212,7 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
       const item = el(
         'li',
         '',
-        el('label', 'ipe-quick-history__pick', checkbox),
+        pins.createCell(readable ? { revid, date } : undefined),
         el('div', 'ipe-quick-history__main', facts, renderSummary(row))
       )
       if (readable) item.append(createEditLink(title, revid, date))
@@ -250,7 +234,6 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
     }
 
     const load = async () => {
-      const first = !rows.length
       setStatus($('loading'))
       more.hidden = true
       try {
@@ -258,12 +241,7 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
         if (modal.isDestroyed) return
         rows.push(...batch)
         list.append(...batch.map(renderRow))
-        // As on MediaWiki's history page: the latest change is one click away
-        if (first && rows.length > 1) {
-          const readable = rows.filter((row) => row.readable)
-          picked = readable.slice(0, 2).map((row) => row.revid)
-        }
-        showPicked()
+        pins.update()
         setStatus(rows.length === 1 && !reader.hasMore ? $('single') : '')
         more.textContent = $('loadMore')
         more.hidden = !reader.hasMore
