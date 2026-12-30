@@ -76,7 +76,7 @@ export default {
       }),
       form: {
         category: 'editor',
-        // After core's own editor settings
+        // After quick edit, preview and diff
         index: 10,
         title: '.quickHistory',
         description: '.prefs.description',
