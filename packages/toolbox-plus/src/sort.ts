@@ -1,3 +1,4 @@
+import { createMochi } from './mochi.js'
 import { type Direction, type Group, type Spring, springEasing } from './motion.js'
 
 /** How long a button is held before it lifts (ms). */
@@ -6,8 +7,6 @@ const HOLD = 500
 const SLOP = 8
 /** How much closer (px) another place must be before the button heads there, so it does not flicker. */
 const STICK = 6
-/** One turn of the lifted button's icon (ms). */
-const TURN = 4000
 /** Underdamped on purpose: the buttons make way with a wobble. */
 const BOUNCE: Spring = { stiffness: 300, damping: 16 }
 const BOUNCE_TIME = 600
@@ -88,28 +87,13 @@ export function createSorter(container: HTMLElement, options: Options) {
     }
 
     const button = item.querySelector<HTMLElement>('.ipe-toolbox-btn')!
-    const style = getComputedStyle(button)
-    const color = style.getPropertyValue('--ipe-toolbox-btn-color')
+    const color = getComputedStyle(button).getPropertyValue('--ipe-toolbox-btn-color')
 
     const slot = document.createElement('div')
     slot.className = 'tbp-slot'
     slot.style.setProperty('--ipe-toolbox-btn-color', color)
 
-    // Only the icon turns. Its pressed-in shadow sits on the layer around it, or it would turn too.
-    const copy = document.createElement('div')
-    copy.className = 'tbp-lifted'
-    const face = document.createElement('span')
-    face.className = 'ipe-toolbox-btn'
-    face.style.setProperty('--ipe-toolbox-btn-color', color)
-    face.style.color = style.color
-    const shade = document.createElement('span')
-    shade.className = 'tbp-lifted__shade'
-    const icon = document.createElement('span')
-    icon.className = 'tbp-lifted__icon'
-    icon.append(...[...button.childNodes].map((node) => node.cloneNode(true)))
-    shade.append(icon)
-    face.append(shade)
-    copy.append(face)
+    const copy = createMochi(button, options.reducedMotion())
 
     const box = container.getBoundingClientRect()
     const start = centre(item)
@@ -121,15 +105,8 @@ export function createSorter(container: HTMLElement, options: Options) {
     container.style.setProperty('--tbp-bounce', `${BOUNCE_TIME}ms ${easing}`)
     container.classList.add('tbp-is-sorting')
     item.classList.add('tbp-is-away')
-    container.append(slot, copy)
+    container.append(slot, copy.el)
     container.setPointerCapture(pointer)
-    const still = options.reducedMotion()
-    const turning = still
-      ? undefined
-      : icon.animate([{ rotate: '0deg' }, { rotate: '360deg' }], {
-          duration: TURN,
-          iterations: Infinity,
-        })
 
     const px = (p: Point) => `${p.x}px ${p.y}px`
     function arrange() {
@@ -146,7 +123,7 @@ export function createSorter(container: HTMLElement, options: Options) {
 
     function move(to: Point) {
       now = { x: to.x - box.left - grab.x, y: to.y - box.top - grab.y }
-      copy.style.translate = px(now)
+      copy.move(now)
       const distance = (p: Place) => Math.hypot(spot(p).x - now.x, spot(p).y - now.y)
       const [best] = others
         .map(({ group, dir, first, items }) => {
@@ -180,21 +157,7 @@ export function createSorter(container: HTMLElement, options: Options) {
         place = origin
         arrange()
       }
-      copy.classList.add('tbp-lifted--landing')
-      if (turning) {
-        const angle = ((Number(turning.currentTime) % TURN) / TURN) * 360
-        turning.cancel()
-        icon.animate([{ rotate: `${angle}deg` }, { rotate: angle > 180 ? '360deg' : '0deg' }], {
-          duration: BOUNCE_TIME / 2,
-          easing: 'ease-out',
-          fill: 'forwards',
-        })
-        await copy.animate([{ translate: px(now) }, { translate: px(spot(place)) }], {
-          duration: BOUNCE_TIME,
-          easing,
-          fill: 'forwards',
-        }).finished
-      }
+      await copy.land(spot(place))
       if (place.group === origin.group && place.rank === origin.rank) return
       // Clear in the same frame as the new order renders, or the buttons jump back for a moment
       await new Promise<void>((resolve) => {

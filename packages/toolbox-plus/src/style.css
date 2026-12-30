@@ -196,55 +196,55 @@
 #ipe-edit-toolbox .ipe-toolbox__item.tbp-is-away {
   visibility: hidden;
 }
-.tbp-slot,
-.tbp-lifted {
+.tbp-slot {
   position: absolute;
   top: -1.125em;
   left: -1.125em;
+  box-sizing: border-box;
   width: 2.25em;
   height: 2.25em;
-  pointer-events: none;
-}
-.tbp-slot {
-  box-sizing: border-box;
   border: 2px dashed var(--ipe-toolbox-btn-color);
   border-radius: var(--ipe-radius-round);
   background: color-mix(in srgb, var(--ipe-toolbox-btn-color) 25%, transparent);
   opacity: 0.7;
+  pointer-events: none;
   transition: translate var(--tbp-bounce);
 }
-.tbp-lifted {
+/* The lifted button (see mochi.ts). The filters draw core's rim and shadow around its outline. */
+.tbp-mochi {
+  position: absolute;
+  top: 0;
+  left: 0;
   z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 65%, black))
+    drop-shadow(0 var(--tbp-drop) 8px rgb(0 0 0 / 0.25));
 }
-#ipe-edit-toolbox .tbp-lifted .ipe-toolbox-btn {
-  scale: 1.12;
-  translate: 0 -8px;
-  box-shadow:
-    0 var(--ipe-toolbox-btn-depth) 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 65%, black),
-    0 16px 14px rgb(0 0 0 / 0.3);
-  transition:
-    scale 0.2s,
-    translate 0.2s,
-    box-shadow 0.2s;
-  @starting-style {
-    scale: 1;
-    translate: 0 0;
-  }
+.tbp-mochi__body {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  fill: var(--ipe-toolbox-btn-color);
 }
-#ipe-edit-toolbox .tbp-lifted--landing .ipe-toolbox-btn {
-  scale: 1;
-  translate: 0 calc(var(--ipe-toolbox-btn-depth) * -1);
-  box-shadow:
-    0 var(--ipe-toolbox-btn-depth) 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 65%, black),
-    0 calc(var(--ipe-toolbox-btn-depth) + 2px) 8px rgb(0 0 0 / 0.25);
+.tbp-mochi__shade {
+  position: absolute;
+  filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 55%, black));
 }
-.tbp-lifted__shade,
-.tbp-lifted__icon {
+.tbp-mochi__icon {
+  position: absolute;
+  top: -0.75em;
+  left: -0.75em;
   display: grid;
   place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 1.5em;
+  line-height: 1;
 }
-.tbp-lifted__shade {
-  filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 55%, black));
+.tbp-mochi__icon :is(svg, img) {
+  width: 1em;
+  height: 1em;
 }
 
 /* Layout editor in Preferences */

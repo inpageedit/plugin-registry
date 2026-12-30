@@ -2,7 +2,7 @@
 
 Drag the toolbox's **+** button anywhere on the screen, for example out of the way of a site's own corner widgets: it follows the pointer and stays where you let go. The buttons open towards the middle of the screen and move over when that direction changes. The place is kept as a distance from the nearest two edges, so it stays on screen when the window is resized.
 
-Hold any other button for half a second and it lifts: drag it to another place, in the same group or the other one. The others make way, and a dashed outline shows where it will land. The order is saved when you let go.
+Hold any other button for half a second to pick it up by the top of its head, like a soft dumpling: drag it to another place, in the same group or the other one. The others make way, and a dashed outline shows where it will land. The order is saved when you let go.
 
 In Preferences → General → Toolbox layout:
 
@@ -16,7 +16,7 @@ Requires `@inpageedit/core` with `toolbox.buttons()` and `toolbox.arrange()`. Re
 
 把工具盒的 **+** 按钮拖到屏幕任意位置（比如避开网站自己放在角落的东西）：拖动时跟手，松手就停在那里。按钮总是朝屏幕中间展开，方向变化时平滑移过去。位置按离最近两条边的距离记住，缩放窗口也不会跑出屏幕。
 
-长按其他按钮半秒，按钮会浮起来，可以拖到同一组或另一组的任意位置。其他按钮会让开，虚线框标出它将要落下的位置，松手就保存。
+长按其他按钮半秒，它就像汤圆一样被揪着头顶提起来，可以拖到同一组或另一组的任意位置。其他按钮会让开，虚线框标出它将要落下的位置，松手就保存。
 
 在 首选项 → 通用 → 工具盒布局 中：
 
