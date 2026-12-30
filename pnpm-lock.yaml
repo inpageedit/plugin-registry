@@ -233,31 +233,31 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
 
   packages/april-fool-2021:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
 
   packages/april-fool-2023:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
 
   packages/april-fool-2024:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
 
   packages/april-fool-2026:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
       minimist:
         specifier: ^1.2.8
         version: 1.2.8
@@ -288,7 +288,7 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
 
   packages/disambiguation-assistant:
     dependencies:
@@ -300,13 +300,13 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
 
   packages/edit-notice:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-rc.1
-        version: 1.1.0
+        version: 1.1.3
       dompurify:
         specifier: 3.5.1
         version: 3.5.1
@@ -315,7 +315,7 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
@@ -330,7 +330,7 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-rc.1
-        version: 1.1.0
+        version: 1.1.3
 
   packages/quick-batch-categories:
     dependencies:
@@ -351,10 +351,16 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
-        version: 1.1.0
+        version: 1.1.3
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6
+
+  packages/quick-history:
+    devDependencies:
+      '@inpageedit/core':
+        specifier: ^1.1.3
+        version: 1.1.3
 
   packages/quick-mass-move:
     dependencies:
@@ -390,7 +396,7 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-rc.1
-        version: 1.1.0
+        version: 1.1.3
 
   packages/revision-usage:
     devDependencies:
@@ -408,6 +414,24 @@ importers:
     dependencies:
       '@inpageedit/core':
         specifier: ^1.0.0-alpha.0
+        version: 1.1.3
+
+  packages/zh-x-alibaba:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.1.0
+        version: 1.1.0
+
+  packages/zh-x-claude:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.1.0
+        version: 1.1.0
+
+  packages/zh-x-gpt:
+    dependencies:
+      '@inpageedit/core':
+        specifier: ^1.1.0
         version: 1.1.0
 
 packages:
@@ -756,11 +780,17 @@ packages:
   '@inpageedit/core@1.1.0':
     resolution: {integrity: sha512-CfVjbzguksJm1PUAU7UIO9IArb88A33ju/224pQ+m0vYP6SBZhPLtcuwfmq+tKy9UAh86+gPiUYfGbikUEnDnA==}
 
+  '@inpageedit/core@1.1.3':
+    resolution: {integrity: sha512-+Pbpw2iZxfeUOUmdJHlq6b9p76ir3dIikzoZWyKoD6yH+TUm1S5BIwtCGa/+HeUaI79c75Gr0kdzjwH9qgTdqg==}
+
   '@inpageedit/engine@1.0.0-rc.1':
     resolution: {integrity: sha512-5isOA2n260dkZe70SPbb9yy9iEuO+DftuqrTRpx61VIMGlcA4yfrfZ1NhlnukFYIZj81yz6LZX0P/LXBF7N7gg==}
 
   '@inpageedit/engine@1.1.0':
     resolution: {integrity: sha512-B/gH6Lv/soeFkTM4UrsYlwmuIf1uL/2u1JkmUoT9bCwlxJ5kWzvLChxdEkNnsCpVNKHAd0NSBlc+whFV6aMQBA==}
+
+  '@inpageedit/engine@1.1.3':
+    resolution: {integrity: sha512-XU4AY2b5ZLR03i0WnIgrDyr/miffdHXUlJDSfJHAq8Xl/IuwYL4wBQBW+zCFIbCDyySZcqC6/zJttjGFfk6mRg==}
 
   '@inpageedit/logger@0.2.0':
     resolution: {integrity: sha512-3eGnDt97nXDvMrrE3LnyWEwawvnWpHGR0F22yLF+bl4lTzFeTlDl0FjjoGkXsnvFONAgFaXQU708xNm9rCkqZg==}
@@ -770,6 +800,9 @@ packages:
 
   '@inpageedit/modal@2.0.0-rc.1':
     resolution: {integrity: sha512-d4xcTz7G5smprTsUAqBcWMYrjx+W9GWt5hyHXh7Md4znl+FEhnRXaWua/YsX5n8LoUCFjyKN8lQNVXaA3s119w==}
+
+  '@inpageedit/modal@2.0.1':
+    resolution: {integrity: sha512-mSnqLUuiJYf+PgdvFNpIzQbwEYswDgcWjsEPM0e+QMMKzgjPOkFvtU7Vy0vSVpHpAXhEX5/tjKypDgqszzwGMw==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2543,6 +2576,14 @@ snapshots:
       cosmokit: 1.8.1
       solid-js: 2.0.5
 
+  '@inpageedit/core@1.1.3':
+    dependencies:
+      '@inpageedit/engine': 1.1.3
+      '@inpageedit/modal': 2.0.1
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      cosmokit: 1.8.1
+      solid-js: 2.0.5
+
   '@inpageedit/engine@1.0.0-rc.1':
     dependencies:
       '@cordisjs/core': 3.18.1
@@ -2557,11 +2598,20 @@ snapshots:
       schemastery: 3.18.0
       wiki-saikou: 7.8.1
 
+  '@inpageedit/engine@1.1.3':
+    dependencies:
+      '@cordisjs/core': 3.18.1
+      '@inpageedit/logger': 0.2.0
+      schemastery: 3.18.0
+      wiki-saikou: 7.8.1
+
   '@inpageedit/logger@0.2.0': {}
 
   '@inpageedit/modal@2.0.0': {}
 
   '@inpageedit/modal@2.0.0-rc.1': {}
+
+  '@inpageedit/modal@2.0.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
