@@ -93,12 +93,9 @@ export function createSorter(container: HTMLElement, options: Options) {
     slot.className = 'tbp-slot'
     slot.style.setProperty('--ipe-toolbox-btn-color', color)
 
-    const copy = createMochi(button, options.reducedMotion())
+    const copy = createMochi(button, centre(item), options.reducedMotion())
 
     const box = container.getBoundingClientRect()
-    const start = centre(item)
-    const grab = { x: at.x - box.left - start.x, y: at.y - box.top - start.y }
-    let now = start
     let place = origin
 
     const easing = springEasing(BOUNCE, BOUNCE_TIME / 1000, 40)
@@ -122,7 +119,8 @@ export function createSorter(container: HTMLElement, options: Options) {
     }
 
     function move(to: Point) {
-      now = { x: to.x - box.left - grab.x, y: to.y - box.top - grab.y }
+      // The hand decides where it goes, not the body swinging below it
+      const now = { x: to.x - box.left, y: to.y - box.top }
       copy.move(now)
       const distance = (p: Place) => Math.hypot(spot(p).x - now.x, spot(p).y - now.y)
       const [best] = others

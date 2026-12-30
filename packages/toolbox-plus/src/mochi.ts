@@ -10,9 +10,11 @@ const JELLY: Spring = { stiffness: 320, damping: 13 }
 const FALL: Spring = { stiffness: 300, damping: 24 }
 const LANDING = 650
 const FADE = 200
-/** It kicks for a moment, then hangs still for the rest of the period (s). */
-const KICK_EVERY = 2.2
-const KICK_FOR = 0.6
+/** Hanging still it sways a little: radians to either side, and seconds there and back. */
+const SWAY = 0.06
+const SWAY_TIME = 1.7
+/** How far below the hand the body's resting centre hangs, so that the hand holds the tip. */
+const HANG = 27
 
 interface Point {
   x: number
@@ -21,12 +23,12 @@ interface Point {
 
 /**
  * The lifted button: a soft dumpling held by the top of its head. It stretches to a point where it
- * is pinched, dangles behind the pointer, kicks now and then and squashes when put down.
+ * is pinched, sways below the pointer, swings after it and squashes when put down.
  *
  * Its rim and shadow are drop shadows of the outline as it is on screen, on a layer that never
  * turns: they always fall straight down, however the body swings.
  */
-export function createMochi(button: HTMLElement, still: boolean) {
+export function createMochi(button: HTMLElement, from: Point, still: boolean) {
   const style = getComputedStyle(button)
   const color = style.getPropertyValue('--ipe-toolbox-btn-color')
   const unit = button.offsetWidth / 2 / RADIUS
@@ -47,7 +49,8 @@ export function createMochi(button: HTMLElement, still: boolean) {
   shade.append(icon)
   el.append(svg, shade)
 
-  let at: Point = { x: 0, y: 0 }
+  let hand = from
+  let at = from
   let bob: { x: Axis; y: Axis } | undefined
   let stretch: Axis = { x: 0, v: 0 }
   /** 0 on the toolbox, 1 held up */
@@ -62,12 +65,10 @@ export function createMochi(button: HTMLElement, still: boolean) {
     const calm = landing ? Math.min(Math.max((landing.until - last) / FADE, 0), 1) : 1
     // How far the body trails the hand turns into swing (sideways) and stretch (up and down)
     const lagX = bob ? at.x - bob.x.x : 0
-    const beat = age % KICK_EVERY
-    const kicking = !landing && beat > KICK_EVERY - KICK_FOR ? beat - KICK_EVERY + KICK_FOR : 0
-    const kick = Math.sin((kicking / KICK_FOR) * Math.PI) * Math.sin(kicking * 2 * Math.PI * 5)
-    const swing = calm * 0.5 * Math.tanh(lagX / unit / 32) + 0.16 * kick
+    const sway = SWAY * Math.sin((age / SWAY_TIME) * 2 * Math.PI)
+    const swing = calm * (0.65 * Math.tanh(lagX / unit / 36) + sway)
     const pinch = calm * Math.max(held.x, 0)
-    const tall = 1 + (calm * stretch.x + Math.abs(kick) * 1.5) / (2 * RADIUS)
+    const tall = 1 + (calm * stretch.x) / (2 * RADIUS)
     const wide = 1 / Math.sqrt(tall)
 
     // The hand holds the tip; the body hangs from it
@@ -99,6 +100,14 @@ export function createMochi(button: HTMLElement, still: boolean) {
     el.style.setProperty('--tbp-drop', `${(2 + 9 * pinch) * unit}px`)
   }
 
+  /** From where the button sat to below the hand, as it is picked up. */
+  function hang() {
+    at = {
+      x: from.x + (hand.x - from.x) * held.x,
+      y: from.y + (hand.y + HANG * unit - from.y) * held.x,
+    }
+  }
+
   function tick(now: number) {
     age += (now - last) / 1000
     // Cap the springs' step, or they fly off after a pause
@@ -110,7 +119,7 @@ export function createMochi(button: HTMLElement, still: boolean) {
         landing.x = step(landing.x, landing.to.x, dt / 4, FALL)
         landing.y = step(landing.y, landing.to.y, dt / 4, FALL)
         at = { x: landing.x.x, y: landing.y.x }
-      }
+      } else hang()
       bob.x = step(bob.x, at.x, dt / 4, SWING)
       bob.y = step(bob.y, at.y, dt / 4, SWING)
       // Pulled up it grows longer, pushed down it flattens
@@ -128,11 +137,13 @@ export function createMochi(button: HTMLElement, still: boolean) {
 
   return {
     el,
-    /** Hold it over this point, from the toolbox's origin. */
+    /** Hold it by its tip at this point, from the toolbox's origin. */
     move(to: Point) {
-      at = to
-      if (still) draw()
-      else if (!frame) {
+      hand = to
+      if (still) {
+        hang()
+        draw()
+      } else if (!frame) {
         // Off the table with a tug
         stretch = { x: 0, v: 170 }
         last = performance.now()
