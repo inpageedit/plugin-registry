@@ -261,7 +261,11 @@ export function createPinBoard(
     // Sideways it only gives a little
     pin.x.at = pin.x.to + 14 * Math.tanh((x - startX) / 60)
     pin.x.speed = pin.y.speed = 0
-    const distance = (stop: Stop) => Math.abs(positionOf(stop).y - tip)
+    // To the whole row, not to its dot, which sits near the top: the lower half counts as well
+    const distance = ({ cell }: Stop) => {
+      const { offsetTop, offsetHeight } = cell.parentElement!
+      return Math.max(offsetTop - tip, tip - offsetTop - offsetHeight, 0)
+    }
     move(
       pin,
       free.reduce((best, stop) => (distance(stop) < distance(best) ? stop : best))
