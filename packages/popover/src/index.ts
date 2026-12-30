@@ -27,7 +27,9 @@ export default {
         delay: Schema.natural().max(2000).default(150),
       }),
       form: {
-        category: 'in-article-links',
+        // Built in. Not `in-article-links`: that tab goes away with its feature, which this plugin
+        // does not need
+        category: 'general',
         title: '.prefs.title',
         description: '.prefs.description',
         fields: [

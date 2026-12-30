@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-popover",
   "description": "Hover a link to see the page, user, file or diff behind it, with IPE's tools one click away. Not compatible with the Popups extension or similar gadgets; do not use them together.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "dragon-fish",
     "url": "https://github.com/dragon-fish"
