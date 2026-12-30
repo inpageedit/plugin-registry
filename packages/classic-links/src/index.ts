@@ -202,6 +202,7 @@ export default {
     }
 
     const onClick = (event: MouseEvent) => {
+      if (!prefs.get('nativeDiff') && !prefs.get('nativeHistory')) return
       if (!isPlainClick(event) || !(event.target instanceof Element)) return
       const native = event.target.closest('a[href]:not(.ipe-in-article-link, .ipe-quick-edit-link), ' + historyCompareSelector)
       if (!native) return
