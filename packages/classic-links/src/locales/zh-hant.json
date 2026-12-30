@@ -4,5 +4,6 @@
   "articleEditText": "將正文中的快速編輯圖示恢復為方括號文字連結",
   "diffEditText": "將差異頁版本標題的快速編輯恢復為文字連結",
   "nativeDiff": "透過原生差異連結和歷史比較按鈕開啟快速差異",
-  "quickEdit": "快速編輯"
+  "quickEdit": "快速編輯",
+  "nativeHistory": "透過原生歷史連結開啟快速歷史"
 }

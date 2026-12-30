@@ -4,5 +4,6 @@
   "articleEditText": "Restore bracketed quick edit links in article content",
   "diffEditText": "Restore text quick edit in diff revision headers",
   "nativeDiff": "Open Quick Diff using the original diff links and history comparison buttons",
-  "quickEdit": "Quick edit"
+  "quickEdit": "Quick edit",
+  "nativeHistory": "Open Quick History using the original history links"
 }
