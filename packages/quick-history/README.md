@@ -2,7 +2,7 @@
 
 Adds a button after the "history" links of page content, such as those in Recent changes and User contributions. It opens the page's revision history in a window, without leaving the page.
 
-- **Compare**: tick any two revisions to compare them. The latest two are ticked to begin with.
+- **Compare**: `cur` and `prev` on each row compare it with the current or the previous revision. Or tick any two revisions; the latest two are ticked to begin with.
 - **Edit**: start editing from any revision.
 - **Older revisions**: loaded 20 at a time, on request.
 
@@ -14,7 +14,7 @@ Every button is a link to the wiki's own page, so Ctrl-click and middle-click op
 
 在页面内容中的「历史」链接（例如最近更改、用户贡献里的）后面加一个按钮，点击后在弹窗中查看该页面的修订历史，不用离开当前页面。
 
-- **对比**：勾选任意两个版本进行对比，默认勾选最新的两个。
+- **对比**：点每行的「当前」「之前」，与当前版本或上一版本对比；也可以勾选任意两个版本，默认勾选最新的两个。
 - **编辑**：从任意一个版本开始编辑。
 - **更早的版本**：每次加载 20 个，点击后才加载。
 

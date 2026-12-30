@@ -59,6 +59,11 @@
     gap: 2px 10px;
   }
 
+  &__diffs {
+    color: var(--ipe-color-muted);
+    white-space: nowrap;
+  }
+
   &__minor {
     font-weight: 700;
     text-decoration: none;

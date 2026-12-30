@@ -37,8 +37,8 @@ declare module '@inpageedit/core' {
       root: HTMLElement
       slots: QuickHistorySlots
     }): void
-    /** From the Hover Cards plugin: a link of a card is clicked; `true` takes the click over */
-    'hover-cards/action'(payload: {
+    /** From the Popover plugin: a link of a card is clicked; `true` takes the click over */
+    'popover/action'(payload: {
       id: string
       title: string
       href: string
@@ -57,7 +57,7 @@ export default {
     const open = createHistoryWindow(ctx, i18n.$)
     ctx.set('quickHistory', { open })
 
-    ctx.on('hover-cards/action', ({ id, title }) => {
+    ctx.on('popover/action', ({ id, title }) => {
       if (id !== 'history') return
       open({ title })
       return true

@@ -79,12 +79,8 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
     return link
   }
 
-  const createCompareLink = (fromrev: number, torev: number) => {
-    const link = textLink(
-      ctx.getUrl('', { oldid: fromrev, diff: torev }),
-      $('compare'),
-      'ipe-modal-btn ipe-is-primary'
-    )
+  const createDiffLink = (fromrev: number, torev: number, text: string, className = '') => {
+    const link = textLink(ctx.getUrl('', { oldid: fromrev, diff: torev }), text, className)
     onPlainClick(link, () => {
       const quickDiffUI = ctx.get('quickDiffUI')
       void quickDiffUI?.open({ fromrev, torev })
@@ -132,7 +128,9 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
       // The list runs from new to old
       const [torev, fromrev] = rows.map((row) => row.revid).filter((id) => picked.includes(id))
       if (torev !== undefined && fromrev !== undefined) {
-        button.replaceWith(createCompareLink(fromrev, torev))
+        button.replaceWith(
+          createDiffLink(fromrev, torev, $('compare'), 'ipe-modal-btn ipe-is-primary')
+        )
       }
     }
 
@@ -145,6 +143,22 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
         link.title = $('userHidden')
       }
       return link
+    }
+
+    /** "(cur | prev)" as on MediaWiki's history page: plain text where there is nothing to compare */
+    const renderDiffs = ({ revid, readable, previous }: HistoryRow) => {
+      const latest = rows[0]!
+      const cur =
+        readable && latest.readable && latest.revid !== revid
+          ? createDiffLink(revid, latest.revid, $('cur'))
+          : el('span', '', $('cur'))
+      const prev =
+        readable && previous
+          ? createDiffLink(previous, revid, $('prev'))
+          : el('span', '', $('prev'))
+      cur.title = $('curTitle')
+      prev.title = $('prevTitle')
+      return el('span', 'ipe-quick-history__diffs', '(', cur, ' | ', prev, ')')
     }
 
     const renderSize = (size: number, delta?: number) => {
@@ -191,6 +205,7 @@ export function createHistoryWindow(ctx: InPageEdit, $: Translate) {
       const facts = el(
         'div',
         'ipe-quick-history__facts',
+        renderDiffs(row),
         readable
           ? textLink(ctx.getUrl(title, { oldid: revid }), date)
           : el('span', 'ipe-quick-history__hidden', date),

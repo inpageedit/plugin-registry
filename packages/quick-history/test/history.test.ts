@@ -59,6 +59,12 @@ test('hidden content is readable only when the API still gives its hash', () => 
   assert.equal(toRow({ ...rev(1, 0, 1), sha1hidden: true, sha1: 'abc' }).readable, true)
 })
 
+test('there is no previous revision to compare with when it is hidden or does not exist', () => {
+  assert.equal(toRow(rev(2, 1, 5), rev(1, 0, 1)).previous, 1)
+  assert.equal(toRow(rev(2, 1, 5), { ...rev(1, 0, 1), sha1hidden: true }).previous, undefined)
+  assert.equal(toRow(rev(1, 0, 1)).previous, undefined)
+})
+
 test('tag names come from their messages as plain text', () => {
   assert.equal(tagLabel('mobile', { content: '[[Help:Mobile|Mobile]] edit' }), 'Mobile edit')
   assert.equal(tagLabel('undo', { content: "''[[Undo]]''" }), 'Undo')

@@ -29,6 +29,8 @@ export interface HistoryRow extends ApiRevision {
   delta?: number
   /** The user may read the content: it can be viewed, compared and edited */
   readable: boolean
+  /** The parent revision, unless there is none or the user may not read it */
+  previous?: number
 }
 
 /** `missing`: no such page; `invalid`: a title that has no history (special pages, bad titles) */
@@ -54,6 +56,8 @@ export function tagLabel(tag: string, message?: { content?: string; missing?: bo
   return text === '-' ? '' : text
 }
 
+const isReadable = ({ sha1, sha1hidden }: ApiRevision) => !sha1hidden || sha1 !== undefined
+
 export function toRow(revision: ApiRevision, older?: ApiRevision): HistoryRow {
   const { size, parentid } = revision
   let delta: number | undefined
@@ -61,7 +65,13 @@ export function toRow(revision: ApiRevision, older?: ApiRevision): HistoryRow {
     if (parentid === 0) delta = size
     else if (older?.revid === parentid && older.size !== undefined) delta = size - older.size
   }
-  return { ...revision, delta, readable: !revision.sha1hidden || revision.sha1 !== undefined }
+  const parentHidden = older?.revid === parentid && !isReadable(older)
+  return {
+    ...revision,
+    delta,
+    readable: isReadable(revision),
+    previous: parentid && !parentHidden ? parentid : undefined,
+  }
 }
 
 /** Reads a page's history from the newest revision, one batch per `next()`. */
