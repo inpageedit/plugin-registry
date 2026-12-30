@@ -11,7 +11,7 @@ import type { QuickHistoryOpenOptions } from './index.js'
 import type en from './locales/en.json'
 import { createPinBoard } from './pins.js'
 
-type Translate = (key: keyof typeof en, params?: Record<string, unknown>) => string
+export type Translate = (key: Exclude<keyof typeof en, 'prefs'>, params?: Record<string, unknown>) => string
 
 const PAGE_SIZE = 20
 

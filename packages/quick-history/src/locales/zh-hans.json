@@ -24,5 +24,12 @@
   "noSummary": "无摘要",
   "missing": "页面“{page}”不存在，或其历史已被删除。",
   "invalid": "“{page}”不是有历史记录的页面。",
-  "failed": "无法加载历史：{message}"
+  "failed": "无法加载历史：{message}",
+  "prefs": {
+    "description": "从哪些地方打开页面历史。",
+    "toolbox": "工具盒里的按钮",
+    "links": "「历史」链接后面的按钮",
+    "linksHelp": "需要启用「页内链」。",
+    "diff": "快速差异窗口里的按钮"
+  }
 }

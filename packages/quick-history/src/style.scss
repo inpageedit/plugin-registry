@@ -230,3 +230,8 @@
     margin: 12px auto 0;
   }
 }
+
+// Follows quick edit, move and redirect: blue, cyan, teal
+#ipe-edit-toolbox #ipe-toolbox__quick-history-btn {
+  --ipe-toolbox-btn-color: #4caf50;
+}

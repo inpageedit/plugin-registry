@@ -24,5 +24,12 @@
   "noSummary": "No summary",
   "missing": "The page “{page}” does not exist, or its history has been deleted.",
   "invalid": "“{page}” is not a page with a history.",
-  "failed": "Could not load the history: {message}"
+  "failed": "Could not load the history: {message}",
+  "prefs": {
+    "description": "Where to open a page's history from.",
+    "toolbox": "Toolbox button",
+    "links": "Button after “history” links",
+    "linksHelp": "Needs In-article Links to be on.",
+    "diff": "Button in the Quick Diff window"
+  }
 }
