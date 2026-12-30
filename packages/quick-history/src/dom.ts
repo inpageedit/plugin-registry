@@ -69,10 +69,12 @@ export function textLink(href: string, text: string, className = ''): HTMLAnchor
  */
 export function onPlainClick(link: HTMLAnchorElement, action: () => boolean): void {
   link.addEventListener('click', (event) => {
-    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-    if (action()) event.preventDefault()
+    if (isPlainClick(event) && action()) event.preventDefault()
   })
 }
+
+export const isPlainClick = (event: MouseEvent) =>
+  !(event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
 
 /** Text of HTML from the API. A document made by DOMParser runs no scripts and loads nothing. */
 export function plainText(html: string): string {

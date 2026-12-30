@@ -1,4 +1,6 @@
 {
+  "quickHistory": "Quick History",
+  "history": "History",
   "titleOf": "History: {page}",
   "open": "Quick history of {page}",
   "loading": "Loading…",

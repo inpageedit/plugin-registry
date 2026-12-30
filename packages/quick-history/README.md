@@ -1,6 +1,12 @@
 # Quick History
 
-Adds a button after the "history" links of page content, such as those in Recent changes and User contributions. It opens the page's revision history in a window, without leaving the page.
+Opens a page's revision history in a window, without leaving the page. You can get there from:
+
+- the toolbox, for the page you are on;
+- the button after "history" links in the page content, such as those in Recent changes and User contributions;
+- the **History** button of a Quick Diff window.
+
+In the window:
 
 - **Compare**: `cur` and `prev` on each row compare it with the current or the previous revision. Or choose any two with the pins: drag them, click the dots, or focus one and use the arrow keys. Blue is the newer revision and red the older; they start on the latest two.
 - **Edit**: start editing from any revision.
@@ -12,7 +18,13 @@ Every button is a link to the wiki's own page, so Ctrl-click and middle-click op
 
 ## 中文
 
-在页面内容中的「历史」链接（例如最近更改、用户贡献里的）后面加一个按钮，点击后在弹窗中查看该页面的修订历史，不用离开当前页面。
+在弹窗中查看页面的修订历史，不用离开当前页面。入口有三个：
+
+- 工具箱里的按钮，查看当前页面的历史；
+- 页面内容中「历史」链接（例如最近更改、用户贡献里的）后面的按钮；
+- 快速差异窗口里的「历史」按钮。
+
+在弹窗里可以：
 
 - **对比**：点每行的「当前」「之前」，与当前版本或上一版本对比；也可以用图钉选任意两个版本：拖动图钉、点击圆点，或聚焦图钉后按上下键。蓝色是较新的版本，红色是较旧的版本，默认钉在最新的两个上。
 - **编辑**：从任意一个版本开始编辑。

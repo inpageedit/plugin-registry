@@ -1,4 +1,6 @@
 {
+  "quickHistory": "快速歷史",
+  "history": "歷史",
   "titleOf": "歷史：{page}",
   "open": "快速檢視「{page}」的歷史",
   "loading": "正在載入……",
