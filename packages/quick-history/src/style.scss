@@ -19,30 +19,134 @@
       &:last-child {
         border-bottom: 0;
       }
-      &.ipe-is-picked {
+      &.ipe-is-newer {
         background: var(--ipe-color-primary-soft);
       }
-    }
-    &.ipe-is-single .ipe-quick-history__pick {
-      display: none;
+      &.ipe-is-older {
+        background: var(--ipe-color-danger-soft);
+      }
     }
     a:not(.ipe-modal-btn) {
       color: var(--ipe-color-link);
     }
   }
 
-  // The label pads the checkbox to a finger-sized target
+  // The pins' colours: plastic, the same in light and dark
+  .ipe-is-newer {
+    --pin: #2f6fed;
+  }
+  .ipe-is-older {
+    --pin: #e23b3b;
+  }
+
+  &__board {
+    position: relative;
+
+    // Nothing to compare
+    &.ipe-is-unpinned .ipe-quick-history__pick {
+      display: none;
+    }
+  }
+
+  // The whole height of the row can be clicked
   &__pick {
     flex: none;
-    margin: -8px;
-    padding: 12px 8px;
-    line-height: 1;
+    align-self: stretch;
+    width: 24px;
+    margin: -8px -4px -8px -8px;
+    padding: 14px 8px 0;
     cursor: pointer;
+  }
 
-    input {
-      margin: 0;
-      width: 16px;
-      height: 16px;
+  &__dot {
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin: auto;
+    border-radius: 50%;
+    background: var(--ipe-color-border);
+    transition: scale 0.15s;
+
+    .ipe-quick-history__pick:hover > & {
+      scale: 1.4;
+    }
+  }
+
+  &__rope {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+
+    path {
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.3));
+    }
+    stop {
+      stop-color: var(--pin);
+    }
+  }
+
+  // Its origin is the tip of the needle
+  &__pin {
+    position: absolute;
+    top: -26px;
+    left: -14px;
+    width: 32px;
+    height: 34px;
+    border-radius: var(--ipe-radius);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    svg {
+      position: absolute;
+      top: 2px;
+      left: 8px;
+      overflow: visible;
+    }
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__pin-shadow {
+    fill: rgb(0 0 0 / 0.3);
+    transition: translate 0.18s;
+  }
+
+  &__pin-body {
+    fill: var(--pin);
+    rotate: 24deg;
+    // Back into the board with a little overshoot
+    transition: translate 0.18s cubic-bezier(0.3, 1.8, 0.6, 1);
+
+    .ipe-is-dark {
+      fill: color-mix(in srgb, var(--pin) 72%, black);
+    }
+    .ipe-is-needle {
+      stroke: #8b93a1;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+    }
+    .ipe-is-shine {
+      fill: rgb(255 255 255 / 0.65);
+    }
+  }
+
+  .ipe-is-lifted {
+    z-index: 1;
+
+    .ipe-quick-history__pin-body {
+      translate: 1px -5px;
+    }
+    .ipe-quick-history__pin-shadow {
+      translate: 4px 2px;
     }
   }
 

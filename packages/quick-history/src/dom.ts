@@ -4,26 +4,33 @@ const SVG = 'http://www.w3.org/2000/svg'
 const CLOCK_BOLT = ['M20.984 12.53a9 9 0 1 0 -7.552 8.355', 'M12 7v5l3 3', 'M19 16l-2 3h4l-2 3']
 
 export function createHistoryIcon(): SVGSVGElement {
-  const svg = document.createElementNS(SVG, 'svg')
-  const attributes = {
-    class: 'ipe-icon ipe-icon--clock-bolt',
-    viewBox: '0 0 24 24',
-    width: '24',
-    height: '24',
-    fill: 'none',
-    stroke: 'currentColor',
-    'stroke-width': '2',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
-    'aria-hidden': 'true',
-  }
-  for (const [name, value] of Object.entries(attributes)) svg.setAttribute(name, value)
-  for (const d of CLOCK_BOLT) {
-    const path = document.createElementNS(SVG, 'path')
-    path.setAttribute('d', d)
-    svg.append(path)
-  }
-  return svg
+  return svg(
+    'svg',
+    {
+      class: 'ipe-icon ipe-icon--clock-bolt',
+      viewBox: '0 0 24 24',
+      width: 24,
+      height: 24,
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': 'true',
+    },
+    CLOCK_BOLT.map((d) => svg('path', { d }))
+  )
+}
+
+export function svg<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string | number>,
+  children: Node[] = []
+): SVGElementTagNameMap[K] {
+  const element = document.createElementNS(SVG, tag)
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, `${value}`)
+  element.append(...children)
+  return element
 }
 
 /** Empty containers other plugins may fill. Core's `.ipe-slot` style hides an empty one. */
