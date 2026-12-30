@@ -152,7 +152,12 @@ export class PopoverShell {
     if (anchor.hash && anchor.pathname + anchor.search === location.pathname + location.search)
       return null
     try {
-      return this.ctx.wikiTitle.parseWikiLink(anchor.href)
+      const link = this.ctx.wikiTitle.parseWikiLink(anchor.href)
+      if (!link) return null
+      // Links that do something, such as "edit" and "history", have nothing to preview. A red link
+      // is one to a page, although it says `action=edit`
+      const isAction = link.action !== 'view' || link.params.has('veaction')
+      return isAction && !link.params.has('redlink') ? null : link
     } catch {
       // Titles MediaWiki would refuse
       return null
