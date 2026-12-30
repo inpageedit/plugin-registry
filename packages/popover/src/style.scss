@@ -1,5 +1,5 @@
 // Above the skin and the toolbox, below InPageEdit's windows (1000)
-.ipe-hover-card {
+.ipe-popover {
   position: fixed;
   z-index: 900;
   display: flex;
@@ -15,7 +15,7 @@
   background: var(--ipe-color-bg);
   box-shadow: var(--ipe-shadow);
   font-size: 13px;
-  animation: ipe-hover-card-in 0.12s ease-out;
+  animation: ipe-popover-in 0.12s ease-out;
 
   > * {
     flex: none;
@@ -72,7 +72,7 @@
       border: 3px solid var(--ipe-color-primary-soft);
       border-top-color: var(--ipe-color-primary);
       border-radius: 50%;
-      animation: ipe-hover-card-spin 0.8s linear infinite;
+      animation: ipe-popover-spin 0.8s linear infinite;
     }
   }
   // The file is the subject: show all of it
@@ -186,19 +186,19 @@
   }
 }
 
-@keyframes ipe-hover-card-in {
+@keyframes ipe-popover-in {
   from {
     opacity: 0;
     translate: 0 4px;
   }
 }
-@keyframes ipe-hover-card-spin {
+@keyframes ipe-popover-spin {
   to {
     rotate: 1turn;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ipe-hover-card {
+  .ipe-popover {
     animation: none;
   }
 }

@@ -1,8 +1,8 @@
 import type { InPageEdit, WikiLinkMetadata } from '@inpageedit/core'
-import { HoverCards } from './hover.js'
+import { PopoverShell } from './hover.js'
 
-export interface HoverCardAction {
-  /** What the action does, for listeners of `hover-cards/action` */
+export interface PopoverAction {
+  /** What the action does, for listeners of `popover/action` */
   id: string
   label: string
   /** MediaWiki's own page for it: where the link leads unless a listener takes over */
@@ -12,14 +12,14 @@ export interface HoverCardAction {
 }
 
 /** What a provider puts into a card; each part is optional. */
-export interface HoverCardSlots {
+export interface PopoverSlots {
   /** Below the title and the default links */
   body?: (Node | string)[]
   /** Bottom row */
-  actions?: HoverCardAction[]
+  actions?: PopoverAction[]
 }
 
-export interface HoverCardProvider<Query = any> {
+export interface PopoverProvider<Query = any> {
   /** Unique; also the `data-provider` of its section */
   id: string
   /** What to show for this link, or null to leave its card alone. Runs on every card: no requests. */
@@ -28,24 +28,24 @@ export interface HoverCardProvider<Query = any> {
    * Runs once the card is open; its section shows a spinner until this settles. Nothing returned:
    * nothing added. An error becomes a short message in the card.
    */
-  render(query: Query): HoverCardSlots | void | Promise<HoverCardSlots | void>
+  render(query: Query): PopoverSlots | void | Promise<PopoverSlots | void>
 }
 
-export interface HoverCardsService {
+export interface PopoverService {
   /** Add a section to the cards. Returns its remover; also removed with the caller. */
-  register<Query>(provider: HoverCardProvider<Query>): () => void
+  register<Query>(provider: PopoverProvider<Query>): () => void
 }
 
 declare module '@inpageedit/core' {
   interface InPageEdit {
-    hoverCards: HoverCardsService
+    popover: PopoverService
   }
   interface Events {
     /**
      * An action was clicked, without modifier keys. Synchronous: return `true` to take over,
      * otherwise the browser follows `href`.
      */
-    'hover-cards/action'(payload: {
+    'popover/action'(payload: {
       id: string
       title: string
       href: string
@@ -55,18 +55,18 @@ declare module '@inpageedit/core' {
 }
 
 export default {
-  name: 'hover-cards-shell',
+  name: 'popover-shell',
   inject: ['wikiTitle', 'i18n'],
   apply(ctx: InPageEdit, options: { delay(): number }) {
-    const cards = new HoverCards(ctx, options.delay)
-    ctx.set('hoverCards', {
+    const cards = new PopoverShell(ctx, options.delay)
+    ctx.set('popover', {
       ctx,
-      register(provider: HoverCardProvider) {
+      register(provider: PopoverProvider) {
         return this.ctx.effect(() => cards.add(provider))
       },
       // Makes Cordis answer `this.ctx` with the caller's context, as its Service class does;
       // plugins cannot import that class
-      [Symbol.for('cordis.tracker')]: { associate: 'hoverCards', property: 'ctx' },
-    } as HoverCardsService & { ctx: InPageEdit })
+      [Symbol.for('cordis.tracker')]: { associate: 'popover', property: 'ctx' },
+    } as PopoverService & { ctx: InPageEdit })
   },
 }

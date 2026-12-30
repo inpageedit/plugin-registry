@@ -34,8 +34,8 @@ const toBlock = (by: string, expiry: string | undefined, partial: unknown): Bloc
 
 /** Groups, edit count, registration and block of an account */
 export default {
-  name: 'hover-cards-user',
-  inject: ['hoverCards', 'api', 'wiki', 'currentPage', 'i18n'],
+  name: 'popover-user',
+  inject: ['popover', 'api', 'wiki', 'currentPage', 'i18n'],
   apply(ctx: InPageEdit) {
     const t = translator(ctx, 'user')
     const action = translator(ctx, 'actions')
@@ -80,7 +80,7 @@ export default {
     const blockLine = ({ by, until, partial }: Block) =>
       h(
         'span',
-        { className: 'ipe-hover-card__blocked' },
+        { className: 'ipe-popover__blocked' },
         [
           t(partial ? 'partiallyBlocked' : 'blocked'),
           until ? t('blockedUntil', { time: formatTime(until) }) : t('blockedForever'),
@@ -90,7 +90,7 @@ export default {
           .join(' · '),
       )
 
-    ctx.hoverCards.register<string>({
+    ctx.popover.register<string>({
       id: 'user',
       match: accountName,
       async render(name) {

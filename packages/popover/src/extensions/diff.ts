@@ -13,14 +13,14 @@ interface Query {
 
 /** The changed lines of a diff */
 export default {
-  name: 'hover-cards-diff',
-  inject: ['hoverCards', 'quickDiff', 'wiki', 'i18n'],
+  name: 'popover-diff',
+  inject: ['popover', 'quickDiff', 'wiki', 'i18n'],
   apply(ctx: InPageEdit) {
     const t = translator(ctx, 'diff')
     const action = translator(ctx, 'actions')
     const load = cached(ctx, (compare: Query['compare']) => ctx.quickDiff.compare(compare))
 
-    ctx.hoverCards.register<Query>({
+    ctx.popover.register<Query>({
       id: 'diff',
       match(link) {
         const compare = compareFromLink(link)
@@ -34,7 +34,7 @@ export default {
         const time = diff.totimestamp && formatTime(diff.totimestamp)
         const user = !diff.touserhidden && diff.touser
         const change = tosize === undefined ? undefined : tosize - fromsize
-        const table = h('table', { className: 'ipe-hover-card__diff' })
+        const table = h('table', { className: 'ipe-popover__diff' })
         // The rows of MediaWiki's own diff, escaped by the server
         table.innerHTML = diff.body
         return {

@@ -1,4 +1,4 @@
-# Hover Cards
+# Popover
 
 Hover a link in the page content and a card opens with its title, **Open** and **Open in new tab**. Known kinds of links get more:
 
@@ -24,9 +24,9 @@ Everything beyond the title and the two links is added through the same API that
 ```js
 export default {
   name: 'my-plugin',
-  inject: ['hoverCards', 'api'],
+  inject: ['popover', 'api'],
   apply(ctx) {
-    ctx.hoverCards.register({
+    ctx.popover.register({
       id: 'my-rating', // unique
       // What render() needs, or null for links that are not yours. No requests here.
       match: (link) => link.title?.getPrefixedText() ?? null,
@@ -43,10 +43,10 @@ export default {
 }
 ```
 
-**Take over an action.** Listen to `hover-cards/action` and return `true`; the link is then not followed. Clicks with a modifier key or the middle button always stay with the browser.
+**Take over an action.** Listen to `popover/action` and return `true`; the link is then not followed. Clicks with a modifier key or the middle button always stay with the browser.
 
 ```js
-ctx.on('hover-cards/action', ({ id, title, href, event }) => {
+ctx.on('popover/action', ({ id, title, href, event }) => {
   if (id !== 'history') return
   openMyHistory(title)
   return true
@@ -60,9 +60,9 @@ Action ids: `edit`, `history`, `backlinks`, `user-page`, `talk`, `contributions`
 ```js
 ;(window.__IPE_MODULES__ = window.__IPE_MODULES__ || []).push({
   name: 'site-note',
-  inject: ['hoverCards'],
+  inject: ['popover'],
   apply: function (ctx) {
-    ctx.hoverCards.register({
+    ctx.popover.register({
       id: 'site-note',
       match: function (link) {
         return link.title && link.title.getNamespaceId() === 4 ? true : null
@@ -75,7 +75,7 @@ Action ids: `edit`, `history`, `backlinks`, `user-page`, `talk`, `contributions`
 })
 ```
 
-**Stable CSS**: `.ipe-hover-card`, `.ipe-hover-card__title`, `__links`, `__body` (one per section, with `data-provider="<id>"`), `__actions` (its links have `data-action="<id>"`). To reuse the look inside a section: `__image`, `__text`, `__facts`.
+**Stable CSS**: `.ipe-popover`, `.ipe-popover__title`, `__links`, `__body` (one per section, with `data-provider="<id>"`), `__actions` (its links have `data-action="<id>"`). To reuse the look inside a section: `__image`, `__text`, `__facts`.
 
 ---
 

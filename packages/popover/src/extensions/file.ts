@@ -1,6 +1,6 @@
 import type { InPageEdit } from '@inpageedit/core'
 import { translator } from '../locales/index.js'
-import type { HoverCardAction } from '../shell/index.js'
+import type { PopoverAction } from '../shell/index.js'
 import { cached } from './cached.js'
 import { facts, formatBytes, formatTime, image, text } from './content.js'
 import { excerptFromSource, truncate } from './excerpt.js'
@@ -16,8 +16,8 @@ function htmlToText(html: string): string {
 
 /** Thumbnail, description, dimensions, type and uploader of a file */
 export default {
-  name: 'hover-cards-file',
-  inject: ['hoverCards', 'api', 'wiki', 'currentPage', 'i18n'],
+  name: 'popover-file',
+  inject: ['popover', 'api', 'wiki', 'currentPage', 'i18n'],
   apply(ctx: InPageEdit) {
     const t = translator(ctx, 'file')
     const action = translator(ctx, 'actions')
@@ -73,7 +73,7 @@ export default {
       }
     })
 
-    ctx.hoverCards.register<string>({
+    ctx.popover.register<string>({
       id: 'file',
       match(link) {
         const page = link.title
@@ -86,7 +86,7 @@ export default {
         if (!file) return
         const { title } = file
         const time = file.uploaded && formatTime(file.uploaded)
-        const actions: HoverCardAction[] = []
+        const actions: PopoverAction[] = []
         if (file.url)
           actions.push({
             id: 'original-file',

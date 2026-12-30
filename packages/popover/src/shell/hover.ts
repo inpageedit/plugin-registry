@@ -1,7 +1,7 @@
 import type { InPageEdit, WikiLinkMetadata } from '@inpageedit/core'
 import { h } from '../dom.js'
 import { translator } from '../locales/index.js'
-import type { HoverCardAction, HoverCardProvider } from './index.js'
+import type { PopoverAction, PopoverProvider } from './index.js'
 
 interface Target {
   anchor: HTMLAnchorElement
@@ -12,7 +12,7 @@ interface Target {
 interface Card {
   target: Target
   el: HTMLElement
-  providers: Set<HoverCardProvider>
+  providers: Set<PopoverProvider>
   remove: () => void
 }
 
@@ -25,8 +25,8 @@ const MARGIN = 8
 const EXPECTED_HEIGHT = 360
 
 /** The card: when it opens and closes, where it sits, its title, default links and slots. */
-export class HoverCards {
-  private readonly providers: HoverCardProvider[] = []
+export class PopoverShell {
+  private readonly providers: PopoverProvider[] = []
   /** The link the pointer or focus is on, and the `title` attribute taken off it */
   private target?: Target
   private title: string | null = null
@@ -80,9 +80,9 @@ export class HoverCards {
     ctx.on('current-page/changed', () => this.dismiss())
   }
 
-  add(provider: HoverCardProvider): () => void {
+  add(provider: PopoverProvider): () => void {
     if (this.providers.some(({ id }) => id === provider.id))
-      throw new Error(`Hover card provider "${provider.id}" is already registered`)
+      throw new Error(`Popover provider "${provider.id}" is already registered`)
     this.providers.push(provider)
     return () => {
       this.providers.splice(this.providers.indexOf(provider), 1)
@@ -170,14 +170,14 @@ export class HoverCards {
       link.params.get('title')?.replaceAll('_', ' ') ||
       anchor.textContent?.trim() ||
       anchor.href
-    const actions = h('div', { className: 'ipe-hover-card__actions' })
+    const actions = h('div', { className: 'ipe-popover__actions' })
     const el = h(
       'div',
-      { className: 'ipe-ui ipe-hover-card' },
-      h('div', { className: 'ipe-hover-card__title' }, title),
+      { className: 'ipe-ui ipe-popover' },
+      h('div', { className: 'ipe-popover__title' }, title),
       h(
         'div',
-        { className: 'ipe-hover-card__links' },
+        { className: 'ipe-popover__links' },
         h('a', { href: anchor.href, textContent: this.t('open') }),
         h('a', {
           href: anchor.href,
@@ -189,14 +189,14 @@ export class HoverCards {
     )
     el.setAttribute('role', 'group')
     el.setAttribute('aria-label', title)
-    const providers = new Set<HoverCardProvider>()
+    const providers = new Set<PopoverProvider>()
     for (const provider of this.providers) {
       const query = provider.match(link)
       if (query === null) continue
       providers.add(provider)
-      const body = h('div', { className: 'ipe-hover-card__body' })
+      const body = h('div', { className: 'ipe-popover__body' })
       body.dataset.provider = provider.id
-      const group = h('div', { className: 'ipe-hover-card__action-group' })
+      const group = h('div', { className: 'ipe-popover__action-group' })
       el.append(body)
       actions.append(group)
       // Filled even when the card closes meanwhile: nobody sees it, and the data may be cached
@@ -208,7 +208,7 @@ export class HoverCards {
   }
 
   private async fill(
-    provider: HoverCardProvider,
+    provider: PopoverProvider,
     query: unknown,
     body: HTMLElement,
     actions: HTMLElement,
@@ -220,19 +220,19 @@ export class HoverCards {
       body.append(...(slots?.body ?? []))
       actions.append(...(slots?.actions ?? []).map((action) => this.action(action, title)))
     } catch (error) {
-      this.ctx.logger('hover-cards').debug(`"${provider.id}" failed`, query, error)
-      body.append(h('p', { className: 'ipe-hover-card__failed' }, this.t('failed')))
+      this.ctx.logger('popover').debug(`"${provider.id}" failed`, query, error)
+      body.append(h('p', { className: 'ipe-popover__failed' }, this.t('failed')))
     }
     body.ariaBusy = null
   }
 
-  private action({ id, label, href, title }: HoverCardAction, linkTitle: string) {
+  private action({ id, label, href, title }: PopoverAction, linkTitle: string) {
     const el = h('a', { href, textContent: label })
     el.dataset.action = id
     el.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       const payload = { id, title: title ?? linkTitle, href, event }
-      if (this.ctx.bail('hover-cards/action', payload) !== true) return
+      if (this.ctx.bail('popover/action', payload) !== true) return
       event.preventDefault()
       this.dismiss()
     })

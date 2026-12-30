@@ -13,7 +13,7 @@ const extensions = { page, user, file, diff }
 type Extension = keyof typeof extensions
 
 export default {
-  name: 'hover-cards',
+  name: 'popover',
   inject: ['preferences', 'i18n'],
   apply(ctx: InPageEdit) {
     ctx.i18n.define(NS, locales)

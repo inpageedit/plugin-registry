@@ -45,7 +45,7 @@
     "noChanges": "No differences"
   },
   "prefs": {
-    "title": "Hover cards",
+    "title": "Popover",
     "description": "Hovering a link in the page content opens a card with its title and ways to open it. The kinds of links switched on here also get a preview and actions.",
     "page": "Page preview",
     "user": "User info",

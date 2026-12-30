@@ -15,8 +15,8 @@ const IMAGE_WIDTH = 330
 
 /** Excerpt, lead image, last edit, size and protection of a page */
 export default {
-  name: 'hover-cards-page',
-  inject: ['hoverCards', 'api', 'wiki', 'currentPage', 'i18n'],
+  name: 'popover-page',
+  inject: ['popover', 'api', 'wiki', 'currentPage', 'i18n'],
   apply(ctx: InPageEdit) {
     const t = translator(ctx, 'page')
     const action = translator(ctx, 'actions')
@@ -73,7 +73,7 @@ export default {
       }
     })
 
-    ctx.hoverCards.register<Query>({
+    ctx.popover.register<Query>({
       id: 'page',
       match(link) {
         const page = link.title
