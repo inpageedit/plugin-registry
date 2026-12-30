@@ -11,7 +11,7 @@ Hover a link in the page content and a card opens with its title, **Open** and *
 
 Actions are ordinary links to MediaWiki's own pages. A plain click opens Quick Edit, Quick Usage or Quick Diff instead while that feature is on.
 
-Each kind can be switched off in Preferences → In-article Links, where the delay is set too. Embedded images, links to a section of the same page and links to an action (`action=edit`, `action=history`…) get no card. Cards need a pointer that can hover, or keyboard focus.
+Each kind can be switched off in Preferences → General, where the delay is set too. Embedded images, links to a section of the same page and links to an action (`action=edit`, `action=history`…) get no card. Cards need a pointer that can hover, or keyboard focus.
 
 **Not compatible with the Popups extension (Page Previews) or similar gadgets such as Navigation popups.** They react to the same links, so using them together is not recommended.
 
@@ -84,7 +84,7 @@ Action ids: `edit`, `history`, `backlinks`, `user-page`, `talk`, `contributions`
 鼠标停在正文里的链接上，会弹出一张卡片：标题、「打开」和「在新标签页打开」。页面、用户、文件和差异链接还有预览和操作：
 
 - 操作都是指向 MediaWiki 原版页面的普通链接。启用了快速编辑、使用情况、快速差异时，直接点击会打开对应的 IPE 窗口；按住修饰键或用中键点击，始终由浏览器处理。
-- 每种预览都可以在 首选项 → 页内链 里单独关闭，弹出延迟也在那里设置。
+- 每种预览都可以在 首选项 → 通用 里单独关闭，弹出延迟也在那里设置。
 - 正文里嵌入的图片、同一页内的章节链接、操作链接（`action=edit`、`action=history` 等）不弹卡片。
 - **与 Popups 扩展（页面预览）及 Navigation popups 等类似的小工具不兼容**：它们响应的是同一批链接，不建议同时开启。
 - 摘要和图片优先用 TextExtracts、PageImages；wiki 没装这两个扩展时，从首段源代码里提取，行内模板可能留下零碎文字。
