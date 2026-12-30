@@ -163,6 +163,90 @@
   opacity: 1 !important;
 }
 
+/* Holding a button to move it (see sort.ts). The finger must not scroll the page meanwhile, and a
+   disabled button swallows pointer events in some browsers, so its item takes them. */
+#ipe-edit-toolbox .ipe-toolbox__item {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#ipe-edit-toolbox .ipe-toolbox-btn:disabled {
+  pointer-events: none;
+}
+#ipe-edit-toolbox .ipe-toolbox__item:has(> :disabled) {
+  cursor: not-allowed;
+}
+#ipe-edit-toolbox.tbp-is-sorting,
+#ipe-edit-toolbox.tbp-is-sorting * {
+  cursor: grabbing;
+}
+#ipe-edit-toolbox.tbp-is-sorting .ipe-toolbox__group {
+  visibility: visible;
+}
+#ipe-edit-toolbox.tbp-is-sorting .ipe-toolbox__group .ipe-toolbox__item {
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1;
+  transition:
+    translate var(--tbp-bounce),
+    transform 0.3s,
+    opacity 0.3s;
+}
+#ipe-edit-toolbox.tbp-is-sorting .ipe-toolbox__tip {
+  display: none;
+}
+#ipe-edit-toolbox .ipe-toolbox__item.tbp-is-away {
+  visibility: hidden;
+}
+.tbp-slot {
+  position: absolute;
+  top: -1.125em;
+  left: -1.125em;
+  box-sizing: border-box;
+  width: 2.25em;
+  height: 2.25em;
+  border: 2px dashed var(--ipe-toolbox-btn-color);
+  border-radius: var(--ipe-radius-round);
+  background: color-mix(in srgb, var(--ipe-toolbox-btn-color) 25%, transparent);
+  opacity: 0.7;
+  pointer-events: none;
+  transition: translate var(--tbp-bounce);
+}
+/* The lifted button (see mochi.ts). The filters draw core's rim and shadow around its outline. */
+.tbp-mochi {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 65%, black))
+    drop-shadow(0 var(--tbp-drop) 8px rgb(0 0 0 / 0.25));
+}
+.tbp-mochi__body {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  fill: var(--ipe-toolbox-btn-color);
+}
+.tbp-mochi__shade {
+  position: absolute;
+  filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 55%, black));
+}
+.tbp-mochi__icon {
+  position: absolute;
+  top: -0.75em;
+  left: -0.75em;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 1.5em;
+  line-height: 1;
+}
+.tbp-mochi__icon :is(svg, img) {
+  width: 1em;
+  height: 1em;
+}
+
 /* Layout editor in Preferences */
 .tbp-layout__hint {
   margin: 0 0 0.5em;

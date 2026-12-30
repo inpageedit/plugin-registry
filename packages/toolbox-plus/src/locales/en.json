@@ -1,6 +1,6 @@
 {
   "title": "Toolbox layout",
-  "description": "Drag the toolbox's + button anywhere on the screen: it stays where you let go, and the buttons open towards the middle of the screen.",
+  "description": "Drag the toolbox's + button anywhere on the screen: it stays where you let go, and the buttons open towards the middle of the screen. Hold any other button to move it to another place.",
   "orderHint": "Drag ⠿ to reorder, or into the other list. The top of a list is the button farthest from the toggler; changes apply at once.",
   "groups": {
     "group1": {

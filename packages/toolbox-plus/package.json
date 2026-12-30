@@ -1,7 +1,7 @@
 {
   "name": "ipe-plugin-toolbox-plus",
   "description": "Drag the toolbox anywhere on the screen, reorder and recolour its buttons, and let them spread out along an edge.",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "module": "./dist/index.mjs",
