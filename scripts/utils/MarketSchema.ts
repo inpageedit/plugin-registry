@@ -38,6 +38,8 @@ export const MarketPackageSchema = z.object({
   version: z.string(),
   description: optionalString,
   author: optionalString,
+  /** Names from package.json `contributors`, without the author */
+  contributors: z.array(z.string()).nullish(),
   license: optionalString,
   homepage: optionalString,
   repository: optionalString,

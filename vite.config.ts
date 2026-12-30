@@ -6,6 +6,7 @@ import type {
   MarketPackage,
   MarketPackageLoader,
 } from './scripts/utils/MarketSchema'
+import { contributorNames, personName } from './scripts/utils/people'
 import { sortPackageIds } from './scripts/utils/order'
 import { README_PAGE, README_SOURCE } from './scripts/readme/render'
 import { readmePreview } from './scripts/readme/vite-plugin'
@@ -173,11 +174,8 @@ function pluginIPEPluginRegistry(options: {
           version: packageJson.version || '0.0.0',
           description:
             ipeConfig.description || packageJson.description || undefined,
-          // 处理 author 字段：可能是字符串或对象
-          author:
-            typeof packageJson.author === 'string'
-              ? packageJson.author
-              : packageJson.author?.name || undefined,
+          author: personName(packageJson.author),
+          contributors: contributorNames(packageJson),
           license: packageJson.license || undefined,
           readme: existsSync(join(packageDir, README_SOURCE))
             ? `packages/${entry.name}/${README_PAGE}`
