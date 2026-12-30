@@ -24,5 +24,12 @@
   "noSummary": "無摘要",
   "missing": "頁面「{page}」不存在，或其歷史已被刪除。",
   "invalid": "「{page}」不是有歷史記錄的頁面。",
-  "failed": "無法載入歷史：{message}"
+  "failed": "無法載入歷史：{message}",
+  "prefs": {
+    "description": "從哪些地方開啟頁面歷史。",
+    "toolbox": "工具盒裡的按鈕",
+    "links": "「歷史」連結後面的按鈕",
+    "linksHelp": "需要啟用「文章內連結」。",
+    "diff": "快速差異視窗裡的按鈕"
+  }
 }
