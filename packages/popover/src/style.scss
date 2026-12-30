@@ -1,0 +1,204 @@
+// Above the skin and the toolbox, below InPageEdit's windows (1000)
+.ipe-popover {
+  position: fixed;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 360px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--ipe-color-border);
+  border-radius: var(--ipe-radius-lg);
+  background: var(--ipe-color-bg);
+  box-shadow: var(--ipe-shadow);
+  font-size: 13px;
+  animation: ipe-popover-in 0.12s ease-out;
+
+  > * {
+    flex: none;
+    margin: 0;
+  }
+
+  &__image {
+    height: 160px;
+    overflow: hidden;
+    border-radius: var(--ipe-radius);
+    background: var(--ipe-color-surface);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      // Faces and titles sit in the upper part of portrait pictures
+      object-position: 50% 20%;
+    }
+  }
+  &__title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    font-size: 12px;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    > * {
+      flex: none;
+      margin: 0;
+    }
+    &:empty:not([aria-busy]) {
+      display: none;
+    }
+    &[aria-busy]::after {
+      content: '';
+      align-self: center;
+      width: 20px;
+      height: 20px;
+      margin: 8px;
+      border: 3px solid var(--ipe-color-primary-soft);
+      border-top-color: var(--ipe-color-primary);
+      border-radius: 50%;
+      animation: ipe-popover-spin 0.8s linear infinite;
+    }
+  }
+  // The file is the subject: show all of it
+  &__body[data-provider='file'] &__image img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  &__text {
+    overflow-wrap: anywhere;
+  }
+
+  &__facts {
+    padding: 0;
+    color: var(--ipe-color-muted);
+    font-size: 12px;
+    list-style: none;
+    overflow-wrap: anywhere;
+
+    li {
+      margin: 0;
+    }
+  }
+  &__failed {
+    color: var(--ipe-color-muted);
+    font-size: 12px;
+  }
+  &__blocked {
+    color: var(--ipe-color-danger);
+    font-weight: 600;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    &:not(:has(a)) {
+      display: none;
+    }
+    a {
+      padding: 3px 10px;
+      border-radius: var(--ipe-radius-round);
+      background: var(--ipe-color-primary-soft);
+      color: var(--ipe-color-primary);
+      font-size: 12px;
+      font-weight: 600;
+
+      &:hover {
+        background: var(--ipe-color-primary);
+        color: var(--ipe-color-on-primary);
+        text-decoration: none;
+      }
+    }
+  }
+
+  &__action-group {
+    display: contents;
+  }
+
+  // MediaWiki's two-column diff rows as one column of changed lines only
+  &__diff {
+    display: block;
+    max-height: 220px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--ipe-radius);
+    font-family: var(--ipe-font-code);
+    font-size: 12px;
+    line-height: 1.45;
+
+    tbody,
+    tr {
+      display: block;
+    }
+    td {
+      display: none;
+    }
+    .diff-deletedline,
+    .diff-addedline {
+      display: block;
+      padding: 2px 8px;
+      border: 0;
+      border-left: 3px solid var(--line);
+      background: color-mix(in srgb, var(--line) 10%, transparent);
+      color: inherit;
+      font-size: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+
+      // The other side of an added or removed paragraph
+      &:empty,
+      &:has(> div:only-child:empty) {
+        display: none;
+      }
+    }
+    .diff-deletedline {
+      --line: var(--ipe-color-danger);
+    }
+    .diff-addedline {
+      --line: var(--ipe-color-success);
+    }
+    .diffchange {
+      border: 0;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--line) 28%, transparent);
+      color: inherit;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+}
+
+@keyframes ipe-popover-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes ipe-popover-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ipe-popover {
+    animation: none;
+  }
+}

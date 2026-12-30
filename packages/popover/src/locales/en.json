@@ -1,0 +1,57 @@
+{
+  "card": {
+    "open": "Open",
+    "openInNewTab": "Open in new tab",
+    "failed": "Could not load the preview."
+  },
+  "actions": {
+    "edit": "Edit",
+    "history": "History",
+    "backlinks": "What links here",
+    "userPage": "User page",
+    "talk": "Talk",
+    "contributions": "Contributions",
+    "originalFile": "Original file",
+    "fileUsage": "File usage",
+    "editDescription": "Edit description",
+    "descriptionPage": "Description page",
+    "fullDiff": "Full diff"
+  },
+  "page": {
+    "redirectsTo": "Redirects to {title}",
+    "editedBy": "Edited {time} by {user}",
+    "editProtected": "Editing limited to: {group}",
+    "moveProtected": "Moving limited to: {group}"
+  },
+  "user": {
+    "comma": ", ",
+    "ip": "IP address, no account",
+    "noAccount": "No such account",
+    "edits": "{count} edits",
+    "registered": "Registered {time}",
+    "blocked": "Blocked",
+    "partiallyBlocked": "Partially blocked",
+    "blockedUntil": "until {time}",
+    "blockedForever": "no expiry",
+    "blockedBy": "by {user}"
+  },
+  "file": {
+    "uploadedBy": "Uploaded {time} by {user}",
+    "fromRepository": "From {name}"
+  },
+  "diff": {
+    "editedBy": "Edited {time} by {user}",
+    "sizeChange": "{size} bytes",
+    "noChanges": "No differences"
+  },
+  "prefs": {
+    "title": "Popover",
+    "description": "Hovering a link in the page content opens a card with its title and ways to open it. The kinds of links switched on here also get a preview and actions.",
+    "page": "Page preview",
+    "user": "User info",
+    "file": "File info",
+    "diff": "Diff preview",
+    "diffHelp": "Needs Quick Diff to be on.",
+    "delay": "Delay before a card opens (ms)"
+  }
+}
