@@ -5,8 +5,8 @@ Drag the toolbox's **+** button anywhere on the screen, for example out of the w
 In Preferences → General → Toolbox layout:
 
 - **Spread out when there is room** (off by default): along an edge with room on both sides, the two groups open to either side of the toggler instead of forming an L.
-- **Keep the column / row open when there is room** (both off by default): each group can remain open independently while all its buttons fit on screen, without being collapsed by the toggler. When there is not enough room it behaves normally, including after resizing or dragging.
-- Drag ⠿ to reorder the buttons or move them to the other group, pick a colour for each (the icon turns black or white to stay readable) or restore its own. Buttons of plugins that are not loaded keep their place and can be forgotten. "Reset layout" puts back the position, order and colours.
+- **Always show**, a checkbox beside each group (both off by default): keeps that group out even while the toolbox is closed, for people who mostly use half of the buttons and do not want the other half on screen. A group that does not fit on screen closes with the rest.
+- Drag ⠿ to reorder the buttons or move them to the other group, pick a colour for each (the icon turns black or white to stay readable) or restore its own. Buttons of plugins that are not loaded keep their place and can be forgotten. "Reset layout" puts back the position, order and colours and unticks "Always show".
 
 Author: [dragon-fish](https://github.com/dragon-fish). Contributor: [Hoshi4mi](https://github.com/lovelyCARDINAL).
 
@@ -17,8 +17,8 @@ Requires `@inpageedit/core` with `toolbox.buttons()` and `toolbox.arrange()`. Re
 在 首选项 → 通用 → 工具盒布局 中：
 
 - **空间足够时摊开**（默认关闭）：贴着一条边、两侧都放得下时，两组按钮分到开关两侧，不再排成 L 形。
-- **空间足够时始终展开竖排 / 横排**（均默认关闭）：两组可独立常驻展开，全部按钮放得下时不能由开关收起；拖动或缩放后重新判断；空间不足时恢复普通展开与收起行为。
-- 按住 ⠿ 拖动调整按钮顺序或移到另一组，给每个按钮挑颜色（图标会自动变黑或白，保证看得清）或恢复原色。没加载的插件按钮保留位置，可以「忘记」。「恢复默认布局」会重置位置、顺序和颜色。
+- **始终显示**（每组标题旁的复选框，默认都不勾）：工具盒没有激活时也显示这一组，适合平时只用一半功能、不想让另一半占屏幕的人。放不下的一组会一起收起。
+- 按住 ⠿ 拖动调整按钮顺序或移到另一组，给每个按钮挑颜色（图标会自动变黑或白，保证看得清）或恢复原色。没加载的插件按钮保留位置，可以「忘记」。「恢复默认布局」会重置位置、顺序和颜色，并取消「始终显示」。
 
 可通过个人 JS 设置默认值（也可在首选项中调整）：
 

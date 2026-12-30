@@ -24,6 +24,8 @@ import { createSpinner } from './spinner.js'
 import './style.css'
 
 const NS = 'toolboxPlus'
+/** The preference that keeps each group out while the toolbox is closed. */
+const ALWAYS_SHOW = { group1: 'alwaysShowVertical', group2: 'alwaysShowHorizontal' } as const
 const CORNERS: Corner[] = ['bottom-right', 'bottom-left', 'top-right', 'top-left']
 const DEFAULT_OFFSET = 32
 /** Closest the toggler may sit to the edge of the screen (px). */
@@ -56,7 +58,7 @@ export default {
         alwaysShowVertical: ctx.Schema.boolean().default(false),
         alwaysShowHorizontal: ctx.Schema.boolean().default(false),
       }),
-      // The button order and colours are edited in a custom panel below this form.
+      // Button order, colours and the groups to always show are edited in a custom panel below.
       form: {
         category: 'general',
         index: -69,
@@ -68,18 +70,6 @@ export default {
             type: 'boolean',
             label: '.spread',
             help: { false: '.spreadHelp.off', true: '.spreadHelp.on' },
-          },
-          {
-            key: 'alwaysShowVertical',
-            type: 'boolean',
-            label: '.alwaysShowVertical',
-            help: '.alwaysShowHelp',
-          },
-          {
-            key: 'alwaysShowHorizontal',
-            type: 'boolean',
-            label: '.alwaysShowHorizontal',
-            help: '.alwaysShowHelp',
           },
         ],
       },
@@ -116,6 +106,14 @@ export default {
       if (spread) root.dataset.tbpSpread = spread
       else delete root.dataset.tbpSpread
       updatePinnedGroups(root)
+      for (const el of document.querySelectorAll<HTMLElement>('.tbp-layout__title'))
+        el.textContent = groupTitle(el.dataset.group as Group)
+    }
+
+    /** A group's name with the way it runs now: spread out, both run along the same edge. */
+    function groupTitle(group: Group) {
+      const way = container?.dataset.tbpSpread ?? (group === 'group1' ? 'column' : 'row')
+      return ctx.$(`${NS}.groups.${group}.${way}`)
     }
 
     /**
@@ -541,12 +539,24 @@ export default {
           for (const group of ['group1', 'group2'] as const) {
             const column = document.createElement('div')
             const title = document.createElement('h4')
-            title.textContent = ctx.$(`${NS}.groups.${group}`)
+            title.className = 'tbp-layout__title'
+            title.dataset.group = group
+            title.textContent = groupTitle(group)
+            const show = document.createElement('input')
+            show.type = 'checkbox'
+            show.checked = prefs.get(ALWAYS_SHOW[group])
+            show.addEventListener('change', () => void prefs.set(ALWAYS_SHOW[group], show.checked))
+            const label = document.createElement('label')
+            label.className = 'tbp-layout__always'
+            label.append(show, ctx.$(`${NS}.alwaysShow`))
+            const head = document.createElement('div')
+            head.className = 'tbp-layout__head'
+            head.append(title, label)
             const list = document.createElement('div')
             list.className = 'tbp-layout__list'
             list.dataset.group = group
             list.append(...rowsOf(prefs.get('order'), current, group).map(row))
-            column.append(title, list)
+            column.append(head, list)
             columns.append(column)
           }
           const reset = document.createElement('button')
@@ -555,7 +565,12 @@ export default {
           reset.textContent = ctx.$(`${NS}.reset`)
           reset.addEventListener('click', () => {
             if (container) landOn('bottom-right', { x: DEFAULT_OFFSET, y: DEFAULT_OFFSET })
-            void Promise.all([prefs.set('order', []), prefs.set('colors', {})]).then(render)
+            void Promise.all([
+              prefs.set('order', []),
+              prefs.set('colors', {}),
+              prefs.set('alwaysShowVertical', false),
+              prefs.set('alwaysShowHorizontal', false),
+            ]).then(render)
           })
           panel.append(hint, columns, reset)
         }
