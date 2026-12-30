@@ -1,6 +1,6 @@
 {
   "name": "ipe-plugin-popover",
-  "description": "Hover a link to see the page, user, file or diff behind it, with IPE's tools one click away.",
+  "description": "Hover a link to see the page, user, file or diff behind it, with IPE's tools one click away. Not compatible with the Popups extension or similar gadgets; do not use them together.",
   "version": "1.0.0",
   "author": {
     "name": "dragon-fish",
@@ -31,11 +31,11 @@
     "i18n": {
       "zh-hans": {
         "name": "Popover",
-        "description": "把鼠标停在链接上，就能看到对应的页面、用户、文件或差异，还能直接使用 IPE 的功能。"
+        "description": "把鼠标停在链接上，就能看到对应的页面、用户、文件或差异，还能直接使用 IPE 的功能。与 Popups 扩展及类似的小工具不兼容，不建议同时开启。"
       },
       "zh-hant": {
         "name": "Popover",
-        "description": "將滑鼠停在連結上，就能看到對應的頁面、使用者、檔案或差異，還能直接使用 IPE 的功能。"
+        "description": "將滑鼠停在連結上，就能看到對應的頁面、使用者、檔案或差異，還能直接使用 IPE 的功能。與 Popups 擴充功能及類似的小工具不相容，不建議同時開啟。"
       }
     },
     "loader": {

@@ -112,8 +112,7 @@ export class PopoverShell {
 
     const target: Target = { anchor, link, point: point && { x: point.x, y: point.y } }
     this.target = target
-    // MediaWiki's page previews (Popups) only handle `a[href][title]`: without the attribute they
-    // leave this link alone. It also keeps the browser's own tooltip away
+    // Keeps the browser's own tooltip from covering the card
     this.title = anchor.getAttribute('title')
     anchor.removeAttribute('title')
     if (this.card?.target.anchor === anchor) this.keepOpen()
