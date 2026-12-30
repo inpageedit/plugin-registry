@@ -5,10 +5,12 @@ import zhHant from './locales/zh-hant.json'
 import {
   type Axis,
   type Corner,
+  directionsOf,
   DRAG,
   fitsViewport,
   type Group,
   nearestCorner,
+  placeAt,
   type Placement,
   type Row,
   rowsOf,
@@ -17,9 +19,11 @@ import {
   type Spring,
   iconColorFor,
   springEasing,
+  type Spread,
   spreadOf,
   step,
 } from './motion.js'
+import { createSorter } from './sort.js'
 import { createSpinner } from './spinner.js'
 import './style.css'
 
@@ -94,6 +98,7 @@ export default {
     const easing = springEasing(SNAP)
     let container: HTMLElement | undefined
     let spinner: ReturnType<typeof createSpinner> | undefined
+    let sorter: ReturnType<typeof createSorter> | undefined
     let toggler: HTMLElement | undefined
     let corner = prefs.get('corner')
     let place = { x: prefs.get('offsetX'), y: prefs.get('offsetY') }
@@ -268,7 +273,7 @@ export default {
 
     /** Re-decide the spread in place: the window, the buttons or the option changed. */
     function relayout() {
-      if (!container || !toggler || motion) return
+      if (!container || !toggler || motion || sorter?.active()) return
       const was = container.dataset.tbpSpread
       const from = toggler.getBoundingClientRect()
       const items = [...container.querySelectorAll<HTMLElement>('.ipe-toolbox__item')]
@@ -381,6 +386,17 @@ export default {
       toggler = root.querySelector<HTMLElement>('.ipe-toolbox__toggler') ?? undefined
       if (!toggler) return
       spinner = createSpinner(root, toggler)
+      sorter = createSorter(root, {
+        directions: () => directionsOf(corner, root.dataset.tbpSpread as Spread | undefined),
+        busy: () => !!motion || !!spinner?.active(),
+        reducedMotion: () => reduced.matches,
+        drop(id, { group, rank }) {
+          const current = toolbox
+            .buttons()
+            .map(({ id, group, tooltip }) => ({ id, group, name: tooltip }))
+          void prefs.set('order', placeAt(prefs.get('order'), current, id, group, rank))
+        },
+      })
       setPlace(root)
       observer.observe(root, { childList: true, subtree: true })
       addEventListener('resize', relayout)
@@ -399,6 +415,7 @@ export default {
         if (!container) return
         rest()
         spinner?.dispose()
+        sorter?.dispose()
         observer.disconnect()
         removeEventListener('resize', relayout)
         delete container.dataset.tbpCorner

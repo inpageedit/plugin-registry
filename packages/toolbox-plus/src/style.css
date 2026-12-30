@@ -163,6 +163,90 @@
   opacity: 1 !important;
 }
 
+/* Holding a button to move it (see sort.ts). The finger must not scroll the page meanwhile, and a
+   disabled button swallows pointer events in some browsers, so its item takes them. */
+#ipe-edit-toolbox .ipe-toolbox__item {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#ipe-edit-toolbox .ipe-toolbox-btn:disabled {
+  pointer-events: none;
+}
+#ipe-edit-toolbox .ipe-toolbox__item:has(> :disabled) {
+  cursor: not-allowed;
+}
+#ipe-edit-toolbox.tbp-is-sorting,
+#ipe-edit-toolbox.tbp-is-sorting * {
+  cursor: grabbing;
+}
+#ipe-edit-toolbox.tbp-is-sorting .ipe-toolbox__group {
+  visibility: visible;
+}
+#ipe-edit-toolbox.tbp-is-sorting .ipe-toolbox__group .ipe-toolbox__item {
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1;
+  transition:
+    translate var(--tbp-bounce),
+    transform 0.3s,
+    opacity 0.3s;
+}
+#ipe-edit-toolbox.tbp-is-sorting .ipe-toolbox__tip {
+  display: none;
+}
+#ipe-edit-toolbox .ipe-toolbox__item.tbp-is-away {
+  visibility: hidden;
+}
+.tbp-slot,
+.tbp-lifted {
+  position: absolute;
+  top: -1.125em;
+  left: -1.125em;
+  width: 2.25em;
+  height: 2.25em;
+  pointer-events: none;
+}
+.tbp-slot {
+  box-sizing: border-box;
+  border: 2px dashed var(--ipe-toolbox-btn-color);
+  border-radius: var(--ipe-radius-round);
+  background: color-mix(in srgb, var(--ipe-toolbox-btn-color) 25%, transparent);
+  opacity: 0.7;
+  transition: translate var(--tbp-bounce);
+}
+.tbp-lifted {
+  z-index: 1;
+}
+#ipe-edit-toolbox .tbp-lifted .ipe-toolbox-btn {
+  scale: 1.12;
+  translate: 0 -8px;
+  box-shadow:
+    0 var(--ipe-toolbox-btn-depth) 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 65%, black),
+    0 16px 14px rgb(0 0 0 / 0.3);
+  transition:
+    scale 0.2s,
+    translate 0.2s,
+    box-shadow 0.2s;
+  @starting-style {
+    scale: 1;
+    translate: 0 0;
+  }
+}
+#ipe-edit-toolbox .tbp-lifted--landing .ipe-toolbox-btn {
+  scale: 1;
+  translate: 0 calc(var(--ipe-toolbox-btn-depth) * -1);
+  box-shadow:
+    0 var(--ipe-toolbox-btn-depth) 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 65%, black),
+    0 calc(var(--ipe-toolbox-btn-depth) + 2px) 8px rgb(0 0 0 / 0.25);
+}
+.tbp-lifted__shade,
+.tbp-lifted__icon {
+  display: grid;
+  place-items: center;
+}
+.tbp-lifted__shade {
+  filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--ipe-toolbox-btn-color) 55%, black));
+}
+
 /* Layout editor in Preferences */
 .tbp-layout__hint {
   margin: 0 0 0.5em;

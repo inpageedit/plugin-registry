@@ -89,6 +89,44 @@ export function rowsOf(
   ]
 }
 
+/**
+ * The order to save once button `id` sits in `group` with `rank` loaded buttons between it and the
+ * toggler. Buttons that are not loaded are not on screen; they keep their place in the list.
+ */
+export function placeAt(
+  saved: readonly Placement[],
+  current: readonly Placement[],
+  id: string,
+  group: Group,
+  rank: number,
+): Required<Placement>[] {
+  const rows = [...rowsOf(saved, current, 'group1'), ...rowsOf(saved, current, 'group2')]
+  const moved = rows.find((row) => row.id === id)
+  const rest = rows.filter((row) => row !== moved)
+  if (moved) {
+    const loaded = rest.filter((row) => row.group === group && row.loaded)
+    const next = loaded[loaded.length - rank]
+    rest.splice(next ? rest.indexOf(next) : rest.length, 0, { ...moved, group })
+  }
+  return rest.map(({ id, group, name = '' }) => ({ id, group, name }))
+}
+
+/** A unit step along a screen axis */
+export interface Direction {
+  x: number
+  y: number
+}
+
+/** Which way each group runs away from the toggler. */
+export function directionsOf(corner: Corner, spread?: Spread): Record<Group, Direction> {
+  if (spread === 'row') return { group1: { x: 1, y: 0 }, group2: { x: -1, y: 0 } }
+  if (spread === 'column') return { group1: { x: 0, y: -1 }, group2: { x: 0, y: 1 } }
+  return {
+    group1: { x: 0, y: corner.startsWith('top') ? 1 : -1 },
+    group2: { x: corner.endsWith('left') ? 1 : -1, y: 0 },
+  }
+}
+
 /** Both groups on either side of the toggler: a `row` along a top or bottom edge, a `column` along a side. */
 export type Spread = 'row' | 'column'
 

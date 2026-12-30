@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  directionsOf,
   DRAG,
   fitsViewport,
   iconColorFor,
   nearestCorner,
+  placeAt,
   rowsOf,
   SNAP,
   settled,
@@ -97,4 +99,37 @@ test('fitsViewport independently checks expanded group bounds including the edge
   assert.ok(!fitsViewport({ ...vertical, top: 7 }, 1000, 800))
   assert.ok(!fitsViewport({ ...horizontal, bottom: 793 }, 1000, 800))
   assert.ok(!fitsViewport({ left: 50, right: 50, top: 50, bottom: 50 }, 1000, 800))
+})
+
+test('placeAt counts from the toggler and keeps buttons that are not loaded where they were', () => {
+  const saved = [
+    { id: 'edit', group: 'group1' as const },
+    { id: 'gone', group: 'group1' as const },
+    { id: 'move', group: 'group1' as const },
+    { id: 'prefs', group: 'group2' as const },
+  ]
+  const current = saved.filter((p) => p.id !== 'gone')
+  const order = (id: string, group: 'group1' | 'group2', rank: number) =>
+    placeAt(saved, current, id, group, rank).map((p) => `${p.group.at(-1)}:${p.id}`)
+
+  assert.deepEqual(order('edit', 'group1', 0), ['1:gone', '1:move', '2:prefs', '1:edit'])
+  assert.deepEqual(order('move', 'group1', 1), ['1:move', '1:edit', '1:gone', '2:prefs'])
+  assert.deepEqual(order('edit', 'group2', 1), ['1:gone', '1:move', '2:edit', '2:prefs'])
+  assert.deepEqual(order('edit', 'group2', 0), ['1:gone', '1:move', '2:prefs', '2:edit'])
+})
+
+test('directionsOf mirrors with the corner and follows the spread', () => {
+  assert.deepEqual(directionsOf('bottom-right'), {
+    group1: { x: 0, y: -1 },
+    group2: { x: -1, y: 0 },
+  })
+  assert.deepEqual(directionsOf('top-left'), { group1: { x: 0, y: 1 }, group2: { x: 1, y: 0 } })
+  assert.deepEqual(directionsOf('top-left', 'row'), {
+    group1: { x: 1, y: 0 },
+    group2: { x: -1, y: 0 },
+  })
+  assert.deepEqual(directionsOf('top-left', 'column'), {
+    group1: { x: 0, y: -1 },
+    group2: { x: 0, y: 1 },
+  })
 })
