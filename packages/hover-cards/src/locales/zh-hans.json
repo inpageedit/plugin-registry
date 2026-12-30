@@ -1,0 +1,57 @@
+{
+  "card": {
+    "open": "打开",
+    "openInNewTab": "在新标签页打开",
+    "failed": "预览加载失败。"
+  },
+  "actions": {
+    "edit": "编辑",
+    "history": "历史",
+    "backlinks": "链入页面",
+    "userPage": "用户页",
+    "talk": "讨论页",
+    "contributions": "贡献",
+    "originalFile": "原始文件",
+    "fileUsage": "文件用途",
+    "editDescription": "编辑描述",
+    "descriptionPage": "描述页",
+    "fullDiff": "完整差异"
+  },
+  "page": {
+    "redirectsTo": "重定向至 {title}",
+    "editedBy": "{user} 编辑于 {time}",
+    "editProtected": "编辑权限：{group}",
+    "moveProtected": "移动权限：{group}"
+  },
+  "user": {
+    "comma": "、",
+    "ip": "IP 地址，没有账号",
+    "noAccount": "没有这个账号",
+    "edits": "{count} 次编辑",
+    "registered": "注册于 {time}",
+    "blocked": "已被封禁",
+    "partiallyBlocked": "已被部分封禁",
+    "blockedUntil": "至 {time}",
+    "blockedForever": "无限期",
+    "blockedBy": "操作者 {user}"
+  },
+  "file": {
+    "uploadedBy": "{user} 上传于 {time}",
+    "fromRepository": "来自 {name}"
+  },
+  "diff": {
+    "editedBy": "{user} 编辑于 {time}",
+    "sizeChange": "{size} 字节",
+    "noChanges": "没有差异"
+  },
+  "prefs": {
+    "title": "悬停卡片",
+    "description": "鼠标停在正文里的链接上时弹出卡片，显示标题和打开方式。下面开启的链接类型还有预览和操作。",
+    "page": "页面预览",
+    "user": "用户信息",
+    "file": "文件信息",
+    "diff": "差异预览",
+    "diffHelp": "需要启用「快速差异」。",
+    "delay": "停留多久后弹出（毫秒）"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "ipe-plugin-hover-cards",
+  "description": "Hover a link to see the page, user, file or diff behind it, with IPE's tools one click away.",
+  "version": "1.0.0",
+  "author": {
+    "name": "dragon-fish",
+    "url": "https://github.com/dragon-fish"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "$ipe": {
+    "name": "Hover Cards",
+    "categories": [
+      "utility"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "悬停卡片",
+        "description": "把鼠标停在链接上，就能看到对应的页面、用户、文件或差异，还能直接使用 IPE 的功能。"
+      },
+      "zh-hant": {
+        "name": "懸停卡片",
+        "description": "將滑鼠停在連結上，就能看到對應的頁面、使用者、檔案或差異，還能直接使用 IPE 的功能。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.scss"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.1.0"
+  }
+}
