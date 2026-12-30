@@ -1,0 +1,21 @@
+{
+  "titleOf": "历史：{page}",
+  "open": "快速查看“{page}”的历史",
+  "loading": "正在加载……",
+  "loadMore": "加载更早的版本",
+  "compare": "对比选中的版本",
+  "single": "此页面只有一个版本。",
+  "select": "选择 {time} 的版本",
+  "edit": "编辑",
+  "editRevision": "从 {time} 的版本开始编辑",
+  "minor": "小",
+  "minorTitle": "小编辑",
+  "bytes": "{size} 字节",
+  "userHidden": "用户名已隐藏",
+  "summaryHidden": "摘要已隐藏",
+  "textHidden": "内容已隐藏",
+  "noSummary": "无摘要",
+  "missing": "页面“{page}”不存在，或其历史已被删除。",
+  "invalid": "“{page}”不是有历史记录的页面。",
+  "failed": "无法加载历史：{message}"
+}

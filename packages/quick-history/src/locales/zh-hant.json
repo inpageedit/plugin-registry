@@ -1,0 +1,21 @@
+{
+  "titleOf": "歷史：{page}",
+  "open": "快速檢視「{page}」的歷史",
+  "loading": "正在載入……",
+  "loadMore": "載入更早的版本",
+  "compare": "比較選取的版本",
+  "single": "此頁面只有一個版本。",
+  "select": "選取 {time} 的版本",
+  "edit": "編輯",
+  "editRevision": "從 {time} 的版本開始編輯",
+  "minor": "小",
+  "minorTitle": "小修改",
+  "bytes": "{size} 位元組",
+  "userHidden": "使用者名稱已隱藏",
+  "summaryHidden": "摘要已隱藏",
+  "textHidden": "內容已隱藏",
+  "noSummary": "無摘要",
+  "missing": "頁面「{page}」不存在，或其歷史已被刪除。",
+  "invalid": "「{page}」不是有歷史記錄的頁面。",
+  "failed": "無法載入歷史：{message}"
+}
