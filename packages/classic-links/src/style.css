@@ -28,6 +28,10 @@ a.ipe-classic-edit-text > svg {
   display: none;
 }
 
+.ipe-classic-native-history a[href]:not(.ipe-in-article-link, .ipe-quick-edit-link) + a.ipe-in-article-link.ipe-quick-history-link:not(#ipe-_) {
+  display: none;
+}
+
 /* Keep current MediaWiki's generated brackets and separators (T268900/T432071)
  * and its inline-block behavior for punctuation, rather than duplicating them. */
 a.ipe-page-link.ipe-classic-edit-native-punctuation:not(#ipe-_) {

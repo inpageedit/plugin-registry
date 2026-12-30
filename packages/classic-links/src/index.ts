@@ -2,7 +2,7 @@ import type { InPageEdit } from '@inpageedit/core'
 import en from './locales/en.json'
 import zhHans from './locales/zh-hans.json'
 import zhHant from './locales/zh-hant.json'
-import './style.css'
+import css from './style.css?inline'
 
 const namespace = 'classicLinks'
 const editSelector = 'a.ipe-in-article-link.ipe-quick-edit-link:has(> svg)'
@@ -12,7 +12,9 @@ const nativePunctuationClass = 'ipe-classic-edit-native-punctuation'
 const bracketClass = 'ipe-classic-edit-bracket'
 const diffClass = 'ipe-classic-native-diff'
 const diffSelector = 'a.ipe-in-article-link.ipe-quick-diff-link'
-const historySelector = '#mw-history-compare .mw-history-compareselectedversions-button'
+const historyCompareSelector = '#mw-history-compare .mw-history-compareselectedversions-button'
+const historyClass = 'ipe-classic-native-history'
+const quickHistorySelector = 'a.ipe-in-article-link.ipe-quick-history-link'
 
 function dividerText(link: HTMLAnchorElement): string {
   // ResourceLoader's existing message store; don't request anything from the wiki.
@@ -68,6 +70,7 @@ export default {
         quickEditText: ctx.Schema.boolean().default(true),
         articleEditText: ctx.Schema.boolean().default(true),
         nativeDiff: ctx.Schema.boolean().default(true),
+        nativeHistory: ctx.Schema.boolean().default(true),
         diffEditText: ctx.Schema.boolean().default(true),
       }),
       form: {
@@ -77,6 +80,7 @@ export default {
           { key: 'quickEditText', type: 'boolean', label: '.quickEditText' },
           { key: 'articleEditText', type: 'boolean', label: '.articleEditText' },
           { key: 'nativeDiff', type: 'boolean', label: '.nativeDiff' },
+          { key: 'nativeHistory', type: 'boolean', label: '.nativeHistory' },
           { key: 'diffEditText', type: 'boolean', label: '.diffEditText' },
         ],
       },
@@ -90,6 +94,11 @@ export default {
     }>()
     let active = true
     const root = document.documentElement
+    // Apply styles in the same task as the preference classes and decorations.
+    // Do not wait for a second stylesheet download after the market loads us.
+    const style = document.createElement('style')
+    style.textContent = css
+    ctx.mount(document.head, style, 'prepend')
     const localeReady = ctx.i18n.define(namespace, { en, 'zh-hans': zhHans, 'zh-hant': zhHant })
     const text = () => ctx.$(`${namespace}.quickEdit`)
     // MediaWiki wraps the edit link in each native revision title in .mw-diff-edit.
@@ -182,6 +191,7 @@ export default {
       observer.observe(root, { childList: true, subtree: true })
     }
     const syncDiff = () => root.classList.toggle(diffClass, active && prefs.get('nativeDiff'))
+    const syncHistory = () => root.classList.toggle(historyClass, active && prefs.get('nativeHistory'))
     const syncLocale = () => {
       // The label is real DOM text, not CSS-generated content, so it names the link
       // for keyboard and assistive-technology users too.
@@ -192,16 +202,20 @@ export default {
     }
 
     const onClick = (event: MouseEvent) => {
-      if (!prefs.get('nativeDiff') || !isPlainClick(event) || !(event.target instanceof Element)) return
-      const native = event.target.closest('a[href]:not(.ipe-in-article-link, .ipe-quick-edit-link), ' + historySelector)
+      if (!prefs.get('nativeDiff') && !prefs.get('nativeHistory')) return
+      if (!isPlainClick(event) || !(event.target instanceof Element)) return
+      const native = event.target.closest('a[href]:not(.ipe-in-article-link, .ipe-quick-edit-link), ' + historyCompareSelector)
       if (!native) return
-      // Reuse the adjacent IPE control instead of parsing revision URLs independently.
-      // If IPE has not decorated a link (or its Quick Diff feature is disabled),
-      // do not intercept native navigation.
+      // Reuse the adjacent IPE control instead of re-parsing native URLs.
+      // If the corresponding feature is disabled, native navigation is unchanged.
       const next = native.nextElementSibling
-      const quick = native instanceof HTMLAnchorElement
-        ? next?.matches(diffSelector) ? next : null
-        : historyQuickDiffButton(native)
+      let quick: Element | null = null
+      if (native instanceof HTMLAnchorElement) {
+        if (prefs.get('nativeDiff') && next?.matches(diffSelector) ||
+            prefs.get('nativeHistory') && next?.matches(quickHistorySelector)) quick = next
+      } else if (prefs.get('nativeDiff')) {
+        quick = historyQuickDiffButton(native)
+      }
       if (!(quick instanceof HTMLElement)) return
       event.preventDefault()
       quick.click()
@@ -212,7 +226,7 @@ export default {
       return () => {
         active = false
         observer.disconnect()
-        root.classList.remove(diffClass)
+        root.classList.remove(diffClass, historyClass)
         document.removeEventListener('click', onClick)
         clear()
       }
@@ -221,9 +235,11 @@ export default {
     prefs.watch('articleEditText', syncEdit)
     prefs.watch('diffEditText', syncEdit)
     prefs.watch('nativeDiff', syncDiff)
+    prefs.watch('nativeHistory', syncHistory)
     ctx.on('i18n/changed', syncLocale)
     void localeReady.then(syncLocale)
     syncEdit()
     syncDiff()
+    syncHistory()
   },
 }
