@@ -50,6 +50,12 @@
   color: var(--ipe-color-text);
 }
 
+/* MediaWiki 1.43 and 1.44 let `.group { display: flex }` win over `.empty` (T404543), so an empty
+   group takes a whole line once a narrow toolbar wraps. */
+.ipe-ui .wikiEditor-ui-toolbar .group.empty {
+  display: none;
+}
+
 /* Icons are black images. Skins may invert them for their own dark mode, so set both themes. */
 .ipe-ui .wikiEditor-ui-toolbar .tool .oo-ui-iconElement-icon:not(.oo-ui-image-invert),
 .ipe-ui .wikiEditor-ui-toolbar .tabs span.tab a::before,
