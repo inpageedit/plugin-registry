@@ -363,11 +363,11 @@ export class PluginQuickDelete {
                 </div>
               </div>
 
-              {(failed.length || unprocessed.length) && (
+              {(failed.length || unprocessed.length) ? (
                 <div style="color: var(--ipe-color-muted);">
                    {this.ctx.$('.retryPrefix')} <strong>{this.ctx.$('.retryItems')}</strong> {this.ctx.$('.retrySuffix')}
                 </div>
-              )}
+              ) : null}
 
               {failed.length ? (
                 <div>
