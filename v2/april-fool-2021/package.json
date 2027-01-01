@@ -1,0 +1,47 @@
+{
+  "name": "ipe-plugin-april-fool-2021",
+  "description": "IPE 1977",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "leranjun",
+  "contributors": [
+    "dragon-fish <dragon-fish@qq.com>"
+  ],
+  "files": [
+    "style.css"
+  ],
+  "$ipe": {
+    "name": "IPE 1977 Modern",
+    "description": "What if, IPE backs to 1977? (April Fool's Day 2021)",
+    "categories": [
+      "fun",
+      "april-fool",
+      "skin"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "IPE 1977 摩登主题",
+        "description": "让我们回到 1977 年，看看 IPE 会是什么样子？（2021 愚人节活动）"
+      },
+      "zh-hant": {
+        "name": "IPE 1977 摩登主題",
+        "description": "讓我們回到 1977 年，看看 IPE 會是什麼樣子？（2021 愚人節活動）"
+      }
+    },
+    "loader": {
+      "kind": "styles",
+      "styles": [
+        "style.css"
+      ]
+    },
+    "dev_loader": {
+      "styles": [
+        "style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "ipe-plugin-in-cat-edit",
+  "description": "Add IPE edit button for category items and their main/talk page.",
+  "version": "1.1.1",
+  "author": "PexEric",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "jsx-dom": "^8.1.6"
+  },
+  "$ipe": {
+    "name": "InCatEdit",
+    "categories": [],
+    "i18n": {
+      "zh-hans": {
+        "name": "分类页快速编辑",
+        "description": "在分类列表中为成员页面及其对应的正文页或讨论页添加快速编辑链接。"
+      },
+      "zh-hant": {
+        "name": "分類頁快速編輯",
+        "description": "在分類清單中為成員頁面及其對應的正文頁或討論頁加入快速編輯連結。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.tsx",
+      "styles": [
+        "src/style.scss"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-alpha.0"
+  }
+}

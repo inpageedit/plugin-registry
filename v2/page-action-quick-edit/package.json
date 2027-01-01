@@ -1,0 +1,55 @@
+{
+  "name": "ipe-plugin-page-action-quick-edit",
+  "description": "Add quick edit and/or a lead-section shortcut next to the native edit action. Supports Vector, Vector 2022, Citizen, Timeless, MonoBook, and MoeSkin.",
+  "version": "1.1.2",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "$ipe": {
+    "name": "Page Action Quick Edit",
+    "categories": [
+      "editor"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "页面操作：快速编辑",
+        "description": "在页面原有的编辑按钮旁添加「快速编辑」或「编辑序言」入口，也可同时显示两者。"
+      },
+      "zh-hant": {
+        "name": "頁面操作：快速編輯",
+        "description": "在頁面原有的編輯按鈕旁加入「快速編輯」或「編輯序言」入口，也可同時顯示兩者。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.css"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.0.0-rc.1"
+  },
+  "author": { "name": "Hoshi4mi", "url": "https://github.com/lovelyCARDINAL" },
+  "license": "MIT"
+}

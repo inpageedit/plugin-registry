@@ -1,0 +1,59 @@
+{
+  "name": "ipe-plugin-popover",
+  "description": "Hover a link to see the page, user, file or diff behind it, with IPE's tools one click away. Not compatible with the Popups extension or similar gadgets; do not use them together.",
+  "version": "1.0.2",
+  "author": {
+    "name": "dragon-fish",
+    "url": "https://github.com/dragon-fish"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "$ipe": {
+    "name": "Popover",
+    "categories": [
+      "utility"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "Popover",
+        "description": "把鼠标停在链接上，就能看到对应的页面、用户、文件或差异，还能直接使用 IPE 的功能。与 Popups 扩展及类似的小工具不兼容，不建议同时开启。"
+      },
+      "zh-hant": {
+        "name": "Popover",
+        "description": "將滑鼠停在連結上，就能看到對應的頁面、使用者、檔案或差異，還能直接使用 IPE 的功能。與 Popups 擴充功能及類似的小工具不相容，不建議同時開啟。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "styles": [
+        "dist/style.css"
+      ],
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts",
+      "styles": [
+        "src/style.scss"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": "^1.1.0"
+  }
+}

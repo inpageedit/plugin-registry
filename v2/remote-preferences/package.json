@@ -1,0 +1,34 @@
+{
+  "name": "ipe-plugin-remote-preferences",
+  "description": "Lock selected InPageEdit preferences from a shared HTTPS JSON file.",
+  "version": "1.0.0",
+  "author": { "name": "Hoshi4mi", "url": "https://github.com/lovelyCARDINAL" },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": ["dist"],
+  "exports": { ".": { "import": "./dist/index.mjs" } },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "$ipe": {
+    "name": "Remote Preferences",
+    "categories": ["editor"],
+    "i18n": {
+      "zh-hans": {
+        "name": "远程首选项",
+        "description": "从共享 HTTPS JSON 文件锁定部分 InPageEdit 首选项。"
+      },
+      "zh-hant": {
+        "name": "遠端偏好設定",
+        "description": "從共用 HTTPS JSON 檔案鎖定部分 InPageEdit 偏好設定。"
+      }
+    },
+    "loader": { "kind": "module", "entry": "dist/index.mjs", "main_export": "default" },
+    "dev_loader": { "entry": "src/index.ts" }
+  },
+  "peerDependencies": { "@inpageedit/core": "^1.1.0" }
+}

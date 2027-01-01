@@ -1,0 +1,118 @@
+/**
+ * InPlusEdit: InPageEdit dressed as the classic Wikiplus quick-edit box
+ * @author dragon-fish <dragon-fish@qq.com>
+ * @license MIT
+ *
+ * Theme through the public --ipe-* tokens first. The rules below them only touch the modal
+ * classes the @inpageedit/modal README documents and the toolbox buttons; keep away from other
+ * feature DOM, it changes between releases.
+ */
+
+/* Light tokens go on body. The dark block doubles its attribute to outrank the built-in dark
+   palette (0,1,0) wherever [data-ipe-theme] sits; anything it leaves out falls back to body. */
+body {
+  --ipe-color-primary: #2a9fd6;
+  --ipe-color-primary-strong: #1f7fb0;
+  --ipe-color-primary-soft: #d9f0fb;
+  --ipe-color-on-primary: #ffffff;
+  --ipe-color-link: #0b6fa8;
+  --ipe-color-bg: #edf9f7;
+  --ipe-color-surface: #dcefeb;
+  --ipe-color-border: #ced2ec;
+  --ipe-color-text: #222222;
+  --ipe-color-muted: #5a6466;
+  --ipe-radius: 0;
+  --ipe-radius-lg: 0;
+  --ipe-radius-round: 0;
+  --ipe-shadow: 0 1px 2px #aaaaaa;
+  --ipe-shadow-stamp: 0 0 0 transparent;
+  --ipe-font-display:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', Roboto, sans-serif;
+
+  --inplus-rule: #66ccff;
+  --inplus-button: #ffffff;
+  --inplus-button-hover: #e8e8e8;
+  --inplus-button-border: #dedede;
+}
+
+/* Wikiplus's own dark palette, from the MediaWiki Codex fallbacks */
+[data-ipe-theme='dark'][data-ipe-theme] {
+  --ipe-color-primary: #66ccff;
+  --ipe-color-primary-strong: #3a9fd6;
+  --ipe-color-primary-soft: #1b3442;
+  --ipe-color-on-primary: #0b1a22;
+  --ipe-color-link: #88d4ff;
+  --ipe-color-bg: #202122;
+  --ipe-color-surface: #27292d;
+  --ipe-color-border: #72777d;
+  --ipe-color-text: #eaecf0;
+  --ipe-color-muted: #a2a9b1;
+  --ipe-color-success-soft: #173d2d;
+  --ipe-color-danger-soft: #442325;
+  --ipe-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --ipe-shadow-stamp: 0 0 0 transparent;
+
+  --inplus-button: #27292d;
+  --inplus-button-hover: #404244;
+  --inplus-button-border: #72777d;
+}
+
+/* Window: one flat mint box with a sky-blue rule under a plain left-aligned title */
+.ipe-modal-modal__header {
+  border-bottom-color: var(--inplus-rule);
+}
+.ipe-modal-modal__title {
+  font-size: 15px;
+  font-weight: 400;
+}
+.ipe-modal-modal__footer {
+  background: var(--ipe-color-bg);
+}
+
+/* Buttons: flat white boxes, no stamp */
+.ipe-modal-btn {
+  --ipe-btn-depth: 0px;
+  font-family: var(--ipe-font-body);
+  font-weight: 400;
+}
+.ipe-modal-btn:not(.ipe-is-primary, .ipe-is-danger, .ipe-is-ghost, .ipe-is-text) {
+  border-color: var(--inplus-button-border);
+  background: var(--inplus-button);
+}
+.ipe-modal-btn:not(.ipe-is-primary, .ipe-is-danger, .ipe-is-ghost, .ipe-is-text):hover:not(
+    :disabled
+  ) {
+  background: var(--inplus-button-hover);
+}
+
+/* Toolbox: the round tokens already square the buttons; drop the brick rim and studs too */
+#ipe-edit-toolbox .ipe-toolbox-btn {
+  --ipe-toolbox-btn-depth: 0px;
+  box-shadow: 0 1px 2px #aaaaaa;
+}
+#ipe-edit-toolbox .ipe-toolbox-btn:not(.ipe-toolbox__toggler) > svg {
+  filter: none;
+}
+
+/* Toasts: the old MoeNotification edge in its saturated colours. The body keeps the window
+   colours: toasts also carry long text and action buttons (the analytics prompt), which a solid
+   coloured background makes unreadable. */
+.ipe-modal-modal__window.ipe-modal-plugin--toast {
+  --inplus-toast-edge: #2a9fd6;
+  padding-left: 0;
+  border-left: 5px solid var(--inplus-toast-edge);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.3);
+}
+.ipe-modal-modal__window.ipe-modal-plugin--toast::before {
+  display: none;
+}
+.ipe-modal-modal__window.ipe-modal-plugin--toast.ipe-modal-type--success {
+  --inplus-toast-edge: #008a00;
+}
+.ipe-modal-modal__window.ipe-modal-plugin--toast.ipe-modal-type--warning {
+  --inplus-toast-edge: #f4bd00;
+}
+.ipe-modal-modal__window.ipe-modal-plugin--toast.ipe-modal-type--error {
+  --inplus-toast-edge: #b00e06;
+}

@@ -1,0 +1,52 @@
+{
+  "name": "ipe-plugin-classic-links",
+  "description": "Restore classic text quick-edit links and let native diff and history links open their quick views. Five independent options.",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "$ipe": {
+    "name": "Classic Links",
+    "categories": [
+      "editor"
+    ],
+    "i18n": {
+      "zh-hans": {
+        "name": "经典链接",
+        "description": "恢复段落编辑、差异页版本标题旁和正文中的文字快速编辑，并让原生差异和历史链接打开快速差异、快速历史。五个功能可分别开关。"
+      },
+      "zh-hant": {
+        "name": "經典連結",
+        "description": "恢復段落編輯、差異頁版本標題旁和正文中的文字快速編輯，並讓原生差異和歷史連結開啟快速差異、快速歷史。五個功能可分別開關。"
+      }
+    },
+    "loader": {
+      "kind": "module",
+      "entry": "dist/index.mjs",
+      "main_export": "default"
+    },
+    "dev_loader": {
+      "entry": "src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "@inpageedit/core": ">=1.1.0 <2"
+  },
+  "author": {
+    "name": "Hoshi4mi",
+    "url": "https://github.com/lovelyCARDINAL"
+  },
+  "license": "MIT"
+}

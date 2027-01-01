@@ -1,0 +1,125 @@
+/**
+ * IPE 1977: the limited-edition skin of April Fool's Day 2021, ported to InPageEdit 1.0
+ * @author leranjun
+ * @license MIT
+ *
+ * GIFs from geo-bootstrap (MIT), https://github.com/divshot/geo-bootstrap
+ *
+ * Theme through the public --ipe-* tokens first. The rules below them touch the modal classes the
+ * @inpageedit/modal README documents, plus core's progress bar; a later core may drop a GIF here
+ * or there, which suits the look.
+ */
+
+/* One palette for light and dark: 1977 had no dark mode, it was always night. The doubled
+   attribute outranks the built-in dark palette (0,1,0) wherever [data-ipe-theme] sits. */
+:is(body, [data-ipe-theme][data-ipe-theme]) {
+  --ipe-color-primary: #00eeee;
+  --ipe-color-primary-strong: #00a1a2;
+  --ipe-color-primary-soft: #003333;
+  --ipe-color-on-primary: #000000;
+  --ipe-color-link: #00eeee;
+  --ipe-color-bg: #000000;
+  /* Distinct from bg and text: controls tell their states apart by these (segmented, tabs) */
+  --ipe-color-surface: #000080;
+  --ipe-color-border: #00ff00;
+  --ipe-color-text: #ffff00;
+  --ipe-color-muted: #c0c0c0;
+  --ipe-color-success: #00ff00;
+  --ipe-color-success-soft: #003300;
+  --ipe-color-warning: #ffff00;
+  --ipe-color-warning-soft: #333300;
+  --ipe-color-danger: #ff0000;
+  --ipe-color-danger-soft: #330000;
+  --ipe-color-backdrop: rgba(0, 0, 0, 0.8);
+  --ipe-radius: 0;
+  --ipe-radius-lg: 0;
+  --ipe-radius-round: 0;
+  --ipe-shadow: 0 0 0 transparent;
+  --ipe-shadow-stamp: 0 0 0 transparent;
+  --ipe-font-body:
+    'Comic Sans', 'Comic Sans MS', 'Chalkboard', 'ChalkboardSE-Regular', 'Marker Felt', 'Purisa',
+    'URW Chancery L', cursive, sans-serif;
+  --ipe-font-display:
+    'Comic Sans', 'Comic Sans MS', 'Chalkboard', 'ChalkboardSE-Regular', 'Marker Felt', 'Purisa',
+    'URW Chancery L', cursive, sans-serif;
+  --ipe-font-code:
+    'Comic Sans', 'Comic Sans MS', 'Chalkboard', 'ChalkboardSE-Regular', 'Marker Felt', 'Purisa',
+    'URW Chancery L', cursive, sans-serif;
+}
+body .ipe-ui {
+  color-scheme: dark;
+}
+
+/* Window: starry night, with a microfab title bar */
+.ipe-modal-modal__window {
+  background: #000000 url('https://cdn.jsdelivr.net/gh/divshot/geo-bootstrap@master/img/stars.gif')
+    top left;
+}
+.ipe-modal-modal__header {
+  background: #000000
+    url('https://cdn.jsdelivr.net/gh/divshot/geo-bootstrap@master/img/microfab.gif') top left;
+}
+.ipe-modal-modal__title,
+.ipe-modal-modal__close {
+  color: #ff0000;
+}
+.ipe-modal-modal__footer {
+  background: transparent;
+}
+.ipe-ui a {
+  text-decoration: underline;
+}
+
+/* Buttons: 6px ridge bevels; the primary one is a rainbow. Each rule repeats for hover, which
+   core gives its own background. */
+.ipe-modal-btn,
+.ipe-modal-btn:hover:not(:disabled) {
+  --ipe-btn-depth: 0px;
+  height: auto;
+  padding: 4px 12px;
+  border: 6px ridge #bbbbbb;
+  background: #e6e6e6;
+  color: #333333;
+  font-weight: 400;
+}
+.ipe-modal-btn.ipe-is-primary,
+.ipe-modal-btn.ipe-is-primary:hover:not(:disabled) {
+  border: 6px ridge #bbbbbb;
+  background: #000000
+    url('https://cdn.jsdelivr.net/gh/divshot/geo-bootstrap@master/img/rainbow.gif') top left;
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+.ipe-modal-btn.ipe-is-danger,
+.ipe-modal-btn.ipe-is-danger:hover:not(:disabled) {
+  border: 6px ridge #bbbbbb;
+  background: #ff0000;
+  color: #ffffff;
+}
+.ipe-modal-btn:is(.ipe-is-ghost, .ipe-is-text),
+.ipe-modal-btn:is(.ipe-is-ghost, .ipe-is-text):hover:not(:disabled) {
+  border: 0;
+  background: transparent;
+  color: #00eeee;
+}
+
+/* Segmented control: frame the checked option. An inset shadow, not a border, so the option
+   keeps its size and the focus outline stays free. Same selector as core's, so it wins by order. */
+.ipe-ui .ipe-segmented .ipe-segmented__option input:checked + span {
+  box-shadow: inset 0 0 0 1px var(--ipe-color-border);
+}
+
+/* Progress bar: the animated GIF stripe in a sunken grey well */
+.ipe-progress-bar {
+  height: 20px;
+  border: 1px solid #ffffff;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  background: #c0c0c0;
+}
+.ipe-progress-bar::before,
+.ipe-progress-bar::after {
+  background: #c0c0c0
+    url('https://cdn.jsdelivr.net/gh/divshot/geo-bootstrap@master/img/progress.gif') top left
+    repeat-x;
+}
